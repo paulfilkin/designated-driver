@@ -70,8 +70,10 @@ public partial class StartWorkScreen : ScreenBase
         }
         if (!_hasBoard) ShowAllBox.IsChecked = true;
 
-        _rows = issues.Select(i => new IssueRow(i, board.TryGetValue(i.Number, out var item) ? item.Id : null, board.TryGetValue(i.Number, out var it) ? it.Status : ""))
-                      .OrderBy(r => r.Issue.Number).ToList();
+        // By the repository's priority labels, highest first, then by number; by number alone when it sets none (issue 97).
+        _rows = IssuePriority.Order(
+            issues.Select(i => new IssueRow(i, board.TryGetValue(i.Number, out var item) ? item.Id : null, board.TryGetValue(i.Number, out var it) ? it.Status : "")),
+            r => r.Issue.LabelNames, r => r.Issue.Number, Repo.PriorityLabels);
         ShowIssues();
         UpdateStartButton();
 
@@ -97,7 +99,9 @@ public partial class StartWorkScreen : ScreenBase
             var body = new StackPanel();
             body.Children.Add(new TextBlock { Text = row.Issue.Title });
             var labels = new WrapPanel { Margin = new Thickness(0, 3, 0, 0) };
-            foreach (var l in row.Issue.Labels) labels.Children.Add(UiHelpers.LabelChip(l));
+            // The priority label first, so the order of the list can be read down its rows (issue 97).
+            var priority = IssuePriority.Label(row.Issue.LabelNames, Repo.PriorityLabels);
+            foreach (var l in row.Issue.Labels.OrderBy(l => l.Name == priority && priority.Length > 0 ? 0 : 1)) labels.Children.Add(UiHelpers.LabelChip(l));
             if (row.Issue.Assignees.Count > 0)
                 labels.Children.Add(UiHelpers.Tag(string.Format(Strings.StartWork_AssignedTo, string.Join(", ", row.Issue.Assignees.Select(a => a.Login))), "InfoSoftBrush", "TertiaryBrush"));
             body.Children.Add(labels);

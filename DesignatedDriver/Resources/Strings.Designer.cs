@@ -1759,6 +1759,12 @@ public static class Strings
     /// <summary>Read from the origin remote of the folder above.</summary>
     public static string Settings_OwnerAndRepositoryHelp => Get("Settings_OwnerAndRepositoryHelp");
 
+    /// <summary>Priority labels, highest first</summary>
+    public static string Settings_PriorityLabels => Get("Settings_PriorityLabels");
+
+    /// <summary>One label per line, as the repository spells them. Start work lists issues with the fir...</summary>
+    public static string Settings_PriorityLabelsHelp => Get("Settings_PriorityLabelsHelp");
+
     /// <summary>Used while the repository has no manifest. Leave both empty for no board; set-up create...</summary>
     public static string Settings_ProjectHelp => Get("Settings_ProjectHelp");
 
