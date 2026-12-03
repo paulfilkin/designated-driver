@@ -41,6 +41,7 @@ public static partial class SelfTestRunner
             MergeRereadChecks(Check);
             FixProblemChecks(Check);
             BranchUpdateChecks(Check);
+            SharedFilesChecks(Check);
             SettingsChecks(Check);
             ManifestChecks(Check);
             CapabilityChecks(Check);

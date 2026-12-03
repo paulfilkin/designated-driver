@@ -244,6 +244,10 @@ Replace them with GitHub's values? No keeps yours.</value></data>
   <data name="Status_FetchFailed" xml:space="preserve"><value>Couldn't fetch from GitHub, so the figures may be out of date</value></data>
   <data name="Status_MyPullRequests" xml:space="preserve"><value>Open pull requests</value></data>
   <data name="Status_NoPullRequests" xml:space="preserve"><value>There are no open pull requests.</value></data>
+  <data name="Status_SharedWith" xml:space="preserve"><value>Also changed by #{0} ({1}): {2}</value></data>
+  <data name="Status_SharedWithBranch" xml:space="preserve"><value>Also changed on your branch {0}, which has no pull request yet: {1}</value></data>
+  <data name="Status_BranchShares" xml:space="preserve"><value>Your branch {0}, with no pull request yet, changes files that #{1} ({2}) also changes: {3}</value></data>
+  <data name="Status_SharedMore" xml:space="preserve"><value>{0} and {1} more</value></data>
   <data name="Status_ReviewPullRequest" xml:space="preserve"><value>Review</value></data>
   <data name="Status_ReviewPullRequestFor" xml:space="preserve"><value>Review pull request {0}</value></data>
   <data name="Status_OpenPullRequest" xml:space="preserve"><value>Open pull request {0} on GitHub</value></data>
