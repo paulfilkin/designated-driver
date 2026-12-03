@@ -122,7 +122,8 @@ public partial class RepositoriesScreen : ScreenBase
 
     protected override async Task LoadAsync(CancellationToken ct)
     {
-        var repositories = Workspace.Settings.Repositories.ToList();
+        // By owner, then name, as the header's dropdown lists them (issue 104).
+        var repositories = RepositoryFilter.InOrder(Workspace.Settings.Repositories);
         ListPanel.Children.Clear();
         _rows.Clear();
         NoneText.Visibility = repositories.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
