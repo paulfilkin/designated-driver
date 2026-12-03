@@ -203,4 +203,20 @@ public sealed partial class GitService(ICommandRunner runner, Func<string> repos
 
     /// <summary>Finishes a merge whose conflicts are resolved, with the message Git prepared.</summary>
     public Task CommitMergeAsync(CancellationToken ct) => MustAsync(ct, "commit", "--no-edit");
+
+    // Tidy up's other branches (issue 98)
+
+    /// <summary>How many commits origin/main has that a local branch lacks; 0 when it can't be counted. Call FetchAsync first.</summary>
+    public async Task<int> BehindCountAsync(string branch, string defaultBranch, CancellationToken ct)
+    {
+        var r = await RunAsync(ct, "rev-list", "--count", $"refs/heads/{branch}..origin/{defaultBranch}").ConfigureAwait(false);
+        return r.Succeeded && int.TryParse(r.StandardOutput.Trim(), out var n) ? n : 0;
+    }
+
+    /// <summary>git worktree list --porcelain, for the branches checked out elsewhere; empty when it can't be read.</summary>
+    public async Task<string> WorktreeListAsync(CancellationToken ct)
+    {
+        var r = await RunAsync(ct, "worktree", "list", "--porcelain").ConfigureAwait(false);
+        return r.Succeeded ? r.StandardOutput : "";
+    }
 }
