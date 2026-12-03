@@ -2458,6 +2458,9 @@ public static class Strings
     /// <summary>Branch</summary>
     public static string Status_Branch => Get("Status_Branch");
 
+    /// <summary>Your branch {0}, with no pull request yet, changes files that #{1} ({2}) also changes: {3}</summary>
+    public static string Status_BranchShares => Get("Status_BranchShares");
+
     /// <summary>What this plan allows</summary>
     public static string Status_Capabilities => Get("Status_Capabilities");
 
@@ -2586,6 +2589,15 @@ public static class Strings
 
     /// <summary>Store a classic token with the repo and project scopes as the PROJECT_TOKEN secret for ...</summary>
     public static string Status_SetTokenHelp => Get("Status_SetTokenHelp");
+
+    /// <summary>{0} and {1} more</summary>
+    public static string Status_SharedMore => Get("Status_SharedMore");
+
+    /// <summary>Also changed by #{0} ({1}): {2}</summary>
+    public static string Status_SharedWith => Get("Status_SharedWith");
+
+    /// <summary>Also changed on your branch {0}, which has no pull request yet: {1}</summary>
+    public static string Status_SharedWithBranch => Get("Status_SharedWithBranch");
 
     /// <summary>Signed in as</summary>
     public static string Status_SignedInAs => Get("Status_SignedInAs");

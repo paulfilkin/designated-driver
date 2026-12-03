@@ -77,16 +77,20 @@ public partial class StatusScreen : ScreenBase
 
         // 4. Branch. Fetch may fail offline; the local figures still show.
         BranchText.Text = ChangesText.Text = AheadBehindText.Text = "";
+        _branch = "";
+        _ahead = 0;
         if (Repo.HasFolder)
         {
             var status = await Workspace.Git.StatusAsync(ct);
             BranchText.Text = status.Branch;
+            _branch = status.Branch;
             ChangesText.Text = status.IsClean ? Strings.Status_Clean : string.Format(Strings.Status_ChangedFiles, status.Changes.Count);
             try
             {
                 await Workspace.Git.FetchAsync(ct);
                 var ab = await Workspace.Git.AheadBehindAsync(Repo.DefaultBranch, ct);
                 AheadBehindText.Text = string.Format(Strings.Status_AheadBehind, ab.Ahead, ab.Behind, Repo.DefaultBranch);
+                _ahead = ab.Ahead;
             }
             catch (CommandFailedException)
             {
@@ -99,9 +103,14 @@ public partial class StatusScreen : ScreenBase
         IssuesPanel.Children.Clear();
         if (Workspace.IdentityKnown && Repo.HasFolder)
         {
-            // Every open pull request, not only the user's own: an admin may need to act on any of them.
-            ShowPullRequests(await Workspace.GitHub.OpenPullRequestsAsync(ct));
+            // Every open pull request, not only the user's own: an admin may need to act on any of them. The user's own
+            // come first (issue 99), then the rest, newest first.
+            var pulls = (await Workspace.GitHub.OpenPullRequestsAsync(ct))
+                .OrderBy(p => ReviewRules.IsOwn(p, Workspace.Login) ? 0 : 1).ThenByDescending(p => p.Number).ToList();
+            ShowPullRequests(pulls);
             ShowIssues(await Workspace.GitHub.MyIssuesAsync(ct));
+            // The files they share, from one further call once the list is showing.
+            await ShowSharedFilesAsync(pulls, ct);
         }
         else
         {
@@ -199,9 +208,65 @@ public partial class StatusScreen : ScreenBase
         PrerequisitesPanel.Children.Add(grid);
     }
 
+    // Shared files (issue 99)
+
+    private string _branch = "";
+    private int _ahead;
+    /// <summary>Each listed pull request's title panel, where its shared-files notes go.</summary>
+    private readonly Dictionary<int, StackPanel> _noteHosts = [];
+
+    /// <summary>
+    /// Notes under each pull request that changes files another open one also changes, naming the others and the
+    /// files, and a line above the list when the current branch, before it has a pull request, shares files too.
+    /// </summary>
+    private async Task ShowSharedFilesAsync(List<GhPullRequest> pulls, CancellationToken ct)
+    {
+        // With no open pull request there is nothing to share files with.
+        if (pulls.Count == 0) return;
+        List<GhPullRequest> withFiles;
+        try { withFiles = await Workspace.GitHub.OpenPullRequestFilesAsync(ct); }
+        catch (CommandFailedException) { return; }
+        var filesOf = withFiles.ToDictionary(p => p.Number, p => p.Files.Select(f => f.Path).ToList());
+
+        var sets = pulls.Select(p => new ChangeSet(p.Number, p.Author?.Login ?? "", p.HeadRefName, filesOf.TryGetValue(p.Number, out var f) ? f : [])).ToList();
+        // The current branch, when it has commits not on main and no pull request yet.
+        bool branchToo = _branch.Length > 0 && _branch != Repo.DefaultBranch && _ahead > 0 && !pulls.Any(p => p.HeadRefName == _branch);
+        if (branchToo) sets.Add(new ChangeSet(null, Workspace.Login, _branch, await Workspace.Git.ChangedFilesSinceAsync(Repo.DefaultBranch, ct)));
+
+        var shared = SharedFiles.Find(sets);
+        for (int i = 0; i < sets.Count; i++)
+        {
+            foreach (var other in shared[i])
+            {
+                var (shown, more) = SharedFiles.Shorten(other.Files);
+                var list = more > 0 ? string.Format(Strings.Status_SharedMore, string.Join(", ", shown), more) : string.Join(", ", shown);
+                var all = string.Join(", ", other.Files);
+                if (sets[i].PullRequest is int number && _noteHosts.TryGetValue(number, out var host))
+                {
+                    var text = other.PullRequest is int otherNumber
+                        ? string.Format(Strings.Status_SharedWith, otherNumber, other.Author, list)
+                        : string.Format(Strings.Status_SharedWithBranch, other.Branch, list);
+                    var note = new TextBlock { Text = text, Style = (Style)FindResource("HelperText"), Foreground = UiHelpers.Brush("WarningBrush"), TextWrapping = TextWrapping.Wrap, ToolTip = all, Margin = new Thickness(0, 2, 0, 0) };
+                    AutomationProperties.SetName(note, text);
+                    AutomationProperties.SetHelpText(note, all);
+                    host.Children.Add(note);
+                }
+                else if (sets[i].PullRequest is null && other.PullRequest is int prNumber)
+                {
+                    var text = string.Format(Strings.Status_BranchShares, sets[i].Branch, prNumber, other.Author, list);
+                    var line = new TextBlock { Text = text, Foreground = UiHelpers.Brush("WarningBrush"), TextWrapping = TextWrapping.Wrap, ToolTip = all, Margin = new Thickness(0, 0, 0, 6) };
+                    AutomationProperties.SetName(line, text);
+                    AutomationProperties.SetHelpText(line, all);
+                    PullRequestsPanel.Children.Insert(0, line);
+                }
+            }
+        }
+    }
+
     private void ShowPullRequests(List<GhPullRequest> pulls)
     {
         PullRequestsPanel.Children.Clear();
+        _noteHosts.Clear();
         if (pulls.Count == 0)
         {
             PullRequestsPanel.Children.Add(UiHelpers.Text(Strings.Status_NoPullRequests, "HelperText"));
@@ -220,6 +285,7 @@ public partial class StatusScreen : ScreenBase
             var titlePanel = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
             titlePanel.Children.Add(new TextBlock { Text = pr.Title });
             titlePanel.Children.Add(new TextBlock { Text = string.Format(Strings.Review_By, pr.Author?.Login ?? "", pr.HeadRefName), Style = (Style)FindResource("HelperText"), Margin = new Thickness(0) });
+            _noteHosts[pr.Number] = titlePanel;
             var tags = new WrapPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(8, 0, 8, 0) };
             if (ReviewRules.IsOwn(pr, Workspace.Login)) tags.Children.Add(UiHelpers.Tag(Strings.Review_Own, "PrimarySofterBrush", "TertiaryBrush"));
             tags.Children.Add(UiHelpers.ChecksTag(pr.ChecksBucket));

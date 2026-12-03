@@ -213,6 +213,16 @@ public sealed partial class GitService(ICommandRunner runner, Func<string> repos
         return r.Succeeded && int.TryParse(r.StandardOutput.Trim(), out var n) ? n : 0;
     }
 
+    /// <summary>
+    /// The files the current branch changes since it left origin/main (the three-dot diff), for Status's shared-files
+    /// notes (issue 99); empty when they can't be read. Call FetchAsync first.
+    /// </summary>
+    public async Task<List<string>> ChangedFilesSinceAsync(string defaultBranch, CancellationToken ct)
+    {
+        var r = await RunAsync(ct, "diff", "--name-only", $"origin/{defaultBranch}...HEAD").ConfigureAwait(false);
+        return r.Succeeded ? r.StandardOutput.Split('\n').Select(l => l.Trim()).Where(l => l.Length > 0).ToList() : [];
+    }
+
     /// <summary>git worktree list --porcelain, for the branches checked out elsewhere; empty when it can't be read.</summary>
     public async Task<string> WorktreeListAsync(CancellationToken ct)
     {

@@ -293,6 +293,16 @@ public sealed partial class GitHubService(ICommandRunner runner, Func<Repository
         return GhJson.ParseList<GhPullRequest>(r.StandardOutput);
     }
 
+    /// <summary>
+    /// Every open pull request's number and the files it changes, in one call, for Status's shared-files notes
+    /// (issue 99). GitHub gives at most 100 files per pull request this way.
+    /// </summary>
+    public async Task<List<GhPullRequest>> OpenPullRequestFilesAsync(CancellationToken ct)
+    {
+        var r = await MustAsync(ct, InRepo("pr", "list", "--state", "open", "--limit", "100", "--json", "number,files")).ConfigureAwait(false);
+        return GhJson.ParseList<GhPullRequest>(r.StandardOutput);
+    }
+
     /// <summary>One pull request with the list's fields, read fresh.</summary>
     public async Task<GhPullRequest> PullRequestAsync(int number, CancellationToken ct)
     {
