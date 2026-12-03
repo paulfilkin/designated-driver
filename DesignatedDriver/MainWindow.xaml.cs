@@ -122,7 +122,8 @@ public partial class MainWindow : Window, IShell
         try
         {
             RepositoryPicker.Items.Clear();
-            foreach (var repo in Workspace.Settings.Repositories)
+            // By owner, then name, without regard to case (issue 104); the star doesn't change the order.
+            foreach (var repo in RepositoryFilter.InOrder(Workspace.Settings.Repositories))
             {
                 bool starred = Workspace.Starred is { } set && RepositoryFilter.IsStarred(repo, set);
                 var item = new ComboBoxItem { Content = (starred ? "★ " : "") + repo.OwnerAndName, Tag = repo.OwnerAndName };
