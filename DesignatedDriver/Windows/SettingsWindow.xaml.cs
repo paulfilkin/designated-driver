@@ -52,6 +52,7 @@ public partial class SettingsWindow : Window
         ReadyColumnBox.Text = s.ReadyColumn;
         InProgressColumnBox.Text = s.InProgressColumn;
         InReviewColumnBox.Text = s.InReviewColumn;
+        PriorityLabelsBox.Text = string.Join(Environment.NewLine, s.PriorityLabels);
         KeepsOwnBox.IsChecked = s.KeepsOwnConventions;
         TypeNameBox.IsChecked = s.TypeNameToMerge;
         OfferBypassBox.IsChecked = s.OffersBypass;
@@ -296,6 +297,7 @@ public partial class SettingsWindow : Window
         s.ReadyColumn = ReadyColumnBox.Text.Trim();
         s.InProgressColumn = InProgressColumnBox.Text.Trim();
         s.InReviewColumn = InReviewColumnBox.Text.Trim();
+        s.PriorityLabels = IssuePriority.Parse(PriorityLabelsBox.Text);
         s.KeepsOwnConventions = KeepsOwnBox.IsChecked == true;
         s.TypeNameToMerge = TypeNameBox.IsChecked == true;
         // Stored only once the box itself was clicked; until then the setting follows Keeps its own conventions.

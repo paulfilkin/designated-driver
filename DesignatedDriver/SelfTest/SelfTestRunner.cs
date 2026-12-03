@@ -70,6 +70,7 @@ public static partial class SelfTestRunner
             RecommendKeepChecks(Check);
             CloneAsIsChecks(Check);
             ProfileChecks(Check);
+            PriorityChecks(Check);
             OwnConventionsChecks(Check);
             OwnConventionsTagChecks(Check);
             ScanBoardLineChecks(Check);

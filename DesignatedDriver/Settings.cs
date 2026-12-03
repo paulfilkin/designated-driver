@@ -36,6 +36,12 @@ public sealed class RepositorySettings
     public string InReviewColumn { get; set; } = "";
 
     /// <summary>
+    /// The repository's priority labels, highest first, by which Start work orders its list (issue 97). Empty keeps
+    /// the order by issue number; an entry saved before the setting existed reads as empty.
+    /// </summary>
+    public List<string> PriorityLabels { get; set; } = [];
+
+    /// <summary>
     /// The repository keeps its own conventions: Scan, Set up a repository and Check don't offer to convert it, and
     /// the workflow screens use these settings, the board included, rather than a manifest's. Cleared to convert it.
     /// </summary>
