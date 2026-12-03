@@ -19,6 +19,9 @@ public partial class ReviewScreen : ScreenBase
     private int? _selectOnLoad;
     private int _shownNumber;
     private bool _rebuilding;
+    // The default branch's rules, read once per load for what Update the branch from main costs; null when they
+    // couldn't be read (issue 96).
+    private IReadOnlyList<GhBranchRule>? _rules;
 
     public ReviewScreen(IShell shell) : base(shell)
     {
@@ -46,6 +49,14 @@ public partial class ReviewScreen : ScreenBase
             .OrderBy(p => p.IsDraft ? 2 : ReviewRules.CanMerge(p) ? 1 : 0)
             .ThenByDescending(p => p.Number)
             .ToList();
+
+        // The review rules on the default branch, for the confirmation of Update the branch from main (issue 96).
+        _rules = null;
+        if (Repo.OwnerAndName.Length > 0 && Repo.DefaultBranch.Length > 0)
+        {
+            var (status, rules) = await Workspace.GitHub.BranchRulesAsync(Repo.OwnerAndName, Repo.DefaultBranch, ct);
+            if (status == ApiStatus.Ok) _rules = rules;
+        }
 
         // Rebuilding the list raises SelectionChanged; that is this load reselecting, not the user choosing.
         _rebuilding = true;
@@ -198,6 +209,7 @@ public partial class ReviewScreen : ScreenBase
         UpdateCommentButtons();
         MergeButton.IsEnabled = ReviewRules.CanMerge(pr);
         UpdateBranchButton.Visibility = ReviewRules.OffersUpdateBranch(pr) ? Visibility.Visible : Visibility.Collapsed;
+        AskAuthorButton.Visibility = ReviewRules.OffersAskAuthor(pr, Workspace.Login) ? Visibility.Visible : Visibility.Collapsed;
         // The bypass needs admin rights as well as the repository's setting (issues 74 and 81); where either rules it
         // out, a line says which.
         bool roleAllows = Roles.CanBypass(Workspace.Role);
@@ -275,13 +287,37 @@ public partial class ReviewScreen : ScreenBase
         });
     }
 
+    /// <summary>
+    /// On someone else's pull request: pushing a merge commit to their branch makes the reviewer its last pusher,
+    /// so the confirmation says what that costs under the branch's rules first (issue 96).
+    /// </summary>
     private void UpdateBranch_Click(object sender, RoutedEventArgs e)
     {
         if (_selected is not { } pr) return;
+        if (ReviewRules.ConfirmsUpdateBranch(pr, Workspace.Login))
+        {
+            var text = string.Format(Strings.Review_ConfirmUpdateBranch, pr.Number, pr.Title, Repo.DefaultBranch, pr.Author?.Login ?? "", pr.HeadRefName)
+                + "\n\n" + ReviewConfirm.CostText(ReviewRules.CostOfUpdate(_rules), Repo.DefaultBranch);
+            if (!ConfirmAction(ReviewAction.UpdateBranch, text)) return;
+        }
         _ = Shell.RunAsync(async ct =>
         {
             await Workspace.GitHub.UpdateBranchAsync(pr.Number, ct);
             Shell.Announce(string.Format(Strings.Review_DidUpdateBranch, pr.Number));
+            await RefreshAsync(ct);
+        });
+    }
+
+    /// <summary>Posts a comment naming the author and asking them to merge main into their branch; nothing is pushed (issue 96).</summary>
+    private void AskAuthor_Click(object sender, RoutedEventArgs e)
+    {
+        if (_selected is not { } pr || pr.Author?.Login is not { Length: > 0 } author) return;
+        var comment = ReviewRules.AskAuthorComment(author, Repo.DefaultBranch);
+        if (!ConfirmAction(ReviewAction.AskAuthor, string.Format(Strings.Review_ConfirmAskAuthor, pr.Number, comment.Trim()))) return;
+        _ = Shell.RunAsync(async ct =>
+        {
+            await Workspace.GitHub.CommentOnPullRequestAsync(pr.Number, comment, ct);
+            Shell.Announce(string.Format(Strings.Review_DidAskAuthor, author, pr.Number));
             await RefreshAsync(ct);
         });
     }

@@ -423,6 +423,21 @@ public sealed partial class GitHubService(ICommandRunner runner, Func<Repository
 
     public Task UpdateBranchAsync(int number, CancellationToken ct) => MustAsync(ct, InRepo("pr", "update-branch", number.ToString()));
 
+    /// <summary>Posts a comment on a pull request, passed through a file so line breaks and quotes arrive as written.</summary>
+    public async Task CommentOnPullRequestAsync(int number, string body, CancellationToken ct)
+    {
+        var file = Path.Combine(Path.GetTempPath(), $"designated-driver-comment-{Guid.NewGuid():N}.md");
+        try
+        {
+            await File.WriteAllTextAsync(file, body, new System.Text.UTF8Encoding(false), ct).ConfigureAwait(false);
+            await MustAsync(ct, InRepo("pr", "comment", number.ToString(), "--body-file", file)).ConfigureAwait(false);
+        }
+        finally
+        {
+            try { File.Delete(file); } catch (IOException) { }
+        }
+    }
+
     [GeneratedRegex(@"https://github\.com/[^/\s]+/[^/\s]+/pull/(\d+)")]
     private static partial Regex PullRequestUrl();
 }

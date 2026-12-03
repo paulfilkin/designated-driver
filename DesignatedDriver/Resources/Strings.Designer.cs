@@ -319,6 +319,9 @@ public static class Strings
     /// <summary>Approve in {0}</summary>
     public static string Confirm_ApproveIn => Get("Confirm_ApproveIn");
 
+    /// <summary>Comment in {0}</summary>
+    public static string Confirm_AskAuthorIn => Get("Confirm_AskAuthorIn");
+
     /// <summary>Merge with bypass into {0}</summary>
     public static string Confirm_BypassInto => Get("Confirm_BypassInto");
 
@@ -342,6 +345,9 @@ public static class Strings
 
     /// <summary>Type {0} to confirm</summary>
     public static string Confirm_TypeLabel => Get("Confirm_TypeLabel");
+
+    /// <summary>Update the branch in {0}</summary>
+    public static string Confirm_UpdateBranchIn => Get("Confirm_UpdateBranchIn");
 
     /// <summary>Diff text</summary>
     public static string Diff_ContentName => Get("Diff_ContentName");
@@ -910,6 +916,12 @@ public static class Strings
     /// <summary>Runs gh pr review --approve</summary>
     public static string Review_ApproveHelp => Get("Review_ApproveHelp");
 
+    /// <summary>Ask the author to update</summary>
+    public static string Review_AskAuthor => Get("Review_AskAuthor");
+
+    /// <summary>Posts a comment asking the author to merge main into their branch, with gh pr comment; ...</summary>
+    public static string Review_AskAuthorHelp => Get("Review_AskAuthorHelp");
+
     /// <summary>by {0}, from {1}</summary>
     public static string Review_By => Get("Review_By");
 
@@ -949,6 +961,9 @@ public static class Strings
     /// <summary>Approve pull request #{0}, {1}?</summary>
     public static string Review_ConfirmApprove => Get("Review_ConfirmApprove");
 
+    /// <summary>Post this comment on #{0}? {1}</summary>
+    public static string Review_ConfirmAskAuthor => Get("Review_ConfirmAskAuthor");
+
     /// <summary>Merge #{0} with bypass? This comment is posted first: {1} Then the pull request is squa...</summary>
     public static string Review_ConfirmBypass => Get("Review_ConfirmBypass");
 
@@ -958,8 +973,14 @@ public static class Strings
     /// <summary>Request changes on #{0} with this comment? {1}</summary>
     public static string Review_ConfirmRequestChanges => Get("Review_ConfirmRequestChanges");
 
+    /// <summary>Update #{0}, {1}, from {2}? This pushes a merge commit to {3}&apos;s branch {4} as you, so y...</summary>
+    public static string Review_ConfirmUpdateBranch => Get("Review_ConfirmUpdateBranch");
+
     /// <summary>Approved #{0}.</summary>
     public static string Review_DidApprove => Get("Review_DidApprove");
+
+    /// <summary>Asked {0} to update #{1} from main.</summary>
+    public static string Review_DidAskAuthor => Get("Review_DidAskAuthor");
 
     /// <summary>Merged #{0} with bypass; the reason is on the pull request.</summary>
     public static string Review_DidBypass => Get("Review_DidBypass");
@@ -1078,8 +1099,20 @@ public static class Strings
     /// <summary>Update the branch from main</summary>
     public static string Review_UpdateBranch => Get("Review_UpdateBranch");
 
-    /// <summary>Runs gh pr update-branch; the checks run again afterwards</summary>
+    /// <summary>Runs gh pr update-branch, which pushes a merge commit to the branch as you; the checks ...</summary>
     public static string Review_UpdateBranchHelp => Get("Review_UpdateBranchHelp");
+
+    /// <summary>Its rules dismiss approvals when new commits are pushed, so an approval already given m...</summary>
+    public static string Review_UpdateCostDismiss => Get("Review_UpdateCostDismiss");
+
+    /// <summary>Its rules need the last push approved by someone other than the person who pushed it, s...</summary>
+    public static string Review_UpdateCostLastPush => Get("Review_UpdateCostLastPush");
+
+    /// <summary>Its rules neither dismiss approvals on a push nor need the last push approved by someon...</summary>
+    public static string Review_UpdateCostNone => Get("Review_UpdateCostNone");
+
+    /// <summary>What the push costs isn&apos;t known: no ruleset on {0} that could be read sets review rules...</summary>
+    public static string Review_UpdateCostUnknown => Get("Review_UpdateCostUnknown");
 
     /// <summary>The branch is behind main. Update it, wait for the checks, then merge.</summary>
     public static string Review_Why_Behind => Get("Review_Why_Behind");

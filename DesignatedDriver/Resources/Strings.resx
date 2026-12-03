@@ -501,8 +501,19 @@ Go ahead?</value></data>
   <data name="Review_ConfirmMerge" xml:space="preserve"><value>Squash and merge #{0}, {1}, into {2}? The branch {3} is deleted on GitHub afterwards.</value></data>
   <data name="Review_DidMerge" xml:space="preserve"><value>Merged #{0}.</value></data>
   <data name="Review_UpdateBranch" xml:space="preserve"><value>Update the branch from main</value></data>
-  <data name="Review_UpdateBranchHelp" xml:space="preserve"><value>Runs gh pr update-branch; the checks run again afterwards</value></data>
+  <data name="Review_UpdateBranchHelp" xml:space="preserve"><value>Runs gh pr update-branch, which pushes a merge commit to the branch as you; the checks run again afterwards</value></data>
   <data name="Review_DidUpdateBranch" xml:space="preserve"><value>Branch of #{0} updated from main; the checks run again.</value></data>
+  <data name="Review_ConfirmUpdateBranch" xml:space="preserve"><value>Update #{0}, {1}, from {2}? This pushes a merge commit to {3}'s branch {4} as you, so you become its last pusher.</value></data>
+  <data name="Review_UpdateCostLastPush" xml:space="preserve"><value>Its rules need the last push approved by someone other than the person who pushed it, so you won't be able to approve this pull request afterwards; someone else will have to.</value></data>
+  <data name="Review_UpdateCostDismiss" xml:space="preserve"><value>Its rules dismiss approvals when new commits are pushed, so an approval already given may be dismissed.</value></data>
+  <data name="Review_UpdateCostNone" xml:space="preserve"><value>Its rules neither dismiss approvals on a push nor need the last push approved by someone else.</value></data>
+  <data name="Review_UpdateCostUnknown" xml:space="preserve"><value>What the push costs isn't known: no ruleset on {0} that could be read sets review rules, and classic branch protection isn't read. Approvals may be dismissed, and you may not be able to approve this pull request afterwards.</value></data>
+  <data name="Review_AskAuthor" xml:space="preserve"><value>Ask the author to update</value></data>
+  <data name="Review_AskAuthorHelp" xml:space="preserve"><value>Posts a comment asking the author to merge main into their branch, with gh pr comment; nothing is pushed</value></data>
+  <data name="Review_ConfirmAskAuthor" xml:space="preserve"><value>Post this comment on #{0}?
+
+{1}</value></data>
+  <data name="Review_DidAskAuthor" xml:space="preserve"><value>Asked {0} to update #{1} from main.</value></data>
   <data name="Review_BypassCard" xml:space="preserve"><value>Merge with bypass</value></data>
   <data name="Review_BypassIntro" xml:space="preserve"><value>Merges past the rules with --admin. Say why: the reason is posted as a comment on the pull request before the merge, so the record stays with it.</value></data>
   <data name="Review_BypassOwn" xml:space="preserve"><value>This is your own pull request, which you can't approve, so this is the way to merge it.</value></data>
@@ -524,6 +535,8 @@ Then the pull request is squash merged with --admin and the branch {2} is delete
   <data name="Confirm_RequestChangesIn" xml:space="preserve"><value>Request changes in {0}</value></data>
   <data name="Confirm_MergeInto" xml:space="preserve"><value>Merge into {0}</value></data>
   <data name="Confirm_BypassInto" xml:space="preserve"><value>Merge with bypass into {0}</value></data>
+  <data name="Confirm_AskAuthorIn" xml:space="preserve"><value>Comment in {0}</value></data>
+  <data name="Confirm_UpdateBranchIn" xml:space="preserve"><value>Update the branch in {0}</value></data>
   <data name="Confirm_TypeLabel" xml:space="preserve"><value>Type {0} to confirm</value></data>
   <data name="Confirm_TypeHelp" xml:space="preserve"><value>As GitHub asks before a repository is deleted: it makes sure this is the repository you mean. This repository's Settings can turn it off.</value></data>
   <data name="Confirm_OwnedBy" xml:space="preserve"><value>Owned by {0}, not your own account.</value></data>

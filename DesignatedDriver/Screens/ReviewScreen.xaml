@@ -68,6 +68,9 @@
                 <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
                     <Button x:Name="MergeButton" Content="{x:Static res:Strings.Review_Merge}" Style="{StaticResource ModernButton}" Click="Merge_Click"
                             AutomationProperties.Name="{x:Static res:Strings.Review_Merge}" AutomationProperties.HelpText="{x:Static res:Strings.Review_MergeHelp}"/>
+                    <!-- On someone else's pull request behind main: a comment instead of a push to their branch (issue 96). -->
+                    <Button x:Name="AskAuthorButton" Content="{x:Static res:Strings.Review_AskAuthor}" Style="{StaticResource SecondaryButton}" Click="AskAuthor_Click" Visibility="Collapsed"
+                            AutomationProperties.Name="{x:Static res:Strings.Review_AskAuthor}" AutomationProperties.HelpText="{x:Static res:Strings.Review_AskAuthorHelp}"/>
                     <Button x:Name="UpdateBranchButton" Content="{x:Static res:Strings.Review_UpdateBranch}" Style="{StaticResource SecondaryButton}" Click="UpdateBranch_Click" Visibility="Collapsed"
                             AutomationProperties.Name="{x:Static res:Strings.Review_UpdateBranch}" AutomationProperties.HelpText="{x:Static res:Strings.Review_UpdateBranchHelp}"/>
                 </StackPanel>
