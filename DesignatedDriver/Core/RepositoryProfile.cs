@@ -15,6 +15,8 @@ public sealed class RepositoryProfile
     public string ReadyColumn { get; init; } = "";
     public string InProgressColumn { get; init; } = "";
     public string InReviewColumn { get; init; } = "";
+    /// <summary>The board's column for new issues waiting to be triaged (issue 100).</summary>
+    public string BacklogColumn { get; init; } = "";
     public string SelfTestCommand { get; init; } = "";
 
     public static RepositoryProfile From(ScanFacts f)
@@ -27,13 +29,14 @@ public sealed class RepositoryProfile
         // The first linked board with a pick-up and an in-progress column. Its owner is the repository's owner.
         var owner = f.Details?.Owner?.Login is { Length: > 0 } login ? login : f.OwnerAndName.Split('/')[0];
         BoardReference? board = null;
-        string ready = "", inProgress = "", inReview = "";
+        string ready = "", inProgress = "", inReview = "", backlog = "";
         foreach (var b in f.LinkedBoards)
         {
             var columns = BoardColumns.Match(b.StatusOptions);
             if (columns.Ready.Length == 0 || columns.InProgress.Length == 0) continue;
             board = new BoardReference(owner, b.Number);
             (ready, inProgress, inReview) = columns;
+            backlog = BoardColumns.Find(b.StatusOptions, BoardColumns.BacklogNames);
             break;
         }
 
@@ -45,6 +48,7 @@ public sealed class RepositoryProfile
             ReadyColumn = ready,
             InProgressColumn = inProgress,
             InReviewColumn = inReview,
+            BacklogColumn = backlog,
             SelfTestCommand = CiCommands.SelfTest(f.WorkflowTexts, f.WorkflowTriggers, requiredCheck, f.DefaultBranch),
         };
     }
@@ -58,6 +62,7 @@ public sealed class RepositoryProfile
         [ProfileField.ReadyColumn] = ReadyColumn,
         [ProfileField.InProgressColumn] = InProgressColumn,
         [ProfileField.InReviewColumn] = InReviewColumn,
+        [ProfileField.BacklogColumn] = BacklogColumn,
         [ProfileField.SelfTestCommand] = SelfTestCommand,
     };
 }
@@ -71,6 +76,8 @@ public static class BoardColumns
     public static readonly IReadOnlyList<string> PickUpNames = ["Ready", "Todo", "To do"];
     public static readonly IReadOnlyList<string> InProgressNames = ["In progress"];
     public static readonly IReadOnlyList<string> InReviewNames = ["In review"];
+    /// <summary>The column new issues wait in until someone triages them (issue 100).</summary>
+    public static readonly IReadOnlyList<string> BacklogNames = ["Backlog"];
 
     /// <summary>The board's own spelling of the first name it has, or empty.</summary>
     public static string Find(IEnumerable<string> options, IEnumerable<string> names)
@@ -93,10 +100,24 @@ public static class BoardColumns
 
     /// <summary>The column a card moves to when work starts: the profile's, else the convention's.</summary>
     public static string InProgressFor(string profileColumn) => profileColumn.Length > 0 ? profileColumn : ConventionBoard.InProgress;
+
+    /// <summary>The column a new issue is put in (issue 100): the profile's, else Backlog when the board has one.</summary>
+    public static string BacklogFor(string profileColumn) => profileColumn.Length > 0 ? profileColumn : BacklogNames[0];
+
+    /// <summary>
+    /// The columns named in the profile that the board doesn't have, matched without regard to case, so Status can
+    /// say the profile is out of step with the board (issue 100). Empty names are the convention's and aren't checked.
+    /// </summary>
+    public static List<string> Missing(IEnumerable<string> options, IEnumerable<string> profileColumns)
+    {
+        var have = options.Select(o => o.Trim()).ToList();
+        return [.. profileColumns.Select(c => c.Trim()).Where(c => c.Length > 0 && !have.Any(o => o.Equals(c, StringComparison.OrdinalIgnoreCase)))
+            .Distinct(StringComparer.OrdinalIgnoreCase)];
+    }
 }
 
 /// <summary>The settings a profile fills.</summary>
-public enum ProfileField { DefaultBranch, RequiredCheck, Board, ReadyColumn, InProgressColumn, InReviewColumn, SelfTestCommand }
+public enum ProfileField { DefaultBranch, RequiredCheck, Board, ReadyColumn, InProgressColumn, InReviewColumn, BacklogColumn, SelfTestCommand }
 
 public sealed record ProfileValue(ProfileField Field, string Current, string FromGitHub);
 

@@ -18,11 +18,11 @@ Nobody pushes to `main`.  Every change arrives through a pull request, passes th
 
 Every change starts from an issue.  Open one with the **Feature** or **Bug** form on the repository's Issues tab.  The form adds the type label (`feature`, `bug`); add `docs` or `chore` where they fit, and `blocked` while an issue is waiting on something else.  An issue is ready to work on once it has acceptance criteria and isn't labelled `blocked`.
 
-The [project board](https://github.com/users/paulfilkin/projects/8) shows every issue in one of GitHub's three columns: Todo, In Progress and Done.  The columns are left as GitHub made them, so its built-in automations do the moving.
+The [project board](https://github.com/users/paulfilkin/projects/8) shows every issue in one of its columns: Backlog, Todo, In Progress, In review and Done.  GitHub's own columns are Todo, In Progress and Done; Backlog and In review are added by hand, which keeps GitHub's built-in automations working.  Pull requests stay off the board and show on their issue's card.
 
-- A new issue is added to the board automatically, in Todo.  One that is not ready to pick up is labelled `blocked`.
+- A new issue is added to the board automatically, in Backlog, until someone has read it and moves it to Todo.  One that is not ready to pick up is labelled `blocked`.
 - Opening a pull request with `Closes #42` links it to the issue.
-- You move it to In Progress when you assign it to yourself; Designated Driver's Start work does both.
+- You move it to In Progress when you assign it to yourself; Designated Driver's Start work does both, and its Submit moves the card to In review when the pull request opens.
 - Merging the pull request, or closing the issue, moves it to Done.
 
 1. Pick a ready issue and assign it to yourself, so nobody else starts the same work.

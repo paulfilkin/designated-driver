@@ -540,14 +540,14 @@ public partial class NewRepositoryScreen : ScreenBase
     }
 
     /// <summary>
-    /// The board's Workflows page when nothing puts new issues and pull requests on the board, so the last page can say
-    /// so and link to Auto-add (issue 67); empty when the board is fed, there is none, or it couldn't be read.
+    /// The board's Workflows page when nothing puts new issues on the board, so the last page can say so and link to
+    /// Auto-add (issue 67); empty when the board is fed, there is none, or it couldn't be read.
     /// </summary>
     private async Task<string> UnfedBoardWorkflowsUrlAsync(CancellationToken ct)
     {
         if (_setup.Board is not { } board) return "";
         var kind = BoardFeed.Assess(await Workspace.GitHub.BoardFeedAsync(_setup.OwnerAndName, board, ct));
-        if (kind is not (BoardFeedKind.None or BoardFeedKind.TokenNotForDependabot)) return "";
+        if (kind is not BoardFeedKind.None) return "";
         bool organisation = string.Equals(await Workspace.GitHub.OwnerTypeAsync(board.Owner, ct), "Organization", StringComparison.OrdinalIgnoreCase);
         return BoardFeed.WorkflowsUrl(board, organisation);
     }
@@ -568,6 +568,13 @@ public partial class NewRepositoryScreen : ScreenBase
             {
                 ResultText.Text += "\n\n" + string.Format(Strings.Setup_DoneBoardNotFed, BoardFeed.AutoAddFilter);
                 ResultLinks.Children.Add(Link(Strings.Status_OpenBoardWorkflows, () => Shell.OpenUrl(workflowsUrl)));
+            }
+            // GitHub's API can't add columns or set the board's workflows without switching its automations off, so
+            // the steps are done by hand, from Fix a problem (issue 100).
+            if (_setup.Board is not null)
+            {
+                ResultText.Text += "\n\n" + Strings.Setup_DoneBoardSteps;
+                ResultLinks.Children.Add(Link(Strings.Fix_BoardSetupTitle, () => Shell.Navigate(Screen.FixProblem)));
             }
             StartButton.Visibility = Visibility.Collapsed;
             Shell.Announce(Strings.Setup_DoneTitle);

@@ -52,6 +52,7 @@ public partial class SettingsWindow : Window
         ReadyColumnBox.Text = s.ReadyColumn;
         InProgressColumnBox.Text = s.InProgressColumn;
         InReviewColumnBox.Text = s.InReviewColumn;
+        BacklogColumnBox.Text = s.BacklogColumn;
         PriorityLabelsBox.Text = string.Join(Environment.NewLine, s.PriorityLabels);
         KeepsOwnBox.IsChecked = s.KeepsOwnConventions;
         TypeNameBox.IsChecked = s.TypeNameToMerge;
@@ -232,6 +233,7 @@ public partial class SettingsWindow : Window
         [ProfileField.ReadyColumn] = ReadyColumnBox.Text,
         [ProfileField.InProgressColumn] = InProgressColumnBox.Text,
         [ProfileField.InReviewColumn] = InReviewColumnBox.Text,
+        [ProfileField.BacklogColumn] = BacklogColumnBox.Text,
         [ProfileField.SelfTestCommand] = SelfTestBox.Text,
     };
 
@@ -249,6 +251,7 @@ public partial class SettingsWindow : Window
             case ProfileField.ReadyColumn: ReadyColumnBox.Text = p.ReadyColumn; break;
             case ProfileField.InProgressColumn: InProgressColumnBox.Text = p.InProgressColumn; break;
             case ProfileField.InReviewColumn: InReviewColumnBox.Text = p.InReviewColumn; break;
+            case ProfileField.BacklogColumn: BacklogColumnBox.Text = p.BacklogColumn; break;
             case ProfileField.SelfTestCommand: SelfTestBox.Text = p.SelfTestCommand; break;
         }
     }
@@ -261,6 +264,7 @@ public partial class SettingsWindow : Window
         ProfileField.ReadyColumn => Strings.Settings_ReadyColumn,
         ProfileField.InProgressColumn => Strings.Settings_InProgressColumn,
         ProfileField.InReviewColumn => Strings.Settings_InReviewColumn,
+        ProfileField.BacklogColumn => Strings.Settings_BacklogColumn,
         _ => Strings.Settings_SelfTestCommand,
     };
 
@@ -297,6 +301,7 @@ public partial class SettingsWindow : Window
         s.ReadyColumn = ReadyColumnBox.Text.Trim();
         s.InProgressColumn = InProgressColumnBox.Text.Trim();
         s.InReviewColumn = InReviewColumnBox.Text.Trim();
+        s.BacklogColumn = BacklogColumnBox.Text.Trim();
         s.PriorityLabels = IssuePriority.Parse(PriorityLabelsBox.Text);
         s.KeepsOwnConventions = KeepsOwnBox.IsChecked == true;
         s.TypeNameToMerge = TypeNameBox.IsChecked == true;

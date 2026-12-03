@@ -71,25 +71,34 @@ What the repository already has is kept.  Its own issue forms stay, and the conv
 | Check | What has drifted from the convention; tick and Apply |
 | Start work | Write a new issue with the fields of the repository's own issue forms on GitHub (the built-in Bug, Feature, Chore and Docs when it has none), or pick one from the board's Todo column (or the profile's ready column), listed by the repository's priority labels when its Settings name them, and read it in the card under the list, assign it to yourself, move its card to In Progress, make the branch |
 | Save and share | Commit with the message checks, push |
-| Submit | Update the branch from main if it is behind, open the pull request from the template with its `Closes #n` line filled in, put it on the board, move the issue's card to the profile's In review column if it has one, watch the check |
+| Submit | Update the branch from main if it is behind, open the pull request from the template with its `Closes #n` line filled in, move the issue's card to the profile's In review column if it has one, watch the check |
 | Review | Approve, request changes, merge; needs write access, and merge with bypass needs admin.  Each asks first in a window that names the repository in large type; a merge also needs the repository's name typed, unless its Settings turn that off.  Merge with bypass is offered only where the repository's Settings allow it.  A merge re-reads the pull request first and stops if main has moved under it.  On someone else's pull request that is behind main, **Ask the author to update** posts a comment asking them to merge main in, and Update the branch from main asks first and says what pushing to their branch costs under its rules, such as not being able to approve it afterwards.  Picking another pull request while one loads shows the newest |
 | Tidy up | Back to main, pull, delete merged branches |
-| Fix a problem | The common situations, each with its commands |
+| Fix a problem | The common situations, each with its commands, and the board's columns and workflows to set by hand |
 
 Every screen loads what GitHub says now each time you open it.  You can move to another screen while one is loading: the loading screen stops, the new one loads at once, and the activity panel says which screen was stopped.  The one you left loads again when you come back.  Something you started yourself, such as a merge or a push, is never stopped this way; the new screen loads when it finishes.
 
 ## 5. The board
 
-Each repository gets its own project board, linked to it, with GitHub's own columns: Todo, In Progress and Done.  The columns are left as GitHub made them, so GitHub's built-in automations do the moving: a new issue lands in Todo, a linked pull request moves it to In Progress, a merge or a close moves it to Done.
+Each repository gets its own project board, linked to it, with GitHub's own columns: Todo, In Progress and Done.  The tool leaves the columns as GitHub made them, since changing them through GitHub's API switches its built-in automations off; those do the moving: a linked pull request moves an issue to In Progress, a merge or a close moves it to Done.  Only issues go on the board; a pull request shows on its issue's card.
 
-A repository that keeps its own board, with columns such as Ready, In progress and In review, works through its profile (section 3): Start work lists the issues in its ready column and moves a card to its in-progress column, and Submit moves the card to its in-review column when the pull request opens.  Column names are matched without regard to case.
+Add two columns by hand, and set the board's workflows, once per board.  **Set up the board's columns and workflows** on Fix a problem gives the steps in order, with links to the board's pages:
 
-Something has to put new issues and pull requests on the board, or the board only shows what the tool creates.  Status's Automation card says what does, under **Adding to the board**.  There are two ways:
+1. In the board's settings, add **Backlog** to the Status field and drag it to the top, then add **In review** after In Progress.
+2. On the board's Workflows page, set **Item added to project** to Issues only and Status: Backlog, and turn it on.
+3. Turn on **Auto-add to project** with the filter `is:issue is:open`.
+4. In the repository's Settings, press **Read from GitHub** so the tool knows the new columns.
 
-- **Auto-add** (recommended).  The board's own Auto-add to project workflow needs no token.  Choose **Turn on Auto-add** on Status, or open the board's Workflows page on GitHub, select Auto-add to project, set the filter to `is:issue,pr is:open`, and turn it on.  GitHub doesn't let the tool turn it on for you.
-- **A board token**.  The `board.yml` workflow adds new issues and pull requests with a classic personal access token with the `repo` and `project` scopes, because the workflow's own token cannot reach a user-owned project.  The wizard and Status's **Set board token** store it as the `PROJECT_TOKEN` secret for Actions and for Dependabot, since a run Dependabot starts reads only Dependabot's secrets; it is never written anywhere else.  Without it the workflow adds nothing and warns on the run.
+A new issue then waits in Backlog until someone has read it and moves it to Todo.  New issue on Start work puts the issues it creates in Backlog itself, and Submit moves an issue's card to In review when its pull request opens.
 
-Scan and Check say when neither is in place.  Either way, the tool adds the issues and pull requests it creates itself, and **Add missing issues and pull requests** on Status adds any that were missed.
+A repository that keeps its own board, with columns such as Ready, In progress and In review, works through its profile (section 3): New issue puts a new issue in its backlog column, Start work lists the issues in its ready column and moves a card to its in-progress column, and Submit moves the card to its in-review column when the pull request opens.  Column names are matched without regard to case.  Status says when a column the profile names isn't on the board.
+
+Something has to put new issues on the board, or the board only shows what the tool creates.  Status's Automation card says what does, under **Adding to the board**, and shows it as a problem when nothing does.  There are two ways:
+
+- **Auto-add** (recommended).  The board's own Auto-add to project workflow needs no token.  Choose **Turn on Auto-add** on Status, or open the board's Workflows page on GitHub, select Auto-add to project, set the filter to `is:issue is:open`, and turn it on.  GitHub doesn't let the tool turn it on for you.
+- **A board token**.  The `board.yml` workflow adds new issues with a classic personal access token with the `repo` and `project` scopes, because the workflow's own token cannot reach a user-owned project.  The wizard and Status's **Set board token** store it as the `PROJECT_TOKEN` secret; it is never written anywhere else.  Without it the workflow adds nothing and warns on the run.
+
+Scan and Check say when neither is in place.  Either way, the tool adds the issues it creates itself, and **Add missing issues** on Status adds any that were missed.
 
 ## 6. From a terminal
 

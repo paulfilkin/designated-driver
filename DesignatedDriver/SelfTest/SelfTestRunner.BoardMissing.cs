@@ -4,8 +4,8 @@ using DesignatedDriver.Models;
 namespace DesignatedDriver.SelfTest;
 
 /// <summary>
-/// Open issues and pull requests missing from the board are found by URL and added, a bot's pull requests included,
-/// so a board with no token and no Auto-add catches up from Status.
+/// Open issues missing from the board are found by URL and added, so a board with no token and no Auto-add catches up
+/// from Status. Pull requests stay off the board (issue 100).
 /// </summary>
 public static partial class SelfTestRunner
 {
@@ -34,9 +34,10 @@ public static partial class SelfTestRunner
                 : null,
         };
         var board = new BoardReference("paulfilkin", 9);
-        var (addedIssues, addedPulls) = GitHubFor(recorder, SampleRepository(), board).AddMissingToBoardAsync(board, CancellationToken.None).GetAwaiter().GetResult();
+        var addedIssues = GitHubFor(recorder, SampleRepository(), board).AddMissingToBoardAsync(board, CancellationToken.None).GetAwaiter().GetResult();
         var adds = recorder.Calls.Where(c => c.Is("project", "item-add")).Select(c => c.Arguments[c.Arguments.ToList().IndexOf("--url") + 1]).ToList();
-        check(addedIssues == 1 && addedPulls == 1 && adds.SequenceEqual([$"{repo}/issues/1", $"{repo}/pull/4"]) && recorder.Calls.Any(c => c.Is("project", "item-add", "9", "--owner", "paulfilkin")),
-            "Board missing: Status adds the missing issue and Dependabot's pull request to the board, and says one of each");
+        check(addedIssues == 1 && adds.SequenceEqual([$"{repo}/issues/1"]) && recorder.Calls.Any(c => c.Is("project", "item-add", "9", "--owner", "paulfilkin"))
+            && !recorder.Calls.Any(c => c.Is("pr", "list")),
+            "Board missing: Status adds the missing issue to the board and leaves pull requests off it, without listing them (issue 100)");
     }
 }

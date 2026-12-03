@@ -46,6 +46,32 @@ public partial class FixProblemScreen : ScreenBase
         ShowDiscard();
         ShowUndo(lastCommit);
         ShowBehind();
+        ShowBoardSetup();
+    }
+
+    // 6. The board's columns and workflows (issue 100)
+
+    private void ShowBoardSetup()
+    {
+        BoardStep3Text.Text = string.Format(Strings.Fix_BoardStep3, BoardFeed.AutoAddFilter);
+        bool hasBoard = Workspace.Board is not null;
+        BoardSetupButtons.Visibility = hasBoard ? Visibility.Visible : Visibility.Collapsed;
+        BoardSetupNote.Text = hasBoard ? "" : Strings.Fix_BoardNone;
+        BoardSetupNote.Visibility = hasBoard ? Visibility.Collapsed : Visibility.Visible;
+    }
+
+    private void OpenBoardSettings_Click(object sender, RoutedEventArgs e) => OpenBoardPage(BoardFeed.SettingsUrl);
+    private void OpenBoardWorkflows_Click(object sender, RoutedEventArgs e) => OpenBoardPage(BoardFeed.WorkflowsUrl);
+
+    /// <summary>Opens one of the board's pages on GitHub, a user's board or an organisation's.</summary>
+    private void OpenBoardPage(Func<BoardReference, bool, string> page)
+    {
+        if (Workspace.Board is not { } board) return;
+        _ = Shell.RunAsync(async ct =>
+        {
+            bool organisation = string.Equals(await Workspace.GitHub.OwnerTypeAsync(board.Owner, ct), "Organization", StringComparison.OrdinalIgnoreCase);
+            Shell.OpenUrl(page(board, organisation));
+        });
     }
 
     private void ShowSituation()

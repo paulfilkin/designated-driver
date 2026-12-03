@@ -97,6 +97,19 @@
                     </StackPanel>
                 </Grid>
                 <TextBlock x:Name="ActionsNote" Style="{StaticResource HelperText}" Visibility="Collapsed"/>
+                <!-- A board fed by nothing, or missing a column the settings name, is a problem with its way out (issue 100). -->
+                <Border x:Name="BoardProblem" Style="{StaticResource DangerNoticeStyle}" Margin="0,10,0,0" Visibility="Collapsed">
+                    <StackPanel>
+                        <TextBlock x:Name="BoardProblemText" TextWrapping="Wrap"/>
+                        <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                            <!-- Only when nothing feeds the board; the card's own Add missing is hidden meanwhile, so there is one. -->
+                            <Button x:Name="ProblemAddMissingButton" Content="{x:Static res:Strings.Status_AddMissing}" Style="{StaticResource SecondaryButton}" Margin="0,0,8,0" Click="AddMissing_Click" Visibility="Collapsed"
+                                    AutomationProperties.Name="{x:Static res:Strings.Status_AddMissing}" AutomationProperties.HelpText="{x:Static res:Strings.Status_AddMissingHelp}"/>
+                            <Button Content="{x:Static res:Strings.Fix_BoardSetupTitle}" Style="{StaticResource SecondaryButton}" Click="BoardSteps_Click"
+                                    AutomationProperties.Name="{x:Static res:Strings.Fix_BoardSetupTitle}" AutomationProperties.HelpText="{x:Static res:Strings.Status_BoardStepsHelp}"/>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
                 <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
                     <Button x:Name="AddMissingButton" Content="{x:Static res:Strings.Status_AddMissing}" Style="{StaticResource SecondaryButton}" Click="AddMissing_Click"
                             AutomationProperties.Name="{x:Static res:Strings.Status_AddMissing}" AutomationProperties.HelpText="{x:Static res:Strings.Status_AddMissingHelp}"/>
