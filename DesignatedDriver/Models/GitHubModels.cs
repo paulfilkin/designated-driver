@@ -100,6 +100,18 @@ public sealed class GhIssue
     public DateTime CreatedAt { get; set; }
 
     public IEnumerable<string> LabelNames => Labels.Select(l => l.Name);
+
+    /// <summary>The issue's comments, when read with --json comments (issue 111); empty otherwise.</summary>
+    public List<GhIssueComment> Comments { get; set; } = [];
+}
+
+/// <summary>One comment on an issue, from gh issue view --json comments.</summary>
+public sealed class GhIssueComment
+{
+    public GhUser? Author { get; set; }
+    public string Body { get; set; } = "";
+    /// <summary>When the comment was made, in UTC.</summary>
+    public DateTime CreatedAt { get; set; }
 }
 
 /// <summary>gh repo view --json viewerPermission,defaultBranchRef and, for the scan, the GraphQL-only fields.</summary>

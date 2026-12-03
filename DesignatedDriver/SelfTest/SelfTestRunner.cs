@@ -67,6 +67,7 @@ public static partial class SelfTestRunner
             RepositoryLoadChecks(Check);
             IssueTextChecks(Check);
             IssueBodyLayoutChecks(Check);
+            IssueCommentChecks(Check);
             RepositoryFilterChecks(Check);
             WindowPlacementChecks(Check);
             DialogFitChecks(Check);

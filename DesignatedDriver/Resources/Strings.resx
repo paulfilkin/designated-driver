@@ -282,6 +282,9 @@ Replace them with GitHub's values? No keeps yours.</value></data>
   <data name="StartWork_IssueBody" xml:space="preserve"><value>The issue's description</value></data>
   <data name="StartWork_Ticked" xml:space="preserve"><value>Ticked: {0}</value></data>
   <data name="StartWork_NotTicked" xml:space="preserve"><value>Not ticked: {0}</value></data>
+  <data name="Comment_Section" xml:space="preserve"><value>Comments ({0})</value></data>
+  <data name="Comment_Heading" xml:space="preserve"><value>{0}, {1}</value></data>
+  <data name="Comment_UnknownAuthor" xml:space="preserve"><value>Someone</value></data>
   <data name="StartWork_BranchName" xml:space="preserve"><value>Branch name</value></data>
   <data name="StartWork_BranchNameHelp" xml:space="preserve"><value>Built from the issue's labels, number and title. You can change it before the branch is created.</value></data>
   <data name="StartWork_BranchEmpty" xml:space="preserve"><value>Give the branch a name.</value></data>

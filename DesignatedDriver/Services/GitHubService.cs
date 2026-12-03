@@ -203,6 +203,13 @@ public sealed partial class GitHubService(ICommandRunner runner, Func<Repository
         return GhJson.Parse<GhIssue>(r.StandardOutput);
     }
 
+    /// <summary>An issue's comments, oldest first, for Start work's card and the Triage screen (issues 111 and 112).</summary>
+    public async Task<List<GhIssueComment>> IssueCommentsAsync(int number, CancellationToken ct)
+    {
+        var r = await MustAsync(ct, InRepo("issue", "view", number.ToString(), "--json", "comments")).ConfigureAwait(false);
+        return [.. GhJson.Parse<GhIssue>(r.StandardOutput).Comments.OrderBy(c => c.CreatedAt)];
+    }
+
     public async Task<List<GhIssue>> OpenIssuesAsync(CancellationToken ct)
     {
         var r = await MustAsync(ct, InRepo("issue", "list", "--state", "open", "--limit", "200", "--json", IssueFields)).ConfigureAwait(false);

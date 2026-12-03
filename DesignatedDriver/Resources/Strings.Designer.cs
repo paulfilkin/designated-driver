@@ -271,6 +271,15 @@ public static class Strings
     /// <summary>Clone a repository</summary>
     public static string Clone_Title => Get("Clone_Title");
 
+    /// <summary>{0}, {1}</summary>
+    public static string Comment_Heading => Get("Comment_Heading");
+
+    /// <summary>Comments ({0})</summary>
+    public static string Comment_Section => Get("Comment_Section");
+
+    /// <summary>Someone</summary>
+    public static string Comment_UnknownAuthor => Get("Comment_UnknownAuthor");
+
     /// <summary>Wrap the detail at about {0} characters.</summary>
     public static string Commit_Check_DetailLineTooLong => Get("Commit_Check_DetailLineTooLong");
 
