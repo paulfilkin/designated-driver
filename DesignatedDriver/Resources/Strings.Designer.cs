@@ -67,8 +67,14 @@ public static class Strings
     /// <summary>Back after a while away: reloading the screen.</summary>
     public static string Activity_ReloadOnReturn => Get("Activity_ReloadOnReturn");
 
+    /// <summary>Loading {0}, as asked. Its screens load as you open them until another repository is ch...</summary>
+    public static string Activity_RepositoryLoaded => Get("Activity_RepositoryLoaded");
+
     /// <summary>Resize the activity panel</summary>
     public static string Activity_Splitter => Get("Activity_Splitter");
+
+    /// <summary>Stopped loading {0}: another repository was chosen.</summary>
+    public static string Activity_StoppedForSwitch => Get("Activity_StoppedForSwitch");
 
     /// <summary>Activity</summary>
     public static string Activity_Title => Get("Activity_Title");
@@ -666,6 +672,18 @@ public static class Strings
 
     /// <summary>Switch the current repository</summary>
     public static string Header_SwitchHelp => Get("Header_SwitchHelp");
+
+    /// <summary>Load {0}</summary>
+    public static string LoadCard_Button => Get("LoadCard_Button");
+
+    /// <summary>Loads this screen for the repository, and every screen of it after this one</summary>
+    public static string LoadCard_Help => Get("LoadCard_Help");
+
+    /// <summary>Nothing runs for a repository until you load it, so you can choose another without wait...</summary>
+    public static string LoadCard_Text => Get("LoadCard_Text");
+
+    /// <summary>{0} isn&apos;t loaded</summary>
+    public static string LoadCard_Title => Get("LoadCard_Title");
 
     /// <summary>About</summary>
     public static string Menu_About => Get("Menu_About");

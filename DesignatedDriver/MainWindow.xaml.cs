@@ -148,7 +148,16 @@ public partial class MainWindow : Window, IShell
     {
         if (_fillingPicker) return;
         if (RepositoryPicker.SelectedItem is not ComboBoxItem { Tag: string key }) return;
-        if (IsBusy) { ShowInfo(Strings.Busy_TryAgain); FillRepositoryPicker(); return; }
+        // A running load or pick gives way to the switch, as leaving a screen stops it; an action the user started
+        // is never stopped, so the switch waits for it (issue 103).
+        if (!RepositoryLoad.SwitchGoesAhead(_runningKind)) { ShowInfo(Strings.Busy_TryAgain); FillRepositoryPicker(); return; }
+        if (IsBusy && !_cts!.IsCancellationRequested)
+        {
+            if (_runningView is not null) Workspace.Runner.Note(string.Format(Strings.Activity_StoppedForSwitch, ScreenTitleOf(_runningView)));
+            _heldReload.Drop();
+            _stoppedForLeave = true;
+            _cts.Cancel();
+        }
         Workspace.SelectRepository(key);
     }
 
@@ -202,6 +211,20 @@ public partial class MainWindow : Window, IShell
         }
         if (pullRequest is not null && view is ReviewScreen review) review.SelectOnLoad(pullRequest.Value);
 
+        // A repository that has been chosen but not loaded shows the Load card in place of the screen, and nothing
+        // runs for it until the card's button is pressed (issue 103).
+        if (RepositoryLoad.ShowsLoadCard(screen, Workspace.HasRepository, Workspace.CurrentLoaded))
+        {
+            var card = LoadCardFor(screen);
+            if (!ReferenceEquals(ScreenHost.Content, card))
+            {
+                ScreenHost.Content = card;
+                AutomationProperties.SetName(ScreenHost, ScreenCatalogue.Title(screen));
+            }
+            Dispatcher.BeginInvoke(() => _loadButton?.Focus(), DispatcherPriority.Input);
+            return;
+        }
+
         // Every arrival reloads the screen: pull requests, checks and reviews change while the tool is open.
         bool arriving = !ReferenceEquals(ScreenHost.Content, view);
         if (arriving)
@@ -209,9 +232,51 @@ public partial class MainWindow : Window, IShell
             ScreenHost.Content = view;
             AutomationProperties.SetName(ScreenHost, ScreenCatalogue.Title(screen));
         }
-        bool canLoad = !ScreenCatalogue.NeedsRepository(screen) || Workspace.HasRepository;
+        bool canLoad = RepositoryLoad.MayLoad(screen, Workspace.HasRepository, Workspace.CurrentLoaded);
         if ((arriving || view.NeedsRefresh || pullRequest is not null) && canLoad)
             Reload(view);
+    }
+
+    // The Load card (issue 103)
+
+    private StackPanel? _loadPage;
+    private TextBlock? _loadScreenTitle;
+    private TextBlock? _loadTitle;
+    private Button? _loadButton;
+
+    /// <summary>The screen's title and a card saying the repository isn't loaded, with the button that loads it.</summary>
+    private StackPanel LoadCardFor(Screen screen)
+    {
+        if (_loadPage is null)
+        {
+            _loadScreenTitle = new TextBlock { Style = (Style)FindResource("PageTitle") };
+            _loadTitle = new TextBlock { Style = (Style)FindResource("CardTitle"), TextWrapping = TextWrapping.Wrap };
+            var text = new TextBlock { Text = Strings.LoadCard_Text, TextWrapping = TextWrapping.Wrap, Foreground = UiHelpers.Brush("TextSecondaryBrush"), Margin = new Thickness(0, 0, 0, 12) };
+            _loadButton = new Button { Style = (Style)FindResource("ModernButton"), HorizontalAlignment = HorizontalAlignment.Left };
+            AutomationProperties.SetHelpText(_loadButton, Strings.LoadCard_Help);
+            _loadButton.Click += LoadRepository_Click;
+            var card = new Border { Style = (Style)FindResource("CardStyle"), Child = new StackPanel { Children = { _loadTitle, text, _loadButton } } };
+            _loadPage = new StackPanel { MaxWidth = 980, HorizontalAlignment = HorizontalAlignment.Left, Children = { _loadScreenTitle, card } };
+        }
+        var name = Workspace.Current.OwnerAndName.Length > 0 ? Workspace.Current.OwnerAndName : Workspace.Current.Folder;
+        _loadScreenTitle!.Text = ScreenCatalogue.Title(screen);
+        _loadTitle!.Text = string.Format(Strings.LoadCard_Title, name);
+        _loadButton!.Content = string.Format(Strings.LoadCard_Button, name);
+        AutomationProperties.SetName(_loadButton, (string)_loadButton.Content);
+        return _loadPage;
+    }
+
+    /// <summary>
+    /// Loads the current repository: from now on every screen of it loads on arrival, until another is chosen. The
+    /// login and role are read first when they aren't known yet, so the screen loaded first greys out what the role
+    /// can't do.
+    /// </summary>
+    private async void LoadRepository_Click(object sender, RoutedEventArgs e)
+    {
+        Workspace.MarkLoaded();
+        Workspace.Runner.Note(string.Format(Strings.Activity_RepositoryLoaded, Workspace.Current.OwnerAndName));
+        if (!Workspace.IdentityKnown) await RunAsync(Workspace.RefreshIdentityAsync, WorkKind.Reload, null);
+        Navigate(_current);
     }
 
     /// <summary>
@@ -271,7 +336,8 @@ public partial class MainWindow : Window, IShell
         _deactivatedForOwnDialog = false;
         _dialogShownSinceActivation = false;
         if (fromOwnDialog || IsBusy || _firstShow) return;
-        if (ScreenCatalogue.NeedsRepository(_current) && !Workspace.HasRepository) return;
+        // A repository not yet loaded isn't loaded by coming back to the window either (issue 103).
+        if (!RepositoryLoad.MayLoad(_current, Workspace.HasRepository, Workspace.CurrentLoaded)) return;
         if (ScreenHost.Content is ScreenBase view && view.ReloadsOnReturn && view.IsOlderThan(StaleAfter))
         {
             Workspace.Runner.Note(Strings.Activity_ReloadOnReturn);

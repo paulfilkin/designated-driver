@@ -34,6 +34,15 @@ public sealed class Workspace
     public RepositorySettings Current => Settings.CurrentRepository ?? None;
     public bool HasRepository => Current.HasFolder;
 
+    /// <summary>
+    /// Whether the current repository has been loaded since it was chosen (issue 103). False at start-up and after
+    /// choosing a repository, so nothing runs for it until the Load card's button is pressed; true from then on.
+    /// </summary>
+    public bool CurrentLoaded { get; private set; }
+
+    /// <summary>The Load card's button was pressed: every screen of the current repository loads from now on.</summary>
+    public void MarkLoaded() => CurrentLoaded = HasRepository;
+
     /// <summary>The current repository's manifest, when it has been set up by the tool.</summary>
     public Manifest? Manifest { get; private set; }
 
@@ -97,6 +106,8 @@ public sealed class Workspace
         if (Settings.Find(ownerAndName) is null) return;
         if (Settings.Current.Equals(ownerAndName, StringComparison.OrdinalIgnoreCase)) return;
         Settings.Current = ownerAndName;
+        // Chosen, not loaded: nothing runs for it until Load is pressed (issue 103).
+        CurrentLoaded = false;
         Settings.Save();
         ReadManifest();
         SettingsChanged?.Invoke(this, EventArgs.Empty);
@@ -108,6 +119,8 @@ public sealed class Workspace
         var existing = Settings.Find(repository.OwnerAndName);
         if (existing is not null) Settings.Repositories[Settings.Repositories.IndexOf(existing)] = repository;
         else Settings.Repositories.Add(repository);
+        // Saving the current repository's own settings keeps it loaded; making another one current doesn't (issue 103).
+        if (!Settings.Current.Equals(repository.OwnerAndName, StringComparison.OrdinalIgnoreCase)) CurrentLoaded = false;
         Settings.Current = repository.OwnerAndName;
         Settings.Save();
         ReadManifest();
@@ -121,7 +134,10 @@ public sealed class Workspace
         if (existing is null) return;
         Settings.Repositories.Remove(existing);
         if (Settings.Current.Equals(ownerAndName, StringComparison.OrdinalIgnoreCase))
+        {
             Settings.Current = Settings.Repositories.FirstOrDefault()?.OwnerAndName ?? "";
+            CurrentLoaded = false;
+        }
         Settings.Save();
         ReadManifest();
         SettingsChanged?.Invoke(this, EventArgs.Empty);
