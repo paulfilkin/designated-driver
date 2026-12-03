@@ -97,6 +97,12 @@
   <data name="Activity_Cancelled" xml:space="preserve"><value>Cancelled.</value></data>
   <data name="Activity_ReloadOnReturn" xml:space="preserve"><value>Back after a while away: reloading the screen.</value></data>
   <data name="Activity_ReloadLeft" xml:space="preserve"><value>Stopped loading {0}: another screen was opened.</value></data>
+  <data name="Activity_StoppedForSwitch" xml:space="preserve"><value>Stopped loading {0}: another repository was chosen.</value></data>
+  <data name="Activity_RepositoryLoaded" xml:space="preserve"><value>Loading {0}, as asked. Its screens load as you open them until another repository is chosen.</value></data>
+  <data name="LoadCard_Title" xml:space="preserve"><value>{0} isn't loaded</value></data>
+  <data name="LoadCard_Text" xml:space="preserve"><value>Nothing runs for a repository until you load it, so you can choose another without waiting. Loading reads what this screen shows from git and GitHub, and every screen of this repository then loads as you open it, until you choose another.</value></data>
+  <data name="LoadCard_Button" xml:space="preserve"><value>Load {0}</value></data>
+  <data name="LoadCard_Help" xml:space="preserve"><value>Loads this screen for the repository, and every screen of it after this one</value></data>
   <data name="Activity_OpeningUrl" xml:space="preserve"><value>Opening {0} in the browser.</value></data>
 
   <!-- Common -->

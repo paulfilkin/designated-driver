@@ -76,7 +76,9 @@ What the repository already has is kept.  Its own issue forms stay, and the conv
 | Tidy up | Back to main, pull, delete merged branches |
 | Fix a problem | The common situations, each with its commands, and the board's columns and workflows to set by hand |
 
-Every screen loads what GitHub says now each time you open it.  You can move to another screen while one is loading: the loading screen stops, the new one loads at once, and the activity panel says which screen was stopped.  The one you left loads again when you come back.  Something you started yourself, such as a merge or a push, is never stopped this way; the new screen loads when it finishes.
+Nothing runs for a repository until you load it.  When the tool starts, or when you choose a repository in the header, a screen that needs a repository shows **Load owner/name** instead; press it and that screen loads, and from then on every screen of that repository loads as you open it, until you choose another.  Choosing another repository while a screen is loading stops the load, so you never wait for a repository you are leaving.  Repositories, Scan and Set up a repository need no repository and load as soon as you open them.
+
+Once loaded, every screen loads what GitHub says now each time you open it.  You can move to another screen while one is loading: the loading screen stops, the new one loads at once, and the activity panel says which screen was stopped.  The one you left loads again when you come back.  Something you started yourself, such as a merge or a push, is never stopped this way, by moving to another screen or by choosing another repository; the new screen loads, or the header lets you choose, when it finishes.
 
 ## 5. The board
 

@@ -61,6 +61,7 @@ public static partial class SelfTestRunner
             ActivityBufferChecks(Check);
             ActivityRedactionChecks(Check);
             HeldReloadChecks(Check);
+            RepositoryLoadChecks(Check);
             IssueTextChecks(Check);
             IssueBodyLayoutChecks(Check);
             RepositoryFilterChecks(Check);
