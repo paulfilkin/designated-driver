@@ -162,17 +162,17 @@ public sealed partial class GitHubService
         return GhJson.ParseList<GhProjectWorkflow>(r.Output).Select(w => (w.Name, w.Enabled)).ToList();
     }
 
-    /// <summary>What feeds the repository's board: its Auto-add workflow, and PROJECT_TOKEN for Actions and for Dependabot.</summary>
+    /// <summary>
+    /// What feeds the repository's board: its Auto-add workflow, and PROJECT_TOKEN for Actions. Dependabot's secrets
+    /// aren't read: board.yml runs on issues only (issue 100), which Dependabot doesn't open.
+    /// </summary>
     public async Task<BoardFeedFacts> BoardFeedAsync(string ownerAndName, BoardReference board, CancellationToken ct)
     {
         var workflows = await BoardWorkflowsAsync(board, ct).ConfigureAwait(false);
         // Auto-add on settles it, so the secrets aren't read.
-        if (BoardFeed.AutoAddOn(workflows) == true) return new BoardFeedFacts(true, null, null);
+        if (BoardFeed.AutoAddOn(workflows) == true) return new BoardFeedFacts(true, null);
         var actions = await SecretNamesOrNullAsync(ownerAndName, ct, dependabot: false).ConfigureAwait(false);
-        var dependabot = await SecretNamesOrNullAsync(ownerAndName, ct, dependabot: true).ConfigureAwait(false);
-        return new BoardFeedFacts(BoardFeed.AutoAddOn(workflows),
-            actions?.Contains(BoardFeed.TokenSecret, StringComparer.OrdinalIgnoreCase),
-            dependabot?.Contains(BoardFeed.TokenSecret, StringComparer.OrdinalIgnoreCase));
+        return new BoardFeedFacts(BoardFeed.AutoAddOn(workflows), actions?.Contains(BoardFeed.TokenSecret, StringComparer.OrdinalIgnoreCase));
     }
 
     // Issues and pull requests by repository

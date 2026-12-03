@@ -79,7 +79,14 @@
                         <ColumnDefinition Width="*"/>
                         <ColumnDefinition Width="12"/>
                         <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="12"/>
+                        <ColumnDefinition Width="*"/>
                     </Grid.ColumnDefinitions>
+                    <!-- Where New issue puts a new issue until it is triaged (issue 100). -->
+                    <StackPanel Grid.Column="6">
+                        <TextBlock Text="{x:Static res:Strings.Settings_BacklogColumn}" Style="{StaticResource LabelText}"/>
+                        <TextBox x:Name="BacklogColumnBox" Style="{StaticResource ModernTextBox}" AutomationProperties.Name="{x:Static res:Strings.Settings_BacklogColumn}" AutomationProperties.HelpText="{x:Static res:Strings.Settings_ColumnsHelp}"/>
+                    </StackPanel>
                     <StackPanel Grid.Column="0">
                         <TextBlock Text="{x:Static res:Strings.Settings_ReadyColumn}" Style="{StaticResource LabelText}"/>
                         <TextBox x:Name="ReadyColumnBox" Style="{StaticResource ModernTextBox}" AutomationProperties.Name="{x:Static res:Strings.Settings_ReadyColumn}" AutomationProperties.HelpText="{x:Static res:Strings.Settings_ColumnsHelp}"/>

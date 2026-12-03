@@ -85,19 +85,16 @@ public static class Strings
     /// <summary>No board is known for this repository.</summary>
     public static string Board_None => Get("Board_None");
 
-    /// <summary>The board&apos;s Auto-add workflow adds new issues and pull requests.</summary>
+    /// <summary>The board&apos;s Auto-add workflow adds new issues.</summary>
     public static string BoardFeed_AutoAdd => Get("BoardFeed_AutoAdd");
 
-    /// <summary>Nothing adds new issues and pull requests to the board, only what this app creates. Tur...</summary>
+    /// <summary>Nothing adds new issues to the board, only what this app creates. Turn on the board&apos;s A...</summary>
     public static string BoardFeed_None => Get("BoardFeed_None");
 
-    /// <summary>The board workflow adds new issues and pull requests with PROJECT_TOKEN, Dependabot&apos;s i...</summary>
+    /// <summary>The board workflow adds new issues with PROJECT_TOKEN.</summary>
     public static string BoardFeed_Token => Get("BoardFeed_Token");
 
-    /// <summary>The board workflow adds new issues and pull requests, but not Dependabot&apos;s: PROJECT_TOK...</summary>
-    public static string BoardFeed_TokenNotForDependabot => Get("BoardFeed_TokenNotForDependabot");
-
-    /// <summary>Couldn&apos;t read what adds new issues and pull requests to the board.</summary>
+    /// <summary>Couldn&apos;t read what adds new issues to the board.</summary>
     public static string BoardFeed_Unknown => Get("BoardFeed_Unknown");
 
     /// <summary>Cancel the command that is running</summary>
@@ -454,6 +451,27 @@ public static class Strings
     /// <summary>Pull request #{0} is open, so GitHub updates the branch and the result is pulled here.</summary>
     public static string Fix_BehindWithPr => Get("Fix_BehindWithPr");
 
+    /// <summary>No board is known for this repository. Set-up creates one, or name one in the repositor...</summary>
+    public static string Fix_BoardNone => Get("Fix_BoardNone");
+
+    /// <summary>GitHub&apos;s API can&apos;t add a column to the board without switching its built-in automations...</summary>
+    public static string Fix_BoardSetupIntro => Get("Fix_BoardSetupIntro");
+
+    /// <summary>Set up the board&apos;s columns and workflows</summary>
+    public static string Fix_BoardSetupTitle => Get("Fix_BoardSetupTitle");
+
+    /// <summary>1. In the board&apos;s settings, open the Status field, add a Backlog option and drag it to ...</summary>
+    public static string Fix_BoardStep1 => Get("Fix_BoardStep1");
+
+    /// <summary>2. On the board&apos;s Workflows page, open Item added to project, set it to Issues only and...</summary>
+    public static string Fix_BoardStep2 => Get("Fix_BoardStep2");
+
+    /// <summary>3. On the same page, open Auto-add to project, set the filter to {0}, and turn it on, s...</summary>
+    public static string Fix_BoardStep3 => Get("Fix_BoardStep3");
+
+    /// <summary>4. Back here, open the repository&apos;s Settings and press Read from GitHub, so the tool kn...</summary>
+    public static string Fix_BoardStep4 => Get("Fix_BoardStep4");
+
     /// <summary>feature/, fix/ or docs/, then the issue number and a few words, for example fix/7-login...</summary>
     public static string Fix_BranchNameHint => Get("Fix_BranchNameHint");
 
@@ -576,6 +594,12 @@ public static class Strings
 
     /// <summary>Branch: {0}</summary>
     public static string Fix_OnBranch => Get("Fix_OnBranch");
+
+    /// <summary>Open the board&apos;s settings</summary>
+    public static string Fix_OpenBoardSettings => Get("Fix_OpenBoardSettings");
+
+    /// <summary>Open the board&apos;s workflows</summary>
+    public static string Fix_OpenBoardWorkflows => Get("Fix_OpenBoardWorkflows");
 
     /// <summary>Open in editor</summary>
     public static string Fix_OpenInEditor => Get("Fix_OpenInEditor");
@@ -735,6 +759,9 @@ public static class Strings
 
     /// <summary>The form&apos;s label &quot;{0}&quot; isn&apos;t in the repository, so the issue is created without it, as ...</summary>
     public static string NewIssue_LabelMissing => Get("NewIssue_LabelMissing");
+
+    /// <summary>The board has no {0} column, so the new issue is in the column the board gave it.</summary>
+    public static string NewIssue_NoBacklogColumn => Get("NewIssue_NoBacklogColumn");
 
     /// <summary>None</summary>
     public static string NewIssue_NoChoice => Get("NewIssue_NoChoice");
@@ -1693,6 +1720,9 @@ public static class Strings
     /// <summary>{0} is already in the list. Saving replaces its settings.</summary>
     public static string Settings_AlreadyKnown => Get("Settings_AlreadyKnown");
 
+    /// <summary>New issues</summary>
+    public static string Settings_BacklogColumn => Get("Settings_BacklogColumn");
+
     /// <summary>Board</summary>
     public static string Settings_Board => Get("Settings_Board");
 
@@ -1711,7 +1741,7 @@ public static class Strings
     /// <summary>Needs admin rights on {0}. GitHub reports your role as {1}, so Review won&apos;t offer it wh...</summary>
     public static string Settings_BypassNeedsAdmin => Get("Settings_BypassNeedsAdmin");
 
-    /// <summary>The board&apos;s columns, by name. Start work lists the ready column and moves a card to In ...</summary>
+    /// <summary>The board&apos;s columns, by name. New issue puts a new issue in the backlog column; Start w...</summary>
     public static string Settings_ColumnsHelp => Get("Settings_ColumnsHelp");
 
     /// <summary>Default branch</summary>
@@ -1984,8 +2014,11 @@ public static class Strings
     /// <summary>The repository is set up and is now the current repository.</summary>
     public static string Setup_Done => Get("Setup_Done");
 
-    /// <summary>Nothing adds new issues and pull requests to the board yet. Turn on the board&apos;s Auto-ad...</summary>
+    /// <summary>Nothing adds new issues to the board yet. Turn on the board&apos;s Auto-add workflow with th...</summary>
     public static string Setup_DoneBoardNotFed => Get("Setup_DoneBoardNotFed");
+
+    /// <summary>The board has GitHub&apos;s own columns. Add Backlog and In review, and set its Item added a...</summary>
+    public static string Setup_DoneBoardSteps => Get("Setup_DoneBoardSteps");
 
     /// <summary>The repository is set up and is now the current repository. The convention files are wa...</summary>
     public static string Setup_DonePullRequest => Get("Setup_DonePullRequest");
@@ -2362,16 +2395,16 @@ public static class Strings
     /// <summary>About {0} billable minute(s) in this repository&apos;s {1} run(s).</summary>
     public static string Status_ActionsRepository => Get("Status_ActionsRepository");
 
-    /// <summary>Add missing issues and pull requests</summary>
+    /// <summary>Add missing issues</summary>
     public static string Status_AddMissing => Get("Status_AddMissing");
 
-    /// <summary>{0} issue(s) and {1} pull request(s) added to the board.</summary>
+    /// <summary>{0} issue(s) added to the board.</summary>
     public static string Status_AddMissingDone => Get("Status_AddMissingDone");
 
-    /// <summary>Put every open issue and pull request that isn&apos;t on the board onto it, a bot&apos;s pull req...</summary>
+    /// <summary>Put every open issue that isn&apos;t on the board onto it. Pull requests stay off the board ...</summary>
     public static string Status_AddMissingHelp => Get("Status_AddMissingHelp");
 
-    /// <summary>Every open issue and pull request is already on the board.</summary>
+    /// <summary>Every open issue is already on the board.</summary>
     public static string Status_AddMissingNone => Get("Status_AddMissingNone");
 
     /// <summary>Against main</summary>
@@ -2383,17 +2416,26 @@ public static class Strings
     /// <summary>Dependabot and Actions</summary>
     public static string Status_Automation => Get("Status_Automation");
 
-    /// <summary>Issues and pull requests created through the tool go on the board at once; the rest nee...</summary>
+    /// <summary>Issues created through the tool go on the board at once; the rest need the board&apos;s Auto...</summary>
     public static string Status_AutomationHelp => Get("Status_AutomationHelp");
 
     /// <summary>Board</summary>
     public static string Status_Board => Get("Status_Board");
+
+    /// <summary>The board has no {0} column, which this repository&apos;s Settings name. Add it on the board...</summary>
+    public static string Status_BoardColumnsMissing => Get("Status_BoardColumnsMissing");
 
     /// <summary>Adding to the board</summary>
     public static string Status_BoardFeed => Get("Status_BoardFeed");
 
     /// <summary>{0}&apos;s project {1}</summary>
     public static string Status_BoardLine => Get("Status_BoardLine");
+
+    /// <summary>Nothing adds new issues to the board, so an issue opened on GitHub doesn&apos;t reach Start ...</summary>
+    public static string Status_BoardNotFed => Get("Status_BoardNotFed");
+
+    /// <summary>Opens Fix a problem, which lists the board settings to change by hand, in order</summary>
+    public static string Status_BoardStepsHelp => Get("Status_BoardStepsHelp");
 
     /// <summary>Branch</summary>
     public static string Status_Branch => Get("Status_Branch");
@@ -2598,9 +2640,6 @@ public static class Strings
 
     /// <summary>This branch is {0} commit(s) behind {1}. Update it first, so the pull request starts cu...</summary>
     public static string Submit_Behind => Get("Submit_Behind");
-
-    /// <summary>Pull request #{0} couldn&apos;t be added to the board: {1}</summary>
-    public static string Submit_BoardFailed => Get("Submit_BoardFailed");
 
     /// <summary>Description</summary>
     public static string Submit_Body => Get("Submit_Body");

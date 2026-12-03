@@ -72,6 +72,8 @@ public static partial class SelfTestRunner
         check(guard.Contains("behind_by > 10", StringComparison.Ordinal) && guard.Contains("branches: [main]", StringComparison.Ordinal) && guard.Contains("!github.event.created", StringComparison.Ordinal), "guard.yml: the behind limit, the default branch and no report on a branch's first push");
         var boardYml = rendered[".github/workflows/board.yml"];
         check(boardYml.Contains("https://github.com/users/paulfilkin/projects/7", StringComparison.Ordinal) && boardYml.Contains("${{ secrets.PROJECT_TOKEN }}", StringComparison.Ordinal) && boardYml.Contains("env.PROJECT_TOKEN != ''", StringComparison.Ordinal), "board.yml: the board URL, the secret, and steps that skip themselves without it");
+        check(boardYml.Contains("  issues:", StringComparison.Ordinal) && !boardYml.Contains("pull_request", StringComparison.Ordinal),
+            "board.yml: runs on issues only, so pull requests stay off the board (issue 100)");
         var dependabot = rendered[".github/dependabot.yml"];
         check(dependabot.Contains("package-ecosystem: github-actions", StringComparison.Ordinal) && dependabot.Contains("package-ecosystem: nuget", StringComparison.Ordinal), "dependabot.yml: github-actions and nuget for .NET");
         check(rendered[".github/CODEOWNERS"].Contains("* @paulfilkin", StringComparison.Ordinal), "CODEOWNERS: the owner");
@@ -88,6 +90,8 @@ public static partial class SelfTestRunner
         check(rendered[".githooks/pre-push"].Contains("branch=\"main\"", StringComparison.Ordinal) && rendered[".githooks/commit-msg"].StartsWith("#!/bin/sh\n", StringComparison.Ordinal), "Hooks: the default branch is in pre-push and both start with a sh shebang");
         check(rendered[".gitignore"].Contains("bin/", StringComparison.Ordinal) && rendered["CONTRIBUTING.md"].Contains("# Working on example", StringComparison.Ordinal) && rendered["Docs/Working with Git.md"].Contains("gh repo clone paulfilkin/example", StringComparison.Ordinal), ".gitignore for .NET, and the two guides name the repository");
         check(rendered["CONTRIBUTING.md"].Contains("https://github.com/users/paulfilkin/projects/7", StringComparison.Ordinal) && rendered["CONTRIBUTING.md"].Contains("dotnet run --project app\\Example.csproj -- --self-test", StringComparison.Ordinal), "CONTRIBUTING.md: the board link and the check command");
+        check(rendered["CONTRIBUTING.md"].Contains("in Backlog, until someone has read it", StringComparison.Ordinal) && rendered["CONTRIBUTING.md"].Contains("Pull requests stay off the board", StringComparison.Ordinal),
+            "CONTRIBUTING.md: new issues wait in Backlog, and pull requests stay off the board (issue 100)");
 
         // Other languages and the choices
         var node = new SetupAnswers { Owner = "paulfilkin", Name = "web", Language = ProjectLanguage.Node, BuildCommand = "npm run build", TestCommand = "npm test", Checklist = ["one-issue", "no-secrets"] };

@@ -332,10 +332,16 @@ public partial class StatusScreen : ScreenBase
     /// <summary>The board's Workflows page, set when nothing feeds the board.</summary>
     private string _workflowsUrl = "";
 
-    /// <summary>What puts new issues and pull requests on the board; when nothing does, a link to the board's Auto-add (issue 67).</summary>
+    /// <summary>
+    /// What puts new issues on the board; when nothing does, a link to the board's Auto-add (issue 67). A board fed by
+    /// nothing, or missing a column the repository's settings name, is shown as a problem with the way to fix it (issue 100).
+    /// </summary>
     private async Task ShowBoardFeedAsync(CancellationToken ct)
     {
         AutoAddLink.Visibility = Visibility.Collapsed;
+        BoardProblem.Visibility = Visibility.Collapsed;
+        ProblemAddMissingButton.Visibility = Visibility.Collapsed;
+        AddMissingButton.Visibility = Visibility.Visible;
         if (Workspace.Board is not { } board)
         {
             BoardFeedText.Text = Strings.Status_NoBoard;
@@ -343,13 +349,29 @@ public partial class StatusScreen : ScreenBase
         }
         var kind = BoardFeed.Assess(await Workspace.GitHub.BoardFeedAsync(Repo.OwnerAndName, board, ct));
         BoardFeedText.Text = BoardFeed.Text(kind);
-        if (kind is BoardFeedKind.None or BoardFeedKind.TokenNotForDependabot)
+        var problems = new List<string>();
+        if (kind is BoardFeedKind.None)
         {
             bool organisation = string.Equals(await Workspace.GitHub.OwnerTypeAsync(board.Owner, ct), "Organization", StringComparison.OrdinalIgnoreCase);
             _workflowsUrl = BoardFeed.WorkflowsUrl(board, organisation);
             AutoAddLink.Visibility = Visibility.Visible;
+            problems.Add(Strings.Status_BoardNotFed);
+            // Add missing moves into the problem, beside the way to fix it, rather than showing twice.
+            ProblemAddMissingButton.Visibility = Visibility.Visible;
+            AddMissingButton.Visibility = Visibility.Collapsed;
         }
+        try
+        {
+            var options = (await Workspace.GitHub.ProjectFieldsAsync(board, ct)).StatusOptions;
+            var missing = BoardColumns.Missing(options, [Repo.BacklogColumn, Repo.ReadyColumn, Repo.InProgressColumn, Repo.InReviewColumn]);
+            if (missing.Count > 0) problems.Add(string.Format(Strings.Status_BoardColumnsMissing, TextList.And(missing)));
+        }
+        catch (CommandFailedException) { /* the board's columns couldn't be read; the feed line above still stands */ }
+        BoardProblemText.Text = string.Join("\n", problems);
+        BoardProblem.Visibility = problems.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
     }
+
+    private void BoardSteps_Click(object sender, RoutedEventArgs e) => Shell.Navigate(Screen.FixProblem);
 
     private void AutoAddLink_Click(object sender, RoutedEventArgs e)
     {
@@ -363,8 +385,8 @@ public partial class StatusScreen : ScreenBase
         if (Workspace.Board is not { } board) return;
         _ = Shell.RunAsync(async ct =>
         {
-            var (issues, pullRequests) = await Workspace.GitHub.AddMissingToBoardAsync(board, ct);
-            Shell.ShowInfo(issues + pullRequests == 0 ? Strings.Status_AddMissingNone : string.Format(Strings.Status_AddMissingDone, issues, pullRequests));
+            var issues = await Workspace.GitHub.AddMissingToBoardAsync(board, ct);
+            Shell.ShowInfo(issues == 0 ? Strings.Status_AddMissingNone : string.Format(Strings.Status_AddMissingDone, issues));
         });
     }
 

@@ -52,6 +52,8 @@ public static partial class SelfTestRunner
         check(profile.Board == new BoardReference("example-org", 5) && profile.ReadyColumn == "Ready" && profile.InProgressColumn == "In progress" && profile.InReviewColumn == "In review",
             "Profile: the first linked board with pick-up and in-progress columns is chosen, with its own column names");
         check(profile.SelfTestCommand == "dotnet test --configuration Release", "Profile: the self-test command comes from the CI workflow");
+        check(profile.BacklogColumn == "Backlog" && RepositoryProfile.From(new ScanFacts { OwnerAndName = facts.OwnerAndName, Details = facts.Details, LinkedBoards = [new ScanBoard(4, "Plain", "", ["Todo", "In Progress", "Done"])] }) is { BacklogColumn: "", ReadyColumn: "Todo" },
+            "Profile: the Backlog column is found by name, and a board without one gives an empty value (issue 100)");
 
         facts.BranchRules = [];
         facts.ClassicRequiredChecks = classic;
@@ -69,11 +71,31 @@ public static partial class SelfTestRunner
         check(BoardColumns.IsPickUp("ready", "Ready") && !BoardColumns.IsPickUp("Todo", "Ready") && BoardColumns.IsPickUp("Todo", "") && BoardColumns.IsPickUp("Ready", ""),
             "Columns: Start work uses the profile's pick-up column, else the convention's Todo or Ready");
         check(BoardColumns.InProgressFor("") == ConventionBoard.InProgress && BoardColumns.InProgressFor("Doing") == "Doing", "Columns: work starts in the profile's in-progress column, else In Progress");
+        check(BoardColumns.Find(["Todo", "backlog", "Done"], BoardColumns.BacklogNames) == "backlog" && BoardColumns.BacklogFor("") == "Backlog" && BoardColumns.BacklogFor("Inbox") == "Inbox",
+            "Columns: Backlog is matched without regard to case, and a new issue goes to the profile's column, else Backlog (issue 100)");
+        check(BoardColumns.Missing(["Backlog", "Todo", "In Progress", "Done"], ["", "todo", "In review", "Inbox", "In Review"]).SequenceEqual(["In review", "Inbox"])
+            && BoardColumns.Missing(["Todo", "In Progress", "Done"], ["", "", "", ""]).Count == 0,
+            "Columns: Status names the columns the settings give that the board lacks, without regard to case, and never an empty one (issue 100)");
+
+        // New issue moves the item it added into the backlog column by its option id, looked up by name.
+        var moveRecorder = new RecordingRunner
+        {
+            Respond = (exe, a) =>
+                a[0] == "project" && a[1] == "view" ? RecordingRunner.Ok(exe, a, "{\"id\":\"PVT_board\",\"number\":9,\"title\":\"example\"}")
+                : a[0] == "project" && a[1] == "field-list" ? RecordingRunner.Ok(exe, a, Sample("project-field-list.json"))
+                : null,
+        };
+        bool moved = GitHubFor(moveRecorder, SampleRepository(), new BoardReference("paulfilkin", 9)).MoveCardAsync("PVTI_new", BoardColumns.BacklogFor(""), CancellationToken.None).GetAwaiter().GetResult();
+        var edit = moveRecorder.Calls.FirstOrDefault(c => c.Is("project", "item-edit"));
+        var backlogOption = fields.Fields.First(f => f.Name == "Status").Options.First(o => o.Name == "Backlog").Id;
+        check(moved && edit is not null && edit.Arguments.SkipWhile(a => a != "--id").Skip(1).FirstOrDefault() == "PVTI_new"
+            && edit.Arguments.SkipWhile(a => a != "--single-select-option-id").Skip(1).FirstOrDefault() == backlogOption,
+            "New issue: the new item is set to the board's Backlog option, by id (issue 100)");
 
         // A read fills, and asks before replacing a value of the user's.
         var defaults = new Dictionary<ProfileField, string> { [ProfileField.DefaultBranch] = "main", [ProfileField.RequiredCheck] = RepositorySettings.DefaultRequiredCheck };
         var (firstFill, firstAsk) = ProfileComparison.Compare(defaults, profile, firstRead: true);
-        check(firstFill.Count == 7 && firstAsk.Count == 0, "Profile read: the first read fills every value GitHub has over the app's defaults");
+        check(firstFill.Count == 8 && firstAsk.Count == 0, "Profile read: the first read fills every value GitHub has over the app's defaults");
 
         var mine = new Dictionary<ProfileField, string>
         {
@@ -81,7 +103,7 @@ public static partial class SelfTestRunner
             [ProfileField.ReadyColumn] = "Ready", [ProfileField.InProgressColumn] = "", [ProfileField.InReviewColumn] = "", [ProfileField.SelfTestCommand] = "my-tests.cmd",
         };
         var (fill, ask) = ProfileComparison.Compare(mine, profile, firstRead: false);
-        check(fill.Select(f => f.Field).SequenceEqual([ProfileField.Board, ProfileField.InProgressColumn, ProfileField.InReviewColumn])
+        check(fill.Select(f => f.Field).SequenceEqual([ProfileField.Board, ProfileField.InProgressColumn, ProfileField.InReviewColumn, ProfileField.BacklogColumn])
             && fill[0].FromGitHub == "example-org #5",
             "Profile read: a later read fills only the empty values");
         check(ask.Select(a => a.Field).SequenceEqual([ProfileField.RequiredCheck, ProfileField.SelfTestCommand]) && ask[0].Current == "CI" && ask[0].FromGitHub == "Tests",

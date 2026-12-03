@@ -34,6 +34,11 @@ public sealed class RepositorySettings
     public string InProgressColumn { get; set; } = "";
     /// <summary>The column a card moves to when its pull request opens; empty means the card isn't moved.</summary>
     public string InReviewColumn { get; set; } = "";
+    /// <summary>
+    /// The column New issue puts a new issue in until someone triages it (issue 100); empty means the board's own
+    /// Backlog column if it has one, else the board's Item added workflow decides.
+    /// </summary>
+    public string BacklogColumn { get; set; } = "";
 
     /// <summary>
     /// The repository's priority labels, highest first, by which Start work orders its list (issue 97). Empty keeps
