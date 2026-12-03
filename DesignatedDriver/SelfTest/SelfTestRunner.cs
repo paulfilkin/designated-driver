@@ -42,6 +42,7 @@ public static partial class SelfTestRunner
             FixProblemChecks(Check);
             BranchUpdateChecks(Check);
             SharedFilesChecks(Check);
+            SecretsCheckChecks(Check);
             SettingsChecks(Check);
             ManifestChecks(Check);
             CapabilityChecks(Check);

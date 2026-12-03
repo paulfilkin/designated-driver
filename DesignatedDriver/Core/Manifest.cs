@@ -26,6 +26,8 @@ public sealed class ManifestAnswers
     public List<string> Checklist { get; set; } = [];
     public int BehindLimit { get; set; } = 10;
     public List<string> Topics { get; set; } = [];
+    /// <summary>Exact paths CI's committed-secrets check allows (issue 94); empty for none, and for a manifest written before.</summary>
+    public List<string> AllowedSecretFiles { get; set; } = [];
 }
 
 /// <summary>

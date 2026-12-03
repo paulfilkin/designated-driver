@@ -24,7 +24,7 @@ public enum ScanCode
     RulesetsUnavailable, CodeOwnersUnavailable, PushProtectionUnavailable, CodeScanningUnavailable,
     // Already in place, or information
     AlreadySetUp, Visibility, BoardUsable, LanguageDetected, EmptyRepository, HasHistory, MergeSettingsOk, LabelsOk,
-    HooksOk, OtherWorkflows, OtherLabels, OwnIssueFormsKept, RulesCover, BoardFed,
+    HooksOk, OtherWorkflows, OtherLabels, OwnIssueFormsKept, RulesCover, BoardFed, SecretsAllowed,
 }
 
 public enum ScanVerdict { NotConvertible, Convertible, AlreadySetUp, KeepsOwnConventions }
@@ -264,6 +264,9 @@ public static class ScanRules
                 Add(ScanSeverity.Change, ScanCode.UpdateConvention, SetupStep.Manifest, string.Format(Strings.Scan_UpdateConvention, m.ConventionVersion, Manifest.CurrentConventionVersion));
             else
                 Add(ScanSeverity.Ok, ScanCode.AlreadySetUp, SetupStep.Manifest, string.Format(Strings.Scan_AlreadySetUp, m.ConventionVersion, m.SetUp));
+            // Files the secrets check allows on purpose: worth knowing, not a finding (issue 94).
+            if (m.Answers?.AllowedSecretFiles is { Count: > 0 } allowed)
+                Add(ScanSeverity.Ok, ScanCode.SecretsAllowed, SetupStep.Files, string.Format(Strings.Scan_SecretsAllowed, string.Join(", ", allowed)));
         }
 
         var ordered = findings.OrderBy(x => x.Severity).ToList();

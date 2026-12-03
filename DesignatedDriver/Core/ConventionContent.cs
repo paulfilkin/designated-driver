@@ -133,6 +133,8 @@ public static partial class ConventionContent
             ["behindLimit"] = a.BehindLimit.ToString(CultureInfo.InvariantCulture),
             ["runner"] = LanguageDefaults.Runner(a.Language),
             ["checklist"] = ChecklistItems.Render(a.Checklist),
+            // The files the secrets check allows (issue 94); nothing at all when there are none.
+            ["secretsAllowed"] = SecretsCheck.AllowLines(a.AllowedSecretFiles),
             ["ecosystems"] = Ecosystems(a.Language, files),
             ["codeqlLanguage"] = CodeQlLanguage(a.Language),
             ["codeqlBuildMode"] = a.Language == ProjectLanguage.Go ? "autobuild" : "none",
@@ -274,7 +276,8 @@ public static partial class ConventionContent
         return m.Language == a.Language && m.SelfTestCommand == a.SelfTestCommand && m.RequiredCheck == a.RequiredCheck
             && m.Options.ReleaseWorkflow == a.ReleaseWorkflow && m.Options.CodeQl == a.CodeQl && m.Options.Discussions == a.Discussions && m.Options.ReviewRequired == a.ReviewRequired
             && r.Description == a.Description && r.ProjectFile == a.ProjectFile && r.TestProject == a.TestProject && r.BuildCommand == a.BuildCommand && r.TestCommand == a.TestCommand
-            && r.BehindLimit == a.BehindLimit && r.Checklist.SequenceEqual(a.Checklist) && r.Topics.SequenceEqual(a.Topics);
+            && r.BehindLimit == a.BehindLimit && r.Checklist.SequenceEqual(a.Checklist) && r.Topics.SequenceEqual(a.Topics)
+            && r.AllowedSecretFiles.SequenceEqual(a.AllowedSecretFiles);
     }
 
     /// <summary>The manifest for these answers, the board and what this plan did not allow.</summary>
@@ -303,6 +306,7 @@ public static partial class ConventionContent
             {
                 Description = a.Description, ProjectFile = a.ProjectFile, TestProject = a.TestProject, BuildCommand = a.BuildCommand, TestCommand = a.TestCommand,
                 Checklist = [.. a.Checklist], BehindLimit = a.BehindLimit, Topics = [.. a.Topics],
+                AllowedSecretFiles = [.. a.AllowedSecretFiles],
             },
         };
     }

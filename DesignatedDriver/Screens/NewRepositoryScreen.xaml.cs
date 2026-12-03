@@ -363,6 +363,9 @@ public partial class NewRepositoryScreen : ScreenBase
         if (ProjectBox.Text.Trim().Length == 0 && main is not null) ProjectBox.Text = main.Replace('/', '\\');
         if (TestProjectBox.Text.Trim().Length == 0 && test is not null) TestProjectBox.Text = test.Replace('/', '\\');
         if (SelfTestBox.Text.Trim().Length == 0 && facts.Manifest is { SelfTestCommand.Length: > 0 } m) SelfTestBox.Text = m.SelfTestCommand;
+        // A rerun keeps the files the secrets check already allows, rather than dropping them (issue 94).
+        if (AllowedSecretsBox.Text.Trim().Length == 0 && facts.Manifest?.Answers?.AllowedSecretFiles is { Count: > 0 } allowed)
+            AllowedSecretsBox.Text = string.Join(Environment.NewLine, allowed);
         if (DescriptionBox.Text.Trim().Length == 0 && facts.Details is { Description.Length: > 0 } d) DescriptionBox.Text = d.Description;
 
         // A repository that already publishes releases another way would get a second release from each tag, so the
@@ -422,7 +425,11 @@ public partial class NewRepositoryScreen : ScreenBase
     private void LeaveOptions()
     {
         if (!int.TryParse(BehindBox.Text.Trim(), out var behind) || behind < 1) { Shell.ShowError(Strings.Setup_BehindLimitInvalid); return; }
+        // Exact paths only, so an exemption can't quietly widen (issue 94).
+        var (allowedSecrets, refused) = SecretsCheck.Parse(AllowedSecretsBox.Text);
+        if (refused.Count > 0) { Shell.ShowError(string.Format(Strings.Setup_AllowedSecretsWildcard, string.Join(", ", refused))); return; }
         var answers = Answers(behind);
+        answers.AllowedSecretFiles = allowedSecrets;
         // The protocol is a tool-wide choice: remembered for the next repository.
         if (!Workspace.Settings.GitProtocol.Equals(answers.GitProtocol, StringComparison.OrdinalIgnoreCase) || !Workspace.Settings.SshHost.Equals(answers.SshHost, StringComparison.OrdinalIgnoreCase))
         {
