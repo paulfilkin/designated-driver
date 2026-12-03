@@ -226,7 +226,10 @@ public sealed class GhBranchRule
 {
     public string Type { get; set; } = "";
     public long RulesetId { get; set; }
-    /// <summary>Only what the profile reads: the checks a required_status_checks rule names.</summary>
+    /// <summary>
+    /// Only what the tool reads: the checks a required_status_checks rule names for the profile, and a
+    /// pull_request rule's review settings for Review's Update the branch from main (issue 96).
+    /// </summary>
     public GhBranchRuleParameters? Parameters { get; set; }
 
     /// <summary>The check names a required_status_checks rule asks for; empty for any other rule.</summary>
@@ -237,6 +240,12 @@ public sealed class GhBranchRule
 public sealed class GhBranchRuleParameters
 {
     public List<GhRequiredCheck> RequiredStatusChecks { get; set; } = [];
+
+    /// <summary>A pull_request rule's "dismiss stale pull request approvals when new commits are pushed".</summary>
+    public bool DismissStaleReviewsOnPush { get; set; }
+
+    /// <summary>A pull_request rule's "require approval of the most recent reviewable push", by someone other than its pusher.</summary>
+    public bool RequireLastPushApproval { get; set; }
 }
 
 public sealed class GhRequiredCheck

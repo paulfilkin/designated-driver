@@ -92,4 +92,42 @@ public static class ReviewRules
         => pullRequests.Where(p => !p.IsDraft && p.MergeStateStatus.ToUpperInvariant() is "BEHIND" or "DIRTY").ToList();
 
     public static bool OffersUpdateBranch(GhPullRequest pr) => pr.MergeStateStatus.Equals("BEHIND", StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>
+    /// Ask the author to update, on someone else's pull request that is behind main (issue 96): a comment instead
+    /// of a push to their branch, which the branch's rules may make costly for the reviewer.
+    /// </summary>
+    public static bool OffersAskAuthor(GhPullRequest pr, string login)
+        => OffersUpdateBranch(pr) && !IsOwn(pr, login) && (pr.Author?.Login ?? "").Length > 0;
+
+    /// <summary>
+    /// Whether Update the branch from main asks first: on someone else's pull request it pushes to their branch as
+    /// the reviewer, so the confirmation says what that costs. The user's own pull requests update straight away.
+    /// </summary>
+    public static bool ConfirmsUpdateBranch(GhPullRequest pr, string login) => !IsOwn(pr, login);
+
+    /// <summary>
+    /// What a push to the branch costs the reviewer under the default branch's rules (issue 96). The rules are
+    /// null when they couldn't be read; with no pull_request rule among them the cost isn't known either, since
+    /// classic branch protection isn't read.
+    /// </summary>
+    public static UpdateCost CostOfUpdate(IReadOnlyList<GhBranchRule>? rules)
+    {
+        var review = (rules ?? []).Where(r => r.Type == "pull_request" && r.Parameters is not null).Select(r => r.Parameters!).ToList();
+        if (review.Count == 0) return new UpdateCost(Known: false, LastPushApproval: false, DismissesApprovals: false);
+        return new UpdateCost(Known: true, review.Any(p => p.RequireLastPushApproval), review.Any(p => p.DismissStaleReviewsOnPush));
+    }
+
+    /// <summary>
+    /// The comment Ask the author posts: the author named, and the branch to merge in. Repository content, so
+    /// English and not in the resources.
+    /// </summary>
+    public static string AskAuthorComment(string author, string defaultBranch)
+        => $"@{author}, this branch is behind {defaultBranch}. Please merge {defaultBranch} into it so it can be reviewed and merged.\n";
 }
+
+/// <summary>
+/// What updating someone else's branch costs the reviewer: with last-push approval they can't approve afterwards,
+/// and with stale-review dismissal approvals already given are dismissed. Not known when the rules couldn't be read.
+/// </summary>
+public sealed record UpdateCost(bool Known, bool LastPushApproval, bool DismissesApprovals);

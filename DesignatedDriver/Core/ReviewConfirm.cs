@@ -2,8 +2,11 @@ using DesignatedDriver.Resources;
 
 namespace DesignatedDriver.Core;
 
-/// <summary>The four things Review does to a pull request on GitHub, each confirmed first.</summary>
-public enum ReviewAction { Approve, RequestChanges, Merge, Bypass }
+/// <summary>
+/// The things Review does to a pull request on GitHub, each confirmed first: approve, request changes, merge,
+/// merge with bypass, and on someone else's pull request asking the author to update or updating it (issue 96).
+/// </summary>
+public enum ReviewAction { Approve, RequestChanges, Merge, Bypass, AskAuthor, UpdateBranch }
 
 /// <summary>
 /// What Review's confirmation says and asks for: the repository in large type, a button that names it, and for a
@@ -27,6 +30,8 @@ public static class ReviewConfirm
         ReviewAction.Approve => Strings.Confirm_ApproveIn,
         ReviewAction.RequestChanges => Strings.Confirm_RequestChangesIn,
         ReviewAction.Merge => Strings.Confirm_MergeInto,
+        ReviewAction.AskAuthor => Strings.Confirm_AskAuthorIn,
+        ReviewAction.UpdateBranch => Strings.Confirm_UpdateBranchIn,
         _ => Strings.Confirm_BypassInto,
     }, ownerAndName);
 
@@ -36,6 +41,21 @@ public static class ReviewConfirm
         ReviewAction.Approve => Strings.Review_Approve,
         ReviewAction.RequestChanges => Strings.Review_RequestChanges,
         ReviewAction.Merge => Strings.Review_Merge,
+        ReviewAction.AskAuthor => Strings.Review_AskAuthor,
+        ReviewAction.UpdateBranch => Strings.Review_UpdateBranch,
         _ => Strings.Review_Bypass,
     };
+
+    /// <summary>
+    /// What Update the branch from main costs, in words for its confirmation (issue 96): the reviewer can't approve
+    /// afterwards, approvals already given are dismissed, nothing, or that it isn't known.
+    /// </summary>
+    public static string CostText(UpdateCost cost, string defaultBranch)
+    {
+        if (!cost.Known) return string.Format(Strings.Review_UpdateCostUnknown, defaultBranch);
+        var parts = new List<string>();
+        if (cost.LastPushApproval) parts.Add(Strings.Review_UpdateCostLastPush);
+        if (cost.DismissesApprovals) parts.Add(Strings.Review_UpdateCostDismiss);
+        return parts.Count > 0 ? string.Join(" ", parts) : Strings.Review_UpdateCostNone;
+    }
 }

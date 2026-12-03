@@ -36,6 +36,7 @@ public static partial class SelfTestRunner
             CommandLineChecks(Check);
             ReviewRuleChecks(Check);
             ReviewConfirmChecks(Check);
+            UpdateBranchChecks(Check);
             BypassSettingChecks(Check);
             MergeRereadChecks(Check);
             FixProblemChecks(Check);
