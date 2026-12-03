@@ -837,6 +837,7 @@ The clone and the repository on GitHub are not touched.</value></data>
   <data name="Scan_CodeScanningUnavailable" xml:space="preserve"><value>Code scanning (CodeQL): not available. No CodeQL workflow is written.</value></data>
   <data name="Scan_OrganisationSecurity" xml:space="preserve"><value>Secret scanning push protection and code scanning on an organisation's private repository depend on the organisation's GitHub Advanced Security licence, which the tool doesn't read. Set-up doesn't turn them on and writes no CodeQL workflow; the CI workflow's committed-secrets check stands in.</value></data>
   <data name="Scan_AlreadySetUp" xml:space="preserve"><value>Set up to convention v{0} on {1}.</value></data>
+  <data name="Scan_SecretsAllowed" xml:space="preserve"><value>CI's check for committed keys and data allows these files, as the repository chose: {0}</value></data>
   <data name="Scan_VisibilityPublic" xml:space="preserve"><value>Public repository: every GitHub feature the convention uses is available.</value></data>
   <data name="Scan_VisibilityPrivate" xml:space="preserve"><value>Private repository. Plan: {0}.</value></data>
   <data name="Scan_LanguageDetected" xml:space="preserve"><value>Language: {0}, from {1}.</value></data>
@@ -956,6 +957,9 @@ The clone and the repository on GitHub are not touched.</value></data>
   <data name="Setup_BehindLimitInvalid" xml:space="preserve"><value>The limit must be a whole number of at least 1.</value></data>
   <data name="Setup_Checklist" xml:space="preserve"><value>Pull request checklist</value></data>
   <data name="Setup_ChecklistHelp" xml:space="preserve"><value>Written into the pull request template. Untick what does not apply to this project.</value></data>
+  <data name="Setup_AllowedSecrets" xml:space="preserve"><value>Files the secrets check allows</value></data>
+  <data name="Setup_AllowedSecretsHelp" xml:space="preserve"><value>CI fails on any tracked key, certificate, .env or data file. Name here, one exact path per line, a file the repository tracks on purpose, such as a strong-name key that must stay the same. Every other match still fails. Wildcards aren't accepted.</value></data>
+  <data name="Setup_AllowedSecretsWildcard" xml:space="preserve"><value>The files the secrets check allows must be exact paths, without * ? or [: {0}</value></data>
   <data name="Setup_BoardToken" xml:space="preserve"><value>Board token</value></data>
   <data name="Setup_BoardTokenHelp" xml:space="preserve"><value>The board workflow adds new issues and pull requests to the board; GitHub&apos;s own automations then move them. It needs a classic personal access token with the repo and project scopes, stored as the PROJECT_TOKEN secret for Actions and for Dependabot. Optional: without it the workflow is written but adds nothing, and the tool adds issues to the board as it creates them. The board&apos;s own Auto-add workflow does the same job with no token.</value></data>
   <data name="Setup_EnterToken" xml:space="preserve"><value>Enter a token</value></data>

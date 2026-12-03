@@ -35,6 +35,14 @@ public partial class App
             return 3;
         }
         if (answers is null) return 3;
+        // The same rule as the wizard's box: exact paths only, tidied (issue 94).
+        var (allowedSecrets, refused) = SecretsCheck.Parse(string.Join("\n", answers.AllowedSecretFiles));
+        if (refused.Count > 0)
+        {
+            Console.Error.WriteLine(string.Format(Strings.Setup_AllowedSecretsWildcard, string.Join(", ", refused)));
+            return 3;
+        }
+        answers.AllowedSecretFiles = allowedSecrets;
 
         var workspace = new Workspace(Settings.Load());
         workspace.Runner.Activity += (_, entry) =>

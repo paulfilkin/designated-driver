@@ -1669,6 +1669,9 @@ public static class Strings
     /// <summary>{0}, scanned {1}</summary>
     public static string Scan_ScannedAt => Get("Scan_ScannedAt");
 
+    /// <summary>CI&apos;s check for committed keys and data allows these files, as the repository chose: {0}</summary>
+    public static string Scan_SecretsAllowed => Get("Scan_SecretsAllowed");
+
     /// <summary>Secret scanning and push protection would be turned on.</summary>
     public static string Scan_SecretScanning => Get("Scan_SecretScanning");
 
@@ -1893,6 +1896,15 @@ public static class Strings
 
     /// <summary>Merge and merge with bypass on Review ask for this repository&apos;s owner and name to be ty...</summary>
     public static string Settings_TypeNameToMergeHelp => Get("Settings_TypeNameToMergeHelp");
+
+    /// <summary>Files the secrets check allows</summary>
+    public static string Setup_AllowedSecrets => Get("Setup_AllowedSecrets");
+
+    /// <summary>CI fails on any tracked key, certificate, .env or data file. Name here, one exact path ...</summary>
+    public static string Setup_AllowedSecretsHelp => Get("Setup_AllowedSecretsHelp");
+
+    /// <summary>The files the secrets check allows must be exact paths, without * ? or [: {0}</summary>
+    public static string Setup_AllowedSecretsWildcard => Get("Setup_AllowedSecretsWildcard");
 
     /// <summary>{0} already exists on GitHub. Choose &quot;An existing repository on GitHub&quot; to set it up.</summary>
     public static string Setup_AlreadyExists => Get("Setup_AlreadyExists");

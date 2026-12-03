@@ -150,6 +150,12 @@
                 <StackPanel x:Name="ChecklistPanel" Margin="0,2,0,4" AutomationProperties.Name="{x:Static res:Strings.Setup_Checklist}"/>
                 <TextBlock Text="{x:Static res:Strings.Setup_ChecklistHelp}" Style="{StaticResource HelperText}"/>
 
+                <!-- Exact paths CI's committed-secrets check allows, one per line (issue 94). -->
+                <TextBlock Text="{x:Static res:Strings.Setup_AllowedSecrets}" Style="{StaticResource LabelText}"/>
+                <TextBox x:Name="AllowedSecretsBox" Style="{StaticResource MonoTextBox}" AcceptsReturn="True" MinHeight="56" MaxWidth="640" HorizontalAlignment="Stretch"
+                         AutomationProperties.Name="{x:Static res:Strings.Setup_AllowedSecrets}" AutomationProperties.HelpText="{x:Static res:Strings.Setup_AllowedSecretsHelp}"/>
+                <TextBlock Text="{x:Static res:Strings.Setup_AllowedSecretsHelp}" Style="{StaticResource HelperText}" TextWrapping="Wrap"/>
+
                 <TextBlock Text="{x:Static res:Strings.Setup_BoardToken}" Style="{StaticResource LabelText}"/>
                 <TextBlock Text="{x:Static res:Strings.Setup_BoardTokenHelp}" Style="{StaticResource HelperText}" Margin="0,0,0,6"/>
                 <StackPanel Orientation="Horizontal">

@@ -24,7 +24,7 @@ jobs:
       - name: Check that no data, keys or certificates are committed
         shell: pwsh
         run: |
-          $bad = git ls-files | Where-Object { $_ -match '(^|/)App_Data/|(^|/)keys/|\.(pfx|p12|pem|key|snk)$|(^|/)\.env$' }
+          $bad = git ls-files | Where-Object { $_ -match '(^|/)App_Data/|(^|/)keys/|\.(pfx|p12|pem|key|snk)$|(^|/)\.env$' }{{secretsAllowed}}
           if ($bad) {
             Write-Error ("These files must not be in the repository:`n" + ($bad -join "`n"))
             exit 1
