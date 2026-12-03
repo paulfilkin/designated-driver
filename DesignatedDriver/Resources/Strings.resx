@@ -420,7 +420,7 @@ Go ahead?</value></data>
 
   <!-- Tidy up screen -->
   <data name="Tidy_Title" xml:space="preserve"><value>Tidy up</value></data>
-  <data name="Tidy_Intro" xml:space="preserve"><value>After a merge: back to main, pull the merged result, and delete the local branches you no longer need.</value></data>
+  <data name="Tidy_Intro" xml:space="preserve"><value>After a merge: back to main, pull the merged result, bring main into your other open branches, and delete the local branches you no longer need.</value></data>
   <data name="Tidy_MainCard" xml:space="preserve"><value>Back to main</value></data>
   <data name="Tidy_OnMain" xml:space="preserve"><value>You are on {0}, {1} commit(s) behind GitHub.</value></data>
   <data name="Tidy_OnBranch" xml:space="preserve"><value>You are on {0}. Switching to {1} and pulling gets the merged result.</value></data>
@@ -428,6 +428,26 @@ Go ahead?</value></data>
   <data name="Tidy_SwitchAndPull" xml:space="preserve"><value>Switch to main and pull</value></data>
   <data name="Tidy_SwitchAndPullHelp" xml:space="preserve"><value>Runs git switch main, then git pull</value></data>
   <data name="Tidy_SwitchedAndPulled" xml:space="preserve"><value>On {0} with the latest code.</value></data>
+  <data name="Tidy_UpdateCard" xml:space="preserve"><value>Update your other branches</value></data>
+  <data name="Tidy_UpdateIntro" xml:space="preserve"><value>Your open pull requests whose branch is behind main. When one merges, the others fall behind, and where the rules need branches up to date they can't merge until each is updated. Update ticked branches merges main into each one and pushes it; it never rebases or force-pushes, and you end on main. Other people's pull requests aren't listed.</value></data>
+  <data name="Tidy_UpdateNone" xml:space="preserve"><value>None of your open pull requests is behind main.</value></data>
+  <data name="Tidy_UpdateBehind" xml:space="preserve"><value>#{0}, {1} commit(s) behind {2}.</value></data>
+  <data name="Tidy_UpdateBehindOnGitHub" xml:space="preserve"><value>#{0}, behind {1} on GitHub.</value></data>
+  <data name="Tidy_UpdateNotInClone" xml:space="preserve"><value>The branch isn't in this clone, so it can't be updated here.</value></data>
+  <data name="Tidy_UpdateInWorktree" xml:space="preserve"><value>It is checked out in another worktree, so update it there.</value></data>
+  <data name="Tidy_UpdateMayDismiss" xml:space="preserve"><value>Approved: under this repository's rules the push may dismiss the approval.</value></data>
+  <data name="Tidy_UpdateBranchName" xml:space="preserve"><value>Update branch {0}</value></data>
+  <data name="Tidy_UpdateTicked" xml:space="preserve"><value>Update ticked branches</value></data>
+  <data name="Tidy_UpdateHelp" xml:space="preserve"><value>For each ticked branch: git switch, git merge origin/main, git push; then back to main</value></data>
+  <data name="Tidy_UpdateUncommitted" xml:space="preserve"><value>There are {0} uncommitted change(s). Commit them, or move them to a branch on Fix a problem, before updating other branches.</value></data>
+  <data name="Tidy_ConfirmUpdate" xml:space="preserve"><value>Merge {0} into these branches and push each one? You end on {0}.
+
+{1}</value></data>
+  <data name="Tidy_UpdatedBranch" xml:space="preserve"><value>{0}: {1} merged in and pushed.</value></data>
+  <data name="Tidy_UpdateConflict" xml:space="preserve"><value>{0}: conflicts with {1}, so the merge was undone and the branch left as it was. Switch to it, update it from Submit and resolve the conflicts with Fix a problem.</value></data>
+  <data name="Tidy_UpdateFailed" xml:space="preserve"><value>{0}: not updated: {1}</value></data>
+  <data name="Tidy_UpdateDone" xml:space="preserve"><value>Updated {0} of {1} branch(es).</value></data>
+  <data name="Tidy_UpdateFetchFailed" xml:space="preserve"><value>Couldn't fetch, so how far behind each branch is may be out of date: {0}</value></data>
   <data name="Tidy_BranchesCard" xml:space="preserve"><value>Local branches</value></data>
   <data name="Tidy_BranchesIntro" xml:space="preserve"><value>Branches whose pull requests are merged are ticked already. Tick any others you want to delete.</value></data>
   <data name="Tidy_NoBranches" xml:space="preserve"><value>There are no local branches apart from main.</value></data>

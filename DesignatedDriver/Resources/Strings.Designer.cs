@@ -2782,6 +2782,9 @@ public static class Strings
     /// <summary>Delete {0} local branch(es)? This can&apos;t be undone for work that was never pushed or mer...</summary>
     public static string Tidy_ConfirmDelete => Get("Tidy_ConfirmDelete");
 
+    /// <summary>Merge {0} into these branches and push each one? You end on {0}. {1}</summary>
+    public static string Tidy_ConfirmUpdate => Get("Tidy_ConfirmUpdate");
+
     /// <summary>current branch</summary>
     public static string Tidy_Current => Get("Tidy_Current");
 
@@ -2797,7 +2800,7 @@ public static class Strings
     /// <summary>Delete the ticked branches</summary>
     public static string Tidy_DeleteTicked => Get("Tidy_DeleteTicked");
 
-    /// <summary>After a merge: back to main, pull the merged result, and delete the local branches you ...</summary>
+    /// <summary>After a merge: back to main, pull the merged result, bring main into your other open br...</summary>
     public static string Tidy_Intro => Get("Tidy_Intro");
 
     /// <summary>Back to main</summary>
@@ -2847,6 +2850,57 @@ public static class Strings
 
     /// <summary>{0} file(s) are changed but not committed. Commit or discard them before switching.</summary>
     public static string Tidy_Uncommitted => Get("Tidy_Uncommitted");
+
+    /// <summary>#{0}, {1} commit(s) behind {2}.</summary>
+    public static string Tidy_UpdateBehind => Get("Tidy_UpdateBehind");
+
+    /// <summary>#{0}, behind {1} on GitHub.</summary>
+    public static string Tidy_UpdateBehindOnGitHub => Get("Tidy_UpdateBehindOnGitHub");
+
+    /// <summary>Update branch {0}</summary>
+    public static string Tidy_UpdateBranchName => Get("Tidy_UpdateBranchName");
+
+    /// <summary>Update your other branches</summary>
+    public static string Tidy_UpdateCard => Get("Tidy_UpdateCard");
+
+    /// <summary>{0}: conflicts with {1}, so the merge was undone and the branch left as it was. Switch ...</summary>
+    public static string Tidy_UpdateConflict => Get("Tidy_UpdateConflict");
+
+    /// <summary>{0}: {1} merged in and pushed.</summary>
+    public static string Tidy_UpdatedBranch => Get("Tidy_UpdatedBranch");
+
+    /// <summary>Updated {0} of {1} branch(es).</summary>
+    public static string Tidy_UpdateDone => Get("Tidy_UpdateDone");
+
+    /// <summary>{0}: not updated: {1}</summary>
+    public static string Tidy_UpdateFailed => Get("Tidy_UpdateFailed");
+
+    /// <summary>Couldn&apos;t fetch, so how far behind each branch is may be out of date: {0}</summary>
+    public static string Tidy_UpdateFetchFailed => Get("Tidy_UpdateFetchFailed");
+
+    /// <summary>For each ticked branch: git switch, git merge origin/main, git push; then back to main</summary>
+    public static string Tidy_UpdateHelp => Get("Tidy_UpdateHelp");
+
+    /// <summary>Your open pull requests whose branch is behind main. When one merges, the others fall b...</summary>
+    public static string Tidy_UpdateIntro => Get("Tidy_UpdateIntro");
+
+    /// <summary>It is checked out in another worktree, so update it there.</summary>
+    public static string Tidy_UpdateInWorktree => Get("Tidy_UpdateInWorktree");
+
+    /// <summary>Approved: under this repository&apos;s rules the push may dismiss the approval.</summary>
+    public static string Tidy_UpdateMayDismiss => Get("Tidy_UpdateMayDismiss");
+
+    /// <summary>None of your open pull requests is behind main.</summary>
+    public static string Tidy_UpdateNone => Get("Tidy_UpdateNone");
+
+    /// <summary>The branch isn&apos;t in this clone, so it can&apos;t be updated here.</summary>
+    public static string Tidy_UpdateNotInClone => Get("Tidy_UpdateNotInClone");
+
+    /// <summary>Update ticked branches</summary>
+    public static string Tidy_UpdateTicked => Get("Tidy_UpdateTicked");
+
+    /// <summary>There are {0} uncommitted change(s). Commit them, or move them to a branch on Fix a pro...</summary>
+    public static string Tidy_UpdateUncommitted => Get("Tidy_UpdateUncommitted");
 
     /// <summary>Deletion uses git branch -D: squash merging makes Git think the branch wasn&apos;t merged, s...</summary>
     public static string Tidy_WhyForce => Get("Tidy_WhyForce");
