@@ -13,12 +13,13 @@ public static class Attention
     public static readonly IReadOnlyList<Screen> Screens = [Screen.Triage, Screen.SaveAndShare, Screen.Review, Screen.TidyUp];
 
     /// <summary>
-    /// Review: open pull requests that aren't drafts, aren't the user's own, and are neither approved nor marked
-    /// changes requested, so they wait on a reviewer. Without a login, none counts as the user's own.
+    /// Review: open pull requests that aren't drafts and are neither approved nor marked changes requested, so they
+    /// wait on a reviewer. The user's own count only when the role may merge them with bypass, admin or a role not
+    /// read (issue 130), since then they wait on the user. Without a login, none counts as the user's own.
     /// </summary>
-    public static int Review(IEnumerable<GhPullRequest> open, string login)
+    public static int Review(IEnumerable<GhPullRequest> open, string login, Role role)
         => open.Count(p => !p.IsDraft
-            && !(login.Length > 0 && (p.Author?.Login ?? "").Equals(login, StringComparison.OrdinalIgnoreCase))
+            && (Roles.CanBypass(role) || !(login.Length > 0 && (p.Author?.Login ?? "").Equals(login, StringComparison.OrdinalIgnoreCase)))
             && p.ReviewDecision.ToUpperInvariant() is not ("APPROVED" or "CHANGES_REQUESTED"));
 
     /// <summary>
@@ -41,4 +42,23 @@ public static class Attention
     /// <summary>A navigation item's accessible name: its title, with the count when there is one.</summary>
     public static string NavName(string title, int count)
         => count <= 0 ? title : count == 1 ? string.Format(Strings.Nav_AttentionOne, title) : string.Format(Strings.Nav_Attention, title, count);
+
+    // Reading the counts on demand (issue 126)
+
+    /// <summary>How long the window must have been away for coming back to read the counts again.</summary>
+    public static readonly TimeSpan RecountAfter = TimeSpan.FromMinutes(5);
+
+    /// <summary>
+    /// Whether coming back to the window reads the counts again: after RecountAfter or more in another application.
+    /// The counts are read on demand, not on a timer, since a pass costs 100 to 200 GraphQL points, nearly all of it
+    /// reading the board.
+    /// </summary>
+    public static bool RecountsOnReturn(TimeSpan away) => away >= RecountAfter;
+
+    /// <summary>
+    /// The screens whose count went up from the one shown before, in the navigation's order, to announce. A count with
+    /// none before it, as on the first pass after Load, is a first reading, not a rise.
+    /// </summary>
+    public static List<Screen> Risen(IReadOnlyDictionary<Screen, int> before, IReadOnlyDictionary<Screen, int> after)
+        => [.. Screens.Where(s => before.TryGetValue(s, out var was) && after.TryGetValue(s, out var now) && now > was)];
 }

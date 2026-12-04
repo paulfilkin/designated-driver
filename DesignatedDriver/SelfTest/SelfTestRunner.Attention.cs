@@ -24,8 +24,10 @@ public static partial class SelfTestRunner
             Pr(5, "alice", "CHANGES_REQUESTED"),
             Pr(6, "alice", "REVIEW_REQUIRED", draft: true),
         };
-        check(Attention.Review(open, "paulfilkin") == 2 && Attention.Review(open, "") == 3,
+        check(Attention.Review(open, "paulfilkin", Role.Write) == 2 && Attention.Review(open, "paulfilkin", Role.Maintain) == 2 && Attention.Review(open, "", Role.Write) == 3,
             "Badges: Review counts others' open pull requests waiting on a reviewer, not drafts, approved or changes requested");
+        check(Attention.Review(open, "paulfilkin", Role.Admin) == 3 && Attention.Review(open, "paulfilkin", Role.Unknown) == 3,
+            "Badges: Review counts your own open pull requests too when you're an admin or the role wasn't read (issue 130)");
 
         var pushed = GitStatus.Parse("# branch.head feature/9-x\n# branch.upstream origin/feature/9-x\n# branch.ab +2 -1\n1 .M N... 100644 100644 100644 a b src/a.cs\n? new.txt\n");
         var unpushed = GitStatus.Parse("# branch.head feature/9-x\n? new.txt\n");
@@ -42,6 +44,20 @@ public static partial class SelfTestRunner
         check(Attention.NavName("Triage", 0) == "Triage" && Attention.NavName("Triage", 1) == "Triage, 1 needs attention" && Attention.NavName("Review", 3) == "Review, 3 need attention",
             "Badges: the item's accessible name carries the count, and is its title alone at nought");
         check(Attention.Screens.SequenceEqual([Screen.Triage, Screen.SaveAndShare, Screen.Review, Screen.TidyUp]), "Badges: Triage, Save and share, Review and Tidy up carry one");
+
+        // On demand (issue 126): coming back after a while reads the counts again, and a rise is announced.
+        check(!Attention.RecountsOnReturn(TimeSpan.Zero) && !Attention.RecountsOnReturn(TimeSpan.FromMinutes(5) - TimeSpan.FromSeconds(1))
+            && Attention.RecountsOnReturn(TimeSpan.FromMinutes(5)) && Attention.RecountsOnReturn(TimeSpan.FromHours(3)),
+            "Badges on demand: coming back after five minutes or more reads the counts again, and sooner doesn't");
+        var shownBefore = new Dictionary<Screen, int> { [Screen.Triage] = 2, [Screen.SaveAndShare] = 3, [Screen.TidyUp] = 1 };
+        var readNow = new Dictionary<Screen, int> { [Screen.Triage] = 4, [Screen.SaveAndShare] = 3, [Screen.Review] = 2, [Screen.TidyUp] = 0 };
+        check(Attention.Risen(shownBefore, readNow).SequenceEqual([Screen.Triage]),
+            "Badges on demand: only a count that went up is announced, not the same, a lower one, or one with none before");
+        check(Attention.Risen(new Dictionary<Screen, int>(), readNow).Count == 0 && Attention.Risen(shownBefore, new Dictionary<Screen, int>()).Count == 0,
+            "Badges on demand: the first pass after Load announces nothing, and nor does a pass that read nothing");
+        var bothUp = new Dictionary<Screen, int> { [Screen.Triage] = 3, [Screen.TidyUp] = 2, [Screen.SaveAndShare] = 5 };
+        check(Attention.Risen(shownBefore, bothUp).SequenceEqual([Screen.Triage, Screen.SaveAndShare, Screen.TidyUp]),
+            "Badges on demand: several rises are announced in the navigation's order");
 
         // The count pass, with the pull request list failing: the other three are still read.
         var repo = SampleRepository("example-org", "example-app");

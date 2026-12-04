@@ -23,7 +23,7 @@ public partial class StatusScreen : ScreenBase
         InitializeComponent();
     }
 
-    private void Refresh_Click(object sender, RoutedEventArgs e) => _ = Shell.RunAsync(RefreshAsync);
+    private void Refresh_Click(object sender, RoutedEventArgs e) => _ = Shell.RunRefreshAsync(RefreshAsync);
 
     private void ChangeFolder_Click(object sender, RoutedEventArgs e) => Shell.Navigate(Screen.Repositories);
 
