@@ -22,7 +22,7 @@ public partial class RepositoriesScreen : ScreenBase
         InitializeComponent();
     }
 
-    private void Refresh_Click(object sender, RoutedEventArgs e) => _ = Shell.RunAsync(RefreshAsync);
+    private void Refresh_Click(object sender, RoutedEventArgs e) => _ = Shell.RunRefreshAsync(RefreshAsync);
     private void Filter_Changed(object sender, TextChangedEventArgs e) => ApplyFilter();
 
     private void Starred_Changed(object sender, RoutedEventArgs e)

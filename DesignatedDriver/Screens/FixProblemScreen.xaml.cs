@@ -27,7 +27,7 @@ public partial class FixProblemScreen : ScreenBase
         InitializeComponent();
     }
 
-    private void Refresh_Click(object sender, RoutedEventArgs e) => _ = Shell.RunAsync(RefreshAsync);
+    private void Refresh_Click(object sender, RoutedEventArgs e) => _ = Shell.RunRefreshAsync(RefreshAsync);
 
     private bool OnMain => _status.Branch == Repo.DefaultBranch;
 

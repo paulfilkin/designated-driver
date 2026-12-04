@@ -15,6 +15,12 @@ public interface IShell
     Task RunAsync(Func<CancellationToken, Task> work);
 
     /// <summary>
+    /// A screen's Refresh button: runs the screen's reload as RunAsync does, then reads the navigation's counts again
+    /// in the background (issue 126).
+    /// </summary>
+    Task RunRefreshAsync(Func<CancellationToken, Task> work);
+
+    /// <summary>
     /// Runs a pick that only loads what the user picked, such as a pull request's files. A newer pick stops it and
     /// takes its place, and so does a user action; it never interrupts a user action, and is refused while one runs.
     /// </summary>

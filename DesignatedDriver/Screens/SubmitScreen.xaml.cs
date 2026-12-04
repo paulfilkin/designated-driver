@@ -46,7 +46,7 @@ public partial class SubmitScreen : ScreenBase
         if (_requiredChecks.Count > 0) _waitingSince = ReviewRules.WaitingSince(pr.CreatedAt, await Workspace.GitHub.LatestCommitDateAsync(pr.Number, ct));
     }
 
-    private void Refresh_Click(object sender, RoutedEventArgs e) => _ = Shell.RunAsync(RefreshAsync);
+    private void Refresh_Click(object sender, RoutedEventArgs e) => _ = Shell.RunRefreshAsync(RefreshAsync);
     private void OpenExisting_Click(object sender, RoutedEventArgs e) { if (_existing is not null) Shell.OpenUrl(_existing.Url); }
     private void CheckNow_Click(object sender, RoutedEventArgs e) { if (_existing is not null) _ = Shell.RunAsync(ct => ShowChecksAsync(_existing.Number, ct)); }
 

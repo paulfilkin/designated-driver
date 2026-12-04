@@ -45,6 +45,20 @@ public static partial class SelfTestRunner
             "Badges: the item's accessible name carries the count, and is its title alone at nought");
         check(Attention.Screens.SequenceEqual([Screen.Triage, Screen.SaveAndShare, Screen.Review, Screen.TidyUp]), "Badges: Triage, Save and share, Review and Tidy up carry one");
 
+        // On demand (issue 126): coming back after a while reads the counts again, and a rise is announced.
+        check(!Attention.RecountsOnReturn(TimeSpan.Zero) && !Attention.RecountsOnReturn(TimeSpan.FromMinutes(5) - TimeSpan.FromSeconds(1))
+            && Attention.RecountsOnReturn(TimeSpan.FromMinutes(5)) && Attention.RecountsOnReturn(TimeSpan.FromHours(3)),
+            "Badges on demand: coming back after five minutes or more reads the counts again, and sooner doesn't");
+        var shownBefore = new Dictionary<Screen, int> { [Screen.Triage] = 2, [Screen.SaveAndShare] = 3, [Screen.TidyUp] = 1 };
+        var readNow = new Dictionary<Screen, int> { [Screen.Triage] = 4, [Screen.SaveAndShare] = 3, [Screen.Review] = 2, [Screen.TidyUp] = 0 };
+        check(Attention.Risen(shownBefore, readNow).SequenceEqual([Screen.Triage]),
+            "Badges on demand: only a count that went up is announced, not the same, a lower one, or one with none before");
+        check(Attention.Risen(new Dictionary<Screen, int>(), readNow).Count == 0 && Attention.Risen(shownBefore, new Dictionary<Screen, int>()).Count == 0,
+            "Badges on demand: the first pass after Load announces nothing, and nor does a pass that read nothing");
+        var bothUp = new Dictionary<Screen, int> { [Screen.Triage] = 3, [Screen.TidyUp] = 2, [Screen.SaveAndShare] = 5 };
+        check(Attention.Risen(shownBefore, bothUp).SequenceEqual([Screen.Triage, Screen.SaveAndShare, Screen.TidyUp]),
+            "Badges on demand: several rises are announced in the navigation's order");
+
         // The count pass, with the pull request list failing: the other three are still read.
         var repo = SampleRepository("example-org", "example-app");
         repo.OpenQuestionsLabel = "needs decision";

@@ -42,4 +42,23 @@ public static class Attention
     /// <summary>A navigation item's accessible name: its title, with the count when there is one.</summary>
     public static string NavName(string title, int count)
         => count <= 0 ? title : count == 1 ? string.Format(Strings.Nav_AttentionOne, title) : string.Format(Strings.Nav_Attention, title, count);
+
+    // Reading the counts on demand (issue 126)
+
+    /// <summary>How long the window must have been away for coming back to read the counts again.</summary>
+    public static readonly TimeSpan RecountAfter = TimeSpan.FromMinutes(5);
+
+    /// <summary>
+    /// Whether coming back to the window reads the counts again: after RecountAfter or more in another application.
+    /// The counts are read on demand, not on a timer, since a pass costs 100 to 200 GraphQL points, nearly all of it
+    /// reading the board.
+    /// </summary>
+    public static bool RecountsOnReturn(TimeSpan away) => away >= RecountAfter;
+
+    /// <summary>
+    /// The screens whose count went up from the one shown before, in the navigation's order, to announce. A count with
+    /// none before it, as on the first pass after Load, is a first reading, not a rise.
+    /// </summary>
+    public static List<Screen> Risen(IReadOnlyDictionary<Screen, int> before, IReadOnlyDictionary<Screen, int> after)
+        => [.. Screens.Where(s => before.TryGetValue(s, out var was) && after.TryGetValue(s, out var now) && now > was)];
 }

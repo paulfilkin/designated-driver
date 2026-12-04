@@ -104,7 +104,7 @@ public partial class ReviewScreen : ScreenBase
     /// <summary>Selects this pull request on the next load, for a Review link on another screen.</summary>
     public void SelectOnLoad(int number) => _selectOnLoad = number;
 
-    private void Refresh_Click(object sender, RoutedEventArgs e) => _ = Shell.RunAsync(RefreshAsync);
+    private void Refresh_Click(object sender, RoutedEventArgs e) => _ = Shell.RunRefreshAsync(RefreshAsync);
     private void OpenOnGitHub_Click(object sender, RoutedEventArgs e) { if (_selected is not null) Shell.OpenUrl(_selected.Url); }
 
     protected override async Task LoadAsync(CancellationToken ct)
