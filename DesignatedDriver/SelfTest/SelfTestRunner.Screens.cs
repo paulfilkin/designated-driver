@@ -20,6 +20,7 @@ public static partial class SelfTestRunner
         public Workspace Workspace { get; } = workspace;
         public Window Window => _window ??= new Window();
         public bool IsBusy => false;
+        public bool IsActionRunning => false;
         public Task RunAsync(Func<CancellationToken, Task> work) => Task.CompletedTask;
         public Task RunRefreshAsync(Func<CancellationToken, Task> work) => Task.CompletedTask;
         public Task RunPickAsync(Func<CancellationToken, Task> work) => Task.CompletedTask;

@@ -46,4 +46,10 @@ public abstract class ScreenBase : UserControl
     }
 
     protected abstract Task LoadAsync(CancellationToken ct);
+
+    /// <summary>
+    /// Called on the shown screen when work in the busy strip ends, so buttons worked out while it ran are worked out
+    /// again (issue 141).
+    /// </summary>
+    public virtual void WorkEnded() { }
 }
