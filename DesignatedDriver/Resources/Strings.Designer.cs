@@ -553,6 +553,9 @@ public static class Strings
     /// <summary>Merge finished and pushed.</summary>
     public static string Fix_DidFinish => Get("Fix_DidFinish");
 
+    /// <summary>Kept both sides of {0}, {1}&apos;s first, and marked it resolved.</summary>
+    public static string Fix_DidKeepBoth => Get("Fix_DidKeepBoth");
+
     /// <summary>Changes are now on {0}. Commit them on Save and share.</summary>
     public static string Fix_DidMove => Get("Fix_DidMove");
 
@@ -591,6 +594,12 @@ public static class Strings
 
     /// <summary>The common situations from Working with Git.md, section 8. Each card says whether it ap...</summary>
     public static string Fix_Intro => Get("Fix_Intro");
+
+    /// <summary>Keep both, {0}&apos;s first</summary>
+    public static string Fix_KeepBoth => Get("Fix_KeepBoth");
+
+    /// <summary>Keep both sides of {0}, {1}&apos;s first</summary>
+    public static string Fix_KeepBothFor => Get("Fix_KeepBothFor");
 
     /// <summary>{0} still has conflict markers at line(s) {1}. Resolve them and save the file first.</summary>
     public static string Fix_MarkersRemain => Get("Fix_MarkersRemain");
@@ -685,7 +694,7 @@ public static class Strings
     /// <summary>Update on GitHub, then pull</summary>
     public static string Fix_UpdateWithPr => Get("Fix_UpdateWithPr");
 
-    /// <summary>Runs gh pr update-branch, then git pull</summary>
+    /// <summary>Runs gh pr update-branch, then git pull; if GitHub refuses for a conflict, git merge or...</summary>
     public static string Fix_UpdateWithPrHelp => Get("Fix_UpdateWithPrHelp");
 
     /// <summary>No repository chosen</summary>
@@ -2955,6 +2964,9 @@ public static class Strings
 
     /// <summary>{0}: {1} merged in and pushed.</summary>
     public static string Tidy_UpdatedBranch => Get("Tidy_UpdatedBranch");
+
+    /// <summary>{0}: {1} merged in and pushed. Both sides only added lines in {2}, so both were kept, {...</summary>
+    public static string Tidy_UpdatedKeptBoth => Get("Tidy_UpdatedKeptBoth");
 
     /// <summary>Updated {0} of {1} branch(es).</summary>
     public static string Tidy_UpdateDone => Get("Tidy_UpdateDone");

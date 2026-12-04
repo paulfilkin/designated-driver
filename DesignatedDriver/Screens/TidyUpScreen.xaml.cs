@@ -150,6 +150,7 @@ public partial class TidyUpScreen : ScreenBase
             var results = await new BranchUpdater(Workspace.Git).UpdateAsync(branches, Repo.DefaultBranch, ct);
             var lines = results.Select(r => r.Outcome switch
             {
+                BranchUpdateOutcome.Updated when r.KeptBoth is { Count: > 0 } kept => string.Format(Strings.Tidy_UpdatedKeptBoth, r.Branch, Repo.DefaultBranch, string.Join(", ", kept)),
                 BranchUpdateOutcome.Updated => string.Format(Strings.Tidy_UpdatedBranch, r.Branch, Repo.DefaultBranch),
                 BranchUpdateOutcome.Conflict => string.Format(Strings.Tidy_UpdateConflict, r.Branch, Repo.DefaultBranch),
                 _ => string.Format(Strings.Tidy_UpdateFailed, r.Branch, r.Message),

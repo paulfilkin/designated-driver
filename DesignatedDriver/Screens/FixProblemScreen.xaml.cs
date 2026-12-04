@@ -21,6 +21,8 @@ public partial class FixProblemScreen : ScreenBase
     private GhPullRequest? _pullRequest;
     private bool _mergeInProgress;
     private readonly List<CheckBox> _discardBoxes = [];
+    // Conflicted files where both sides only added lines, resolved ready for Keep both (issue 132).
+    private readonly Dictionary<string, KeptBothFile> _keepBoth = new(StringComparer.Ordinal);
 
     public FixProblemScreen(IShell shell) : base(shell)
     {
@@ -35,6 +37,13 @@ public partial class FixProblemScreen : ScreenBase
     {
         _status = await Workspace.Git.StatusAsync(ct);
         _mergeInProgress = await Workspace.Git.IsMergeInProgressAsync(ct);
+        // Keep both is offered only while the file still has its markers, so edits made by hand are never overwritten.
+        _keepBoth.Clear();
+        if (_mergeInProgress)
+        {
+            foreach (var file in _status.Changes.Where(c => c.Code == "UU" && StillMarked(c.Path)))
+                if (await Workspace.Git.KeepBothAsync(file.Path, Repo.DefaultBranch, ct) is { } kept) _keepBoth[file.Path] = kept;
+        }
         await Workspace.Git.FetchAsync(ct);
         _aheadBehind = await Workspace.Git.AheadBehindAsync(Repo.DefaultBranch, ct);
         _pullRequest = OnMain ? null : await Workspace.GitHub.PullRequestForBranchAsync(_status.Branch, ct);
@@ -94,7 +103,8 @@ public partial class FixProblemScreen : ScreenBase
     private void ShowConflict()
     {
         var conflicted = _status.Changes.Where(c => c.IsConflict).ToList();
-        ConflictCard.Visibility = conflicted.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+        // A merge whose files are all resolved and staged (by Keep both, or git add by hand) still needs Finish the merge.
+        ConflictCard.Visibility = conflicted.Count > 0 || _mergeInProgress ? Visibility.Visible : Visibility.Collapsed;
         NotAMergeText.Visibility = conflicted.Count > 0 && !_mergeInProgress ? Visibility.Visible : Visibility.Collapsed;
         AbortMergeButton.Visibility = _mergeInProgress ? Visibility.Visible : Visibility.Collapsed;
         ConflictFilesPanel.Children.Clear();
@@ -106,12 +116,38 @@ public partial class FixProblemScreen : ScreenBase
             var path = UiHelpers.Text(file.Path, "MonoText");
             path.VerticalAlignment = VerticalAlignment.Center;
             var captured = file.Path;
-            var open = UiHelpers.LinkButton(Strings.Fix_OpenInEditor, () => Shell.OpenUrl(Path.Combine(Repo.Folder, captured)), string.Format(Strings.Fix_OpenInEditorFor, file.Path));
-            Grid.SetColumn(open, 1);
-            row.Children.Add(path); row.Children.Add(open);
+            var actions = new StackPanel { Orientation = Orientation.Horizontal };
+            if (_keepBoth.TryGetValue(file.Path, out var kept))
+            {
+                var keep = UiHelpers.LinkButton(string.Format(Strings.Fix_KeepBoth, Repo.DefaultBranch), () => KeepBoth(kept), string.Format(Strings.Fix_KeepBothFor, file.Path, Repo.DefaultBranch));
+                keep.Margin = new Thickness(0, 0, 16, 0);
+                actions.Children.Add(keep);
+            }
+            actions.Children.Add(UiHelpers.LinkButton(Strings.Fix_OpenInEditor, () => Shell.OpenUrl(Path.Combine(Repo.Folder, captured)), string.Format(Strings.Fix_OpenInEditorFor, file.Path)));
+            Grid.SetColumn(actions, 1);
+            row.Children.Add(path); row.Children.Add(actions);
             AutomationProperties.SetName(row, $"{Strings.Save_FileConflict} {file.Path}");
             ConflictFilesPanel.Children.Add(row);
         }
+    }
+
+    /// <summary>Whether a conflicted file still has its markers, so nothing has been resolved in it by hand yet.</summary>
+    private bool StillMarked(string path)
+    {
+        var full = Path.Combine(Repo.Folder, path);
+        try { return File.Exists(full) && ConflictMarkers.HasMarkers(File.ReadAllText(full)); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return false; }
+    }
+
+    /// <summary>Writes the file with both sides kept, main's first, and stages it, which marks it resolved (issue 132). Finish the merge then commits it.</summary>
+    private void KeepBoth(KeptBothFile file)
+    {
+        _ = Shell.RunAsync(async ct =>
+        {
+            await Workspace.Git.WriteKeptBothAsync([file], ct);
+            Shell.Announce(string.Format(Strings.Fix_DidKeepBoth, file.Path, Repo.DefaultBranch));
+            await RefreshAsync(ct);
+        });
     }
 
     private void FinishMerge_Click(object sender, RoutedEventArgs e)
@@ -314,8 +350,17 @@ public partial class FixProblemScreen : ScreenBase
             {
                 if (pr is not null)
                 {
-                    await Workspace.GitHub.UpdateBranchAsync(pr.Number, ct);
-                    await Workspace.Git.PullAsync(ct);
+                    try
+                    {
+                        await Workspace.GitHub.UpdateBranchAsync(pr.Number, ct);
+                        await Workspace.Git.PullAsync(ct);
+                    }
+                    catch (CommandFailedException ex) when (IsConflict(ex))
+                    {
+                        // GitHub can't bring main in when they conflict; merging here leaves the conflict for the Conflict card (issue 132).
+                        await Workspace.Git.FetchAsync(ct);
+                        await Workspace.Git.MergeFromOriginAsync(Repo.DefaultBranch, ct);
+                    }
                 }
                 else
                 {
@@ -323,11 +368,15 @@ public partial class FixProblemScreen : ScreenBase
                 }
                 Shell.Announce(string.Format(Strings.Fix_DidUpdate, branch));
             }
-            catch (CommandFailedException ex) when (ex.Message.Contains("CONFLICT", StringComparison.OrdinalIgnoreCase) || ex.Result.StandardOutput.Contains("CONFLICT", StringComparison.OrdinalIgnoreCase))
+            catch (CommandFailedException ex) when (IsConflict(ex))
             {
                 Shell.Announce(Strings.Fix_UpdateConflict);
             }
             await RefreshAsync(ct);
         });
     }
+
+    /// <summary>Whether an update failed on a conflict: Git says CONFLICT, and GitHub's update-branch says it can't merge for a conflict.</summary>
+    private static bool IsConflict(CommandFailedException ex)
+        => ex.Message.Contains("CONFLICT", StringComparison.OrdinalIgnoreCase) || ex.Result.StandardOutput.Contains("CONFLICT", StringComparison.OrdinalIgnoreCase);
 }
