@@ -87,7 +87,7 @@
                 <WrapPanel x:Name="IssueCardTags" Margin="0,0,0,4"/>
                 <TextBlock x:Name="IssueCardOpened" Style="{StaticResource HelperText}" Margin="0,0,0,10"/>
                 <Border BorderBrush="{StaticResource BorderLightBrush}" BorderThickness="1" CornerRadius="8" Padding="14,10">
-                    <ScrollViewer x:Name="IssueBodyScroller" MaxHeight="360" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+                    <ScrollViewer x:Name="IssueBodyScroller" MaxHeight="480" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
                         <StackPanel x:Name="IssueBodyPanel" AutomationProperties.Name="{x:Static res:Strings.StartWork_IssueBody}"/>
                     </ScrollViewer>
                 </Border>

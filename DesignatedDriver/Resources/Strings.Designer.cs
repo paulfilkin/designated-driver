@@ -271,6 +271,15 @@ public static class Strings
     /// <summary>Clone a repository</summary>
     public static string Clone_Title => Get("Clone_Title");
 
+    /// <summary>{0}, {1}</summary>
+    public static string Comment_Heading => Get("Comment_Heading");
+
+    /// <summary>Comments ({0})</summary>
+    public static string Comment_Section => Get("Comment_Section");
+
+    /// <summary>Someone</summary>
+    public static string Comment_UnknownAuthor => Get("Comment_UnknownAuthor");
+
     /// <summary>Wrap the detail at about {0} characters.</summary>
     public static string Commit_Check_DetailLineTooLong => Get("Commit_Check_DetailLineTooLong");
 
@@ -732,6 +741,9 @@ public static class Strings
 
     /// <summary>Tidy up</summary>
     public static string Nav_TidyUp => Get("Nav_TidyUp");
+
+    /// <summary>Triage</summary>
+    public static string Nav_Triage => Get("Nav_Triage");
 
     /// <summary>Issue #{0} was created but could not be added to the board: {1}</summary>
     public static string NewIssue_BoardFailed => Get("NewIssue_BoardFailed");
@@ -1765,6 +1777,12 @@ public static class Strings
     /// <summary>The board&apos;s columns, by name. New issue puts a new issue in the backlog column; Start w...</summary>
     public static string Settings_ColumnsHelp => Get("Settings_ColumnsHelp");
 
+    /// <summary>Decision wording</summary>
+    public static string Settings_DecisionWording => Get("Settings_DecisionWording");
+
+    /// <summary>The word that starts a decision recorded on Triage, such as Decided, which posts &quot;Decid...</summary>
+    public static string Settings_DecisionWordingHelp => Get("Settings_DecisionWordingHelp");
+
     /// <summary>Default branch</summary>
     public static string Settings_DefaultBranch => Get("Settings_DefaultBranch");
 
@@ -1803,6 +1821,12 @@ public static class Strings
 
     /// <summary>Review offers to merge past this repository&apos;s rules with your admin rights. Off by defa...</summary>
     public static string Settings_OfferBypassHelp => Get("Settings_OfferBypassHelp");
+
+    /// <summary>Label for open questions</summary>
+    public static string Settings_OpenQuestionsLabel => Get("Settings_OpenQuestionsLabel");
+
+    /// <summary>The label put on issues with questions still to decide, such as needs decision. Triage ...</summary>
+    public static string Settings_OpenQuestionsLabelHelp => Get("Settings_OpenQuestionsLabelHelp");
 
     /// <summary>GitHub repository</summary>
     public static string Settings_OwnerAndRepository => Get("Settings_OwnerAndRepository");
@@ -1863,6 +1887,12 @@ public static class Strings
 
     /// <summary>Ready to pick up</summary>
     public static string Settings_ReadyColumn => Get("Settings_ReadyColumn");
+
+    /// <summary>Ready needs a priority</summary>
+    public static string Settings_ReadyNeedsPriority => Get("Settings_ReadyNeedsPriority");
+
+    /// <summary>Triage&apos;s Make ready refuses an issue until one of the priority labels is chosen.</summary>
+    public static string Settings_ReadyNeedsPriorityHelp => Get("Settings_ReadyNeedsPriorityHelp");
 
     /// <summary>Repository folder</summary>
     public static string Settings_RepositoryFolder => Get("Settings_RepositoryFolder");
@@ -2952,4 +2982,127 @@ public static class Strings
 
     /// <summary>Use this token</summary>
     public static string Token_Use => Get("Token_Use");
+
+    /// <summary>The project board couldn&apos;t be read ({0}), so its backlog column isn&apos;t listed.</summary>
+    public static string Triage_BoardUnavailable => Get("Triage_BoardUnavailable");
+
+    /// <summary>The board has no {0} column, so the card wasn&apos;t moved. The priority label was set.</summary>
+    public static string Triage_ColumnMissing => Get("Triage_ColumnMissing");
+
+    /// <summary>{0} comments, last by {1} on {2}</summary>
+    public static string Triage_Comments => Get("Triage_Comments");
+
+    /// <summary>Decided by</summary>
+    public static string Triage_DecidedBy => Get("Triage_DecidedBy");
+
+    /// <summary>The names for the heading, such as alice and bob. Empty leaves them out.</summary>
+    public static string Triage_DecidedByHelp => Get("Triage_DecidedByHelp");
+
+    /// <summary>Each line becomes a numbered decision in one comment, headed with the repository&apos;s word...</summary>
+    public static string Triage_DecisionHelp => Get("Triage_DecisionHelp");
+
+    /// <summary>Decisions, one per line</summary>
+    public static string Triage_DecisionLabel => Get("Triage_DecisionLabel");
+
+    /// <summary>Decision recorded on #{0}.</summary>
+    public static string Triage_DecisionRecorded => Get("Triage_DecisionRecorded");
+
+    /// <summary>Record decision</summary>
+    public static string Triage_DecisionSection => Get("Triage_DecisionSection");
+
+    /// <summary>Nothing is waiting on triage.</summary>
+    public static string Triage_Empty => Get("Triage_Empty");
+
+    /// <summary>Listed: issues in the board&apos;s {0} column, issues labelled {1} and issues that mention you.</summary>
+    public static string Triage_FromBoardAndLabel => Get("Triage_FromBoardAndLabel");
+
+    /// <summary>Listed: issues in the board&apos;s {0} column and issues that mention you. To list issues wi...</summary>
+    public static string Triage_FromBoardNoLabel => Get("Triage_FromBoardNoLabel");
+
+    /// <summary>Listed: issues labelled {0} and issues that mention you.</summary>
+    public static string Triage_FromLabel => Get("Triage_FromLabel");
+
+    /// <summary>Listed: issues that mention you. To list issues with open questions too, set their labe...</summary>
+    public static string Triage_FromMentions => Get("Triage_FromMentions");
+
+    /// <summary>in the backlog</summary>
+    public static string Triage_InBacklog => Get("Triage_InBacklog");
+
+    /// <summary>Issues waiting on a decision before anyone picks them up. Read an issue&apos;s discussion an...</summary>
+    public static string Triage_Intro => Get("Triage_Intro");
+
+    /// <summary>The issue&apos;s description and comments</summary>
+    public static string Triage_IssueBody => Get("Triage_IssueBody");
+
+    /// <summary>Waiting on triage</summary>
+    public static string Triage_ListCard => Get("Triage_ListCard");
+
+    /// <summary>Select an issue to read its discussion and reply</summary>
+    public static string Triage_ListHelp => Get("Triage_ListHelp");
+
+    /// <summary>#{0} is ready, in the {1} column.</summary>
+    public static string Triage_MadeReady => Get("Triage_MadeReady");
+
+    /// <summary>Make ready</summary>
+    public static string Triage_MakeReady => Get("Triage_MakeReady");
+
+    /// <summary>Sets the chosen priority label and moves the card to the board&apos;s ready column, adding t...</summary>
+    public static string Triage_MakeReadyHelp => Get("Triage_MakeReadyHelp");
+
+    /// <summary>mentions you</summary>
+    public static string Triage_MentionsYou => Get("Triage_MentionsYou");
+
+    /// <summary>Recording a decision and making an issue ready need triage access to {0}. Your role is ...</summary>
+    public static string Triage_NeedsTriage => Get("Triage_NeedsTriage");
+
+    /// <summary>No board is set for this repository, so no backlog column is listed.</summary>
+    public static string Triage_NoBoard => Get("Triage_NoBoard");
+
+    /// <summary>No comments</summary>
+    public static string Triage_NoComments => Get("Triage_NoComments");
+
+    /// <summary>No priority</summary>
+    public static string Triage_NoPriority => Get("Triage_NoPriority");
+
+    /// <summary>The board has no Ready, Todo or To do column, and this repository&apos;s settings name no re...</summary>
+    public static string Triage_NoReadyColumn => Get("Triage_NoReadyColumn");
+
+    /// <summary>1 comment, last by {0} on {1}</summary>
+    public static string Triage_OneComment => Get("Triage_OneComment");
+
+    /// <summary>open questions</summary>
+    public static string Triage_OpenQuestions => Get("Triage_OpenQuestions");
+
+    /// <summary>Post reply</summary>
+    public static string Triage_PostReply => Get("Triage_PostReply");
+
+    /// <summary>Priority</summary>
+    public static string Triage_PriorityLabel => Get("Triage_PriorityLabel");
+
+    /// <summary>Make ready</summary>
+    public static string Triage_ReadySection => Get("Triage_ReadySection");
+
+    /// <summary>Record decision</summary>
+    public static string Triage_RecordDecision => Get("Triage_RecordDecision");
+
+    /// <summary>Choose a priority: this repository needs one before an issue is ready.</summary>
+    public static string Triage_RefuseNoPriority => Get("Triage_RefuseNoPriority");
+
+    /// <summary>Not ready while the issue is labelled {0}. Record the decision first.</summary>
+    public static string Triage_RefuseOpenQuestions => Get("Triage_RefuseOpenQuestions");
+
+    /// <summary>Reply posted on #{0}.</summary>
+    public static string Triage_Replied => Get("Triage_Replied");
+
+    /// <summary>Posted on the issue on GitHub as a comment from you, as soon as Post reply is pressed.</summary>
+    public static string Triage_ReplyHelp => Get("Triage_ReplyHelp");
+
+    /// <summary>Reply</summary>
+    public static string Triage_ReplyLabel => Get("Triage_ReplyLabel");
+
+    /// <summary>Triage</summary>
+    public static string Triage_Title => Get("Triage_Title");
+
+    /// <summary>Decision recorded. Update the issue&apos;s text where the decision changes it.</summary>
+    public static string Triage_UpdateText => Get("Triage_UpdateText");
 }

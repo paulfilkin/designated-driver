@@ -47,6 +47,20 @@ public sealed class RepositorySettings
     public List<string> PriorityLabels { get; set; } = [];
 
     /// <summary>
+    /// The label the repository puts on issues with questions still open, such as needs decision, which the Triage
+    /// screen lists (issue 112). Empty lists only the backlog column and the issues that mention the user.
+    /// </summary>
+    public string OpenQuestionsLabel { get; set; } = "";
+
+    /// <summary>
+    /// The word that starts a decision Triage records, such as Decided (issue 113). Empty hides Record decision.
+    /// </summary>
+    public string DecisionWording { get; set; } = "";
+
+    /// <summary>Triage's Make ready refuses an issue that has none of the priority labels (issue 113).</summary>
+    public bool ReadyNeedsPriority { get; set; }
+
+    /// <summary>
     /// The repository keeps its own conventions: Scan, Set up a repository and Check don't offer to convert it, and
     /// the workflow screens use these settings, the board included, rather than a manifest's. Cleared to convert it.
     /// </summary>

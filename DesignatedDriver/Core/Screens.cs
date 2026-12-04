@@ -2,7 +2,7 @@ using DesignatedDriver.Resources;
 
 namespace DesignatedDriver.Core;
 
-public enum Screen { Repositories, Scan, NewRepository, Status, Check, StartWork, SaveAndShare, Submit, Review, TidyUp, FixProblem }
+public enum Screen { Repositories, Scan, NewRepository, Status, Check, Triage, StartWork, SaveAndShare, Submit, Review, TidyUp, FixProblem }
 
 /// <summary>The actions Review offers on a pull request.</summary>
 public enum ReviewOffer { Approve, RequestChanges, Merge, BypassMerge }
@@ -13,7 +13,7 @@ public enum ReviewOffer { Approve, RequestChanges, Merge, BypassMerge }
 /// </summary>
 public static class ScreenCatalogue
 {
-    private static readonly Screen[] Everyone = [Screen.Repositories, Screen.Scan, Screen.NewRepository, Screen.Status, Screen.Check, Screen.StartWork, Screen.SaveAndShare, Screen.Submit, Screen.TidyUp, Screen.FixProblem];
+    private static readonly Screen[] Everyone = [Screen.Repositories, Screen.Scan, Screen.NewRepository, Screen.Status, Screen.Check, Screen.Triage, Screen.StartWork, Screen.SaveAndShare, Screen.Submit, Screen.TidyUp, Screen.FixProblem];
 
     public static IReadOnlyList<Screen> ScreensFor(Role role)
     {
@@ -43,6 +43,7 @@ public static class ScreenCatalogue
         Screen.NewRepository => Strings.Nav_NewRepository,
         Screen.Status => Strings.Nav_Status,
         Screen.Check => Strings.Nav_Check,
+        Screen.Triage => Strings.Nav_Triage,
         Screen.StartWork => Strings.Nav_StartWork,
         Screen.SaveAndShare => Strings.Nav_SaveAndShare,
         Screen.Submit => Strings.Nav_Submit,

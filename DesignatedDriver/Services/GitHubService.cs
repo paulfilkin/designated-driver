@@ -203,6 +203,76 @@ public sealed partial class GitHubService(ICommandRunner runner, Func<Repository
         return GhJson.Parse<GhIssue>(r.StandardOutput);
     }
 
+    /// <summary>An issue's comments, oldest first, for Start work's card and the Triage screen (issues 111 and 112).</summary>
+    public async Task<List<GhIssueComment>> IssueCommentsAsync(int number, CancellationToken ct)
+    {
+        var r = await MustAsync(ct, InRepo("issue", "view", number.ToString(), "--json", "comments")).ConfigureAwait(false);
+        return [.. GhJson.Parse<GhIssue>(r.StandardOutput).Comments.OrderBy(c => c.CreatedAt)];
+    }
+
+    /// <summary>The numbers of the open issues that mention the signed-in user, for the Triage screen (issue 112).</summary>
+    public async Task<List<int>> MentionedIssuesAsync(CancellationToken ct)
+    {
+        var r = await MustAsync(ct, InRepo("issue", "list", "--search", "mentions:@me", "--state", "open", "--limit", "200", "--json", "number")).ConfigureAwait(false);
+        return [.. GhJson.ParseList<GhIssue>(r.StandardOutput).Select(i => i.Number)];
+    }
+
+    /// <summary>How many issues one GraphQL call asks about, so the command line stays well within Windows' limit.</summary>
+    public const int ActivityBatch = 50;
+
+    /// <summary>
+    /// Each listed issue's comment count and last comment, for the Triage screen's comment lines (issue 112): one GraphQL
+    /// call per batch, an alias per issue, so no issue's comments are read in full. An issue left out could not be read;
+    /// a call that fails leaves its issues out rather than stopping the list.
+    /// </summary>
+    public async Task<Dictionary<int, TriageActivity>> IssueActivityAsync(IReadOnlyCollection<int> numbers, CancellationToken ct)
+    {
+        var activity = new Dictionary<int, TriageActivity>();
+        if (Repo.OwnerAndName.Length == 0) return activity;
+        foreach (var batch in numbers.Distinct().Chunk(ActivityBatch))
+        {
+            var fields = string.Concat(batch.Select(n => $" i{n}: issue(number: {n}) {{ comments(last: 1) {{ totalCount nodes {{ createdAt author {{ login }} }} }} }}"));
+            var query = "query($owner: String!, $name: String!) { repository(owner: $owner, name: $name) {" + fields + " } }";
+            var r = await ApiAsync(ct, "graphql", "-f", "query=" + query, "-f", "owner=" + Repo.Owner, "-f", "name=" + Repo.Name, "--jq", ".data.repository").ConfigureAwait(false);
+            if (!r.Ok || !r.Output.TrimStart().StartsWith('{')) continue;
+            Dictionary<string, GhIssueActivity?> read;
+            try { read = System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, GhIssueActivity?>>(r.Output, GhJson.Options) ?? []; }
+            catch (System.Text.Json.JsonException) { continue; }
+            foreach (var n in batch)
+            {
+                if (read.GetValueOrDefault($"i{n}") is not { } issue) continue;
+                var last = issue.Comments.Nodes.LastOrDefault();
+                activity[n] = new TriageActivity(issue.Comments.TotalCount, last?.Author?.Login ?? "", last?.CreatedAt ?? default);
+            }
+        }
+        return activity;
+    }
+
+    /// <summary>Adds and removes an issue's labels in one gh issue edit call, for Triage (issue 113); nothing runs when there is nothing to change.</summary>
+    public async Task EditLabelsAsync(int number, IReadOnlyList<string> add, IReadOnlyList<string> remove, CancellationToken ct)
+    {
+        if (add.Count == 0 && remove.Count == 0) return;
+        var args = new List<string> { "issue", "edit", number.ToString() };
+        foreach (var label in add) args.AddRange(["--add-label", label]);
+        foreach (var label in remove) args.AddRange(["--remove-label", label]);
+        await MustAsync(ct, InRepo([.. args])).ConfigureAwait(false);
+    }
+
+    /// <summary>Posts a comment on an issue, passed through a file so line breaks and quotes arrive as written (issue 112).</summary>
+    public async Task CommentOnIssueAsync(int number, string body, CancellationToken ct)
+    {
+        var file = Path.Combine(Path.GetTempPath(), $"designated-driver-comment-{Guid.NewGuid():N}.md");
+        try
+        {
+            await File.WriteAllTextAsync(file, body, new System.Text.UTF8Encoding(false), ct).ConfigureAwait(false);
+            await MustAsync(ct, InRepo("issue", "comment", number.ToString(), "--body-file", file)).ConfigureAwait(false);
+        }
+        finally
+        {
+            try { File.Delete(file); } catch (IOException) { }
+        }
+    }
+
     public async Task<List<GhIssue>> OpenIssuesAsync(CancellationToken ct)
     {
         var r = await MustAsync(ct, InRepo("issue", "list", "--state", "open", "--limit", "200", "--json", IssueFields)).ConfigureAwait(false);
