@@ -17,7 +17,7 @@ public sealed class AttentionCounter(Workspace workspace)
         var counts = new Dictionary<Screen, int>();
         await TryAsync(counts, Screen.Triage, TriageAsync, ct);
         await TryAsync(counts, Screen.SaveAndShare, SaveAndShareAsync, ct);
-        if (withReview) await TryAsync(counts, Screen.Review, async c => Attention.Review(await workspace.GitHub.OpenPullRequestsAsync(c), workspace.Login), ct);
+        if (withReview) await TryAsync(counts, Screen.Review, async c => Attention.Review(await workspace.GitHub.OpenPullRequestsAsync(c), workspace.Login, workspace.Role), ct);
         await TryAsync(counts, Screen.TidyUp, TidyUpAsync, ct);
         return counts;
     }

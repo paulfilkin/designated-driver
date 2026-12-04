@@ -13,12 +13,13 @@ public static class Attention
     public static readonly IReadOnlyList<Screen> Screens = [Screen.Triage, Screen.SaveAndShare, Screen.Review, Screen.TidyUp];
 
     /// <summary>
-    /// Review: open pull requests that aren't drafts, aren't the user's own, and are neither approved nor marked
-    /// changes requested, so they wait on a reviewer. Without a login, none counts as the user's own.
+    /// Review: open pull requests that aren't drafts and are neither approved nor marked changes requested, so they
+    /// wait on a reviewer. The user's own count only when the role may merge them with bypass, admin or a role not
+    /// read (issue 130), since then they wait on the user. Without a login, none counts as the user's own.
     /// </summary>
-    public static int Review(IEnumerable<GhPullRequest> open, string login)
+    public static int Review(IEnumerable<GhPullRequest> open, string login, Role role)
         => open.Count(p => !p.IsDraft
-            && !(login.Length > 0 && (p.Author?.Login ?? "").Equals(login, StringComparison.OrdinalIgnoreCase))
+            && (Roles.CanBypass(role) || !(login.Length > 0 && (p.Author?.Login ?? "").Equals(login, StringComparison.OrdinalIgnoreCase)))
             && p.ReviewDecision.ToUpperInvariant() is not ("APPROVED" or "CHANGES_REQUESTED"));
 
     /// <summary>

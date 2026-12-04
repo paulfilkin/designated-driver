@@ -98,7 +98,7 @@ public partial class ReviewScreen : ScreenBase
             }
         }
         ShowDetail(fresh, keepFiles: true);
-        Shell.ShowCount(Screen.Review, Attention.Review(_pullRequests, Workspace.Login));
+        Shell.ShowCount(Screen.Review, Attention.Review(_pullRequests, Workspace.Login, Workspace.Role));
     }
 
     /// <summary>Selects this pull request on the next load, for a Review link on another screen.</summary>
@@ -124,8 +124,9 @@ public partial class ReviewScreen : ScreenBase
             .OrderBy(p => p.IsDraft ? 2 : ReviewRules.CanMerge(p) ? 1 : 0)
             .ThenByDescending(p => p.Number)
             .ToList();
-        // The navigation's badge: the pull requests waiting on a reviewer other than their author (issue 114).
-        Shell.ShowCount(Screen.Review, Attention.Review(_pullRequests, Workspace.Login));
+        // The navigation's badge: the pull requests waiting on a reviewer other than their author (issue 114), and an
+        // admin's own, which wait on the admin to merge them (issue 130).
+        Shell.ShowCount(Screen.Review, Attention.Review(_pullRequests, Workspace.Login, Workspace.Role));
 
         // The review rules on the default branch, for the confirmation of Update the branch from main (issue 96).
         _rules = null;
