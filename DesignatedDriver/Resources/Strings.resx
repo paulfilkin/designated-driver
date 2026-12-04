@@ -566,6 +566,10 @@ Go ahead?</value></data>
   <data name="Checks_Running" xml:space="preserve"><value>Checks are running.</value></data>
   <data name="Checks_RunningNamed" xml:space="preserve"><value>Checks are running: {0}.</value></data>
   <data name="Checks_Finished" xml:space="preserve"><value>The checks have finished.</value></data>
+  <data name="Checks_NotStarted" xml:space="preserve"><value>Checks haven't started yet. GitHub can take a few minutes to start them after a push.</value></data>
+  <data name="Checks_NoneAfterLimit" xml:space="preserve"><value>No checks have started after {0} minutes.</value></data>
+  <data name="Review_Why_NotStarted" xml:space="preserve"><value>The checks the rules require haven't started yet, so the merge waits for them.</value></data>
+  <data name="Review_NoneAfterLimit" xml:space="preserve"><value>The rules require checks, but none has started. Merge with bypass is offered again, in case they never start.</value></data>
   <data name="Review_Why_Conflicts" xml:space="preserve"><value>The branch conflicts with main. The author updates it from Fix a problem and resolves the conflicts. A bypass can't merge conflicts.</value></data>
   <data name="Review_Why_Behind" xml:space="preserve"><value>The branch is behind main. Update it, wait for the checks, then merge.</value></data>
   <data name="Review_Why_Blocked" xml:space="preserve"><value>GitHub's rules block the merge: a required review or check is missing. Merge with bypass if there is a reason to.</value></data>

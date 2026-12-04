@@ -340,7 +340,8 @@ public sealed partial class GitHubService(ICommandRunner runner, Func<Repository
 
     // Pull requests
 
-    private const string PullRequestListFields = "number,title,headRefName,reviewDecision,statusCheckRollup,url,author,mergeStateStatus,isDraft,state";
+    // createdAt for how long a new pull request's checks may take to start (issue 119).
+    private const string PullRequestListFields = "number,title,headRefName,reviewDecision,statusCheckRollup,url,author,mergeStateStatus,isDraft,state,createdAt";
 
     public async Task<List<GhPullRequest>> MyPullRequestsAsync(CancellationToken ct)
     {
@@ -415,7 +416,7 @@ public sealed partial class GitHubService(ICommandRunner runner, Func<Repository
     /// <summary>The open pull request for a branch, or null when there is none.</summary>
     public async Task<GhPullRequest?> PullRequestForBranchAsync(string branch, CancellationToken ct)
     {
-        var r = await RunAsync(ct, InRepo("pr", "view", branch, "--json", "number,title,url,state,headRefName,body,statusCheckRollup,reviewDecision,mergeStateStatus")).ConfigureAwait(false);
+        var r = await RunAsync(ct, InRepo("pr", "view", branch, "--json", "number,title,url,state,headRefName,body,statusCheckRollup,reviewDecision,mergeStateStatus,createdAt")).ConfigureAwait(false);
         if (!r.Succeeded) return null;
         var pr = GhJson.Parse<GhPullRequest>(r.StandardOutput);
         return pr.State.Equals("OPEN", StringComparison.OrdinalIgnoreCase) ? pr : null;
@@ -442,6 +443,28 @@ public sealed partial class GitHubService(ICommandRunner runner, Func<Repository
         {
             try { File.Delete(file); } catch (IOException) { }
         }
+    }
+
+    /// <summary>
+    /// When the pull request's latest commit was made, in UTC; null when it can't be read. Read only while a pull
+    /// request has no checks, for how long they may take to start (issue 119).
+    /// </summary>
+    public async Task<DateTime?> LatestCommitDateAsync(int number, CancellationToken ct)
+    {
+        var r = await RunAsync(ct, InRepo("pr", "view", number.ToString(), "--json", "commits", "--jq", ".commits[-1].committedDate")).ConfigureAwait(false);
+        return r.Succeeded && DateTime.TryParse(r.StandardOutput.Trim(), System.Globalization.CultureInfo.InvariantCulture,
+            System.Globalization.DateTimeStyles.AdjustToUniversal | System.Globalization.DateTimeStyles.AssumeUniversal, out var when) ? when : null;
+    }
+
+    /// <summary>
+    /// The checks the default branch's rules require: a ruleset's required status checks, else classic branch
+    /// protection's, read only when the rules name none (issue 119). Empty when neither requires one or they can't be read.
+    /// </summary>
+    public async Task<List<string>> RequiredChecksAsync(IReadOnlyList<GhBranchRule>? rules, string ownerAndName, string branch, CancellationToken ct)
+    {
+        var fromRules = (rules ?? []).SelectMany(r => r.RequiredChecks).Distinct(StringComparer.Ordinal).ToList();
+        if (fromRules.Count > 0 || ownerAndName.Length == 0 || branch.Length == 0) return fromRules;
+        return await ClassicRequiredChecksAsync(ownerAndName, branch, ct).ConfigureAwait(false);
     }
 
     /// <summary>gh pr checks exits non-zero while checks run or fail; the JSON is still read.</summary>
