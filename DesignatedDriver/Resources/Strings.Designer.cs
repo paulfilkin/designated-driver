@@ -3079,6 +3079,9 @@ public static class Strings
     /// <summary>Nothing is waiting on triage.</summary>
     public static string Triage_Empty => Get("Triage_Empty");
 
+    /// <summary>None of these issues is waiting on your reply.</summary>
+    public static string Triage_EmptyWaiting => Get("Triage_EmptyWaiting");
+
     /// <summary>Listed: issues in the board&apos;s {0} column, issues labelled {1} and issues that mention you.</summary>
     public static string Triage_FromBoardAndLabel => Get("Triage_FromBoardAndLabel");
 
@@ -3166,9 +3169,18 @@ public static class Strings
     /// <summary>Reply</summary>
     public static string Triage_ReplyLabel => Get("Triage_ReplyLabel");
 
+    /// <summary>Showing {0} of {1}: those whose last comment is by someone else.</summary>
+    public static string Triage_Showing => Get("Triage_Showing");
+
     /// <summary>Triage</summary>
     public static string Triage_Title => Get("Triage_Title");
 
     /// <summary>Decision recorded. Update the issue&apos;s text where the decision changes it.</summary>
     public static string Triage_UpdateText => Get("Triage_UpdateText");
+
+    /// <summary>Only those waiting on me</summary>
+    public static string Triage_WaitingOnly => Get("Triage_WaitingOnly");
+
+    /// <summary>Show only the issues whose last comment is by someone else. Issues with no comments are...</summary>
+    public static string Triage_WaitingOnlyHelp => Get("Triage_WaitingOnlyHelp");
 }
