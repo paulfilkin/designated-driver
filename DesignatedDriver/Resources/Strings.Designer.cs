@@ -742,6 +742,9 @@ public static class Strings
     /// <summary>Tidy up</summary>
     public static string Nav_TidyUp => Get("Nav_TidyUp");
 
+    /// <summary>Triage</summary>
+    public static string Nav_Triage => Get("Nav_Triage");
+
     /// <summary>Issue #{0} was created but could not be added to the board: {1}</summary>
     public static string NewIssue_BoardFailed => Get("NewIssue_BoardFailed");
 
@@ -1812,6 +1815,12 @@ public static class Strings
 
     /// <summary>Review offers to merge past this repository&apos;s rules with your admin rights. Off by defa...</summary>
     public static string Settings_OfferBypassHelp => Get("Settings_OfferBypassHelp");
+
+    /// <summary>Label for open questions</summary>
+    public static string Settings_OpenQuestionsLabel => Get("Settings_OpenQuestionsLabel");
+
+    /// <summary>The label put on issues with questions still to decide, such as needs decision. Triage ...</summary>
+    public static string Settings_OpenQuestionsLabelHelp => Get("Settings_OpenQuestionsLabelHelp");
 
     /// <summary>GitHub repository</summary>
     public static string Settings_OwnerAndRepository => Get("Settings_OwnerAndRepository");
@@ -2961,4 +2970,70 @@ public static class Strings
 
     /// <summary>Use this token</summary>
     public static string Token_Use => Get("Token_Use");
+
+    /// <summary>The project board couldn&apos;t be read ({0}), so its backlog column isn&apos;t listed.</summary>
+    public static string Triage_BoardUnavailable => Get("Triage_BoardUnavailable");
+
+    /// <summary>{0} comments, last by {1} on {2}</summary>
+    public static string Triage_Comments => Get("Triage_Comments");
+
+    /// <summary>Nothing is waiting on triage.</summary>
+    public static string Triage_Empty => Get("Triage_Empty");
+
+    /// <summary>Listed: issues in the board&apos;s {0} column, issues labelled {1} and issues that mention you.</summary>
+    public static string Triage_FromBoardAndLabel => Get("Triage_FromBoardAndLabel");
+
+    /// <summary>Listed: issues in the board&apos;s {0} column and issues that mention you. To list issues wi...</summary>
+    public static string Triage_FromBoardNoLabel => Get("Triage_FromBoardNoLabel");
+
+    /// <summary>Listed: issues labelled {0} and issues that mention you.</summary>
+    public static string Triage_FromLabel => Get("Triage_FromLabel");
+
+    /// <summary>Listed: issues that mention you. To list issues with open questions too, set their labe...</summary>
+    public static string Triage_FromMentions => Get("Triage_FromMentions");
+
+    /// <summary>in the backlog</summary>
+    public static string Triage_InBacklog => Get("Triage_InBacklog");
+
+    /// <summary>Issues waiting on a decision before anyone picks them up. Read an issue&apos;s discussion an...</summary>
+    public static string Triage_Intro => Get("Triage_Intro");
+
+    /// <summary>The issue&apos;s description and comments</summary>
+    public static string Triage_IssueBody => Get("Triage_IssueBody");
+
+    /// <summary>Waiting on triage</summary>
+    public static string Triage_ListCard => Get("Triage_ListCard");
+
+    /// <summary>Select an issue to read its discussion and reply</summary>
+    public static string Triage_ListHelp => Get("Triage_ListHelp");
+
+    /// <summary>mentions you</summary>
+    public static string Triage_MentionsYou => Get("Triage_MentionsYou");
+
+    /// <summary>No board is set for this repository, so no backlog column is listed.</summary>
+    public static string Triage_NoBoard => Get("Triage_NoBoard");
+
+    /// <summary>No comments</summary>
+    public static string Triage_NoComments => Get("Triage_NoComments");
+
+    /// <summary>1 comment, last by {0} on {1}</summary>
+    public static string Triage_OneComment => Get("Triage_OneComment");
+
+    /// <summary>open questions</summary>
+    public static string Triage_OpenQuestions => Get("Triage_OpenQuestions");
+
+    /// <summary>Post reply</summary>
+    public static string Triage_PostReply => Get("Triage_PostReply");
+
+    /// <summary>Reply posted on #{0}.</summary>
+    public static string Triage_Replied => Get("Triage_Replied");
+
+    /// <summary>Posted on the issue on GitHub as a comment from you, as soon as Post reply is pressed.</summary>
+    public static string Triage_ReplyHelp => Get("Triage_ReplyHelp");
+
+    /// <summary>Reply</summary>
+    public static string Triage_ReplyLabel => Get("Triage_ReplyLabel");
+
+    /// <summary>Triage</summary>
+    public static string Triage_Title => Get("Triage_Title");
 }

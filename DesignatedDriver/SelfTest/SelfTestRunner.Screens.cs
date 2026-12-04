@@ -51,6 +51,7 @@ public static partial class SelfTestRunner
             ("Set up a repository", () => new NewRepositoryScreen(shell)),
             ("Status", () => new StatusScreen(shell)),
             ("Check", () => new CheckScreen(shell)),
+            ("Triage", () => new TriageScreen(shell)),
             ("Start work", () => new StartWorkScreen(shell)),
             ("Save and share", () => new SaveShareScreen(shell)),
             ("Submit", () => new SubmitScreen(shell)),

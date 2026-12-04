@@ -199,6 +199,7 @@ public partial class MainWindow : Window, IShell
                 Screen.NewRepository => new NewRepositoryScreen(this),
                 Screen.Status => new StatusScreen(this),
                 Screen.Check => new CheckScreen(this),
+                Screen.Triage => new TriageScreen(this),
                 Screen.StartWork => new StartWorkScreen(this),
                 Screen.SaveAndShare => new SaveShareScreen(this),
                 Screen.Submit => new SubmitScreen(this),

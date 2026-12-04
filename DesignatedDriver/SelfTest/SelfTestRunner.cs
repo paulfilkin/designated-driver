@@ -68,6 +68,7 @@ public static partial class SelfTestRunner
             IssueTextChecks(Check);
             IssueBodyLayoutChecks(Check);
             IssueCommentChecks(Check);
+            TriageChecks(Check);
             RepositoryFilterChecks(Check);
             WindowPlacementChecks(Check);
             DialogFitChecks(Check);
@@ -273,8 +274,8 @@ public static partial class SelfTestRunner
             "Admin, maintain and write see the Review screen");
         check(!reader.Contains(Screen.Review) && !ScreenCatalogue.ScreensFor(Role.Triage).Contains(Screen.Review), "Read and triage don't see the Review screen");
         check(ScreenCatalogue.ScreensFor(Role.Unknown).Contains(Screen.Review), "A role that couldn't be read hides nothing, Review included");
-        check(reader.SequenceEqual([Screen.Repositories, Screen.Scan, Screen.NewRepository, Screen.Status, Screen.Check, Screen.StartWork, Screen.SaveAndShare, Screen.Submit, Screen.TidyUp, Screen.FixProblem]), "Read sees Repositories, Scan, Set up a repository, Status, Check, Start work, Save and share, Submit, Tidy up and Fix a problem");
-        check(admin.SequenceEqual([Screen.Repositories, Screen.Scan, Screen.NewRepository, Screen.Status, Screen.Check, Screen.StartWork, Screen.SaveAndShare, Screen.Submit, Screen.Review, Screen.TidyUp, Screen.FixProblem]), "Admin sees Review between Submit and Tidy up");
+        check(reader.SequenceEqual([Screen.Repositories, Screen.Scan, Screen.NewRepository, Screen.Status, Screen.Check, Screen.Triage, Screen.StartWork, Screen.SaveAndShare, Screen.Submit, Screen.TidyUp, Screen.FixProblem]), "Read sees Repositories, Scan, Set up a repository, Status, Check, Triage, Start work, Save and share, Submit, Tidy up and Fix a problem");
+        check(admin.SequenceEqual([Screen.Repositories, Screen.Scan, Screen.NewRepository, Screen.Status, Screen.Check, Screen.Triage, Screen.StartWork, Screen.SaveAndShare, Screen.Submit, Screen.Review, Screen.TidyUp, Screen.FixProblem]), "Admin sees Review between Submit and Tidy up");
         check(ScreenCatalogue.ActionsFor(Role.Read).Count == 0 && ScreenCatalogue.ActionsFor(Role.Triage).Count == 0, "Read and triage have no approve, request changes, merge or bypass actions");
         check(ScreenCatalogue.ActionsFor(Role.Write).SequenceEqual([ReviewOffer.Approve, ReviewOffer.RequestChanges, ReviewOffer.Merge])
             && ScreenCatalogue.ActionsFor(Role.Maintain).SequenceEqual([ReviewOffer.Approve, ReviewOffer.RequestChanges, ReviewOffer.Merge]),

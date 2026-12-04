@@ -108,6 +108,12 @@
                          AutomationProperties.Name="{x:Static res:Strings.Settings_PriorityLabels}" AutomationProperties.HelpText="{x:Static res:Strings.Settings_PriorityLabelsHelp}"/>
                 <TextBlock Text="{x:Static res:Strings.Settings_PriorityLabelsHelp}" Style="{StaticResource HelperText}" TextWrapping="Wrap"/>
 
+                <!-- The label Triage lists issues by, beside the backlog column and mentions (issue 112). -->
+                <TextBlock Text="{x:Static res:Strings.Settings_OpenQuestionsLabel}" Style="{StaticResource LabelText}"/>
+                <TextBox x:Name="OpenQuestionsLabelBox" Style="{StaticResource ModernTextBox}" Width="300" HorizontalAlignment="Left"
+                         AutomationProperties.Name="{x:Static res:Strings.Settings_OpenQuestionsLabel}" AutomationProperties.HelpText="{x:Static res:Strings.Settings_OpenQuestionsLabelHelp}"/>
+                <TextBlock Text="{x:Static res:Strings.Settings_OpenQuestionsLabelHelp}" Style="{StaticResource HelperText}" TextWrapping="Wrap"/>
+
                 <TextBlock Text="{x:Static res:Strings.Settings_DefaultBranch}" Style="{StaticResource LabelText}"/>
                 <TextBox x:Name="DefaultBranchBox" Style="{StaticResource ModernTextBox}" Width="200" HorizontalAlignment="Left" AutomationProperties.Name="{x:Static res:Strings.Settings_DefaultBranch}"/>
 

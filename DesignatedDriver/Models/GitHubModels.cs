@@ -114,6 +114,19 @@ public sealed class GhIssueComment
     public DateTime CreatedAt { get; set; }
 }
 
+/// <summary>One issue from the Triage screen's GraphQL read: its comment count and its last comment (issue 112).</summary>
+public sealed class GhIssueActivity
+{
+    public GhCommentConnection Comments { get; set; } = new();
+}
+
+/// <summary>An issue's comments as GraphQL gives them: the total, and the nodes asked for.</summary>
+public sealed class GhCommentConnection
+{
+    public int TotalCount { get; set; }
+    public List<GhIssueComment> Nodes { get; set; } = [];
+}
+
 /// <summary>gh repo view --json viewerPermission,defaultBranchRef and, for the scan, the GraphQL-only fields.</summary>
 public sealed class GhRepository
 {
