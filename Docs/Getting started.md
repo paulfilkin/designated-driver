@@ -48,7 +48,7 @@ A repository with rules of its own, such as an organisation's repository with it
 
 **Offer merge with bypass on Review**, in a repository's Settings, decides whether Review offers to merge past the repository's rules with your admin rights.  Until you change it, it is off for a repository that keeps its own conventions and on for the rest.  Once you tick or clear it, that choice stays, whatever happens to **Keeps its own conventions** later.  It is greyed out, with the reason, when GitHub reports your role on the repository as anything below admin.
 
-What you can do follows your role on the repository, as GitHub reports it.  Review, with approve, request changes and merge, needs write access; merge with bypass and **Set board token** on Status need admin.  Anything your role can't do is hidden or greyed out, with a line saying why.  When your role can't be read, nothing is greyed out, the screen says so, and GitHub refuses what your role doesn't allow.  A fork you own is your own repository, so you have everything there.
+What you can do follows your role on the repository, as GitHub reports it.  Review, with approve, request changes and merge, needs write access; merge with bypass and **Set board token** on Status need admin.  Anything your role can't do is hidden or greyed out, with a line saying why.  When your role can't be read, nothing is greyed out, the screen says so, and GitHub refuses what your role doesn't allow.  Your role is read again for each repository when you load it, and the header names it once it is known.  A fork you own is your own repository, so you have everything there.
 
 The wizard has three pages:
 

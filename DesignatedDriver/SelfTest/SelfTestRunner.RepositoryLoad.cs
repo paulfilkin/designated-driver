@@ -22,6 +22,11 @@ public static partial class SelfTestRunner
             "Load on request: the Load card shows for a chosen repository not yet loaded, and not when there is none");
         check(RepositoryLoad.SwitchGoesAhead(null) && RepositoryLoad.SwitchGoesAhead(WorkKind.Reload) && RepositoryLoad.SwitchGoesAhead(WorkKind.Pick) && !RepositoryLoad.SwitchGoesAhead(WorkKind.Action),
             "Load on request: choosing another repository stops a load or pick, and waits for an action the user started");
+        check(RepositoryLoad.ReadsRole(loginKnown: false, "", "example-org/example-app")
+            && RepositoryLoad.ReadsRole(loginKnown: true, "example-org/other-app", "example-org/example-app")
+            && RepositoryLoad.ReadsRole(loginKnown: true, "", "example-org/example-app")
+            && !RepositoryLoad.ReadsRole(loginKnown: true, "Example-Org/Example-App", "example-org/example-app"),
+            "Role per repository: Load reads the role with no login known, or a role read for another repository or not read; not for the same repository in another case");
 
         // The workspace: not loaded at start, loaded on request, and not loaded again once another is chosen.
         var folder = Directory.CreateTempSubdirectory("dd-load-").FullName;
@@ -50,6 +55,29 @@ public static partial class SelfTestRunner
             bool afterRemove = workspace.CurrentLoaded;
             check(!atStart && afterLoad && afterOwnSettings && !afterSwitch && !afterRemove,
                 "Load on request: not loaded at start, loaded on request, kept when the repository's own settings are saved, and not loaded once another is chosen or it is removed");
+
+            // The role belongs to the repository it was read for (issue 124).
+            settings.Repositories.Add(new RepositorySettings { Owner = "example-org", Name = "other-app", Folder = folder });
+            settings.Current = "example-org/example-app";
+            var identity = new RecordingRunner
+            {
+                Respond = (exe, a) => a[0] == "api" && a[1] == "user" ? RecordingRunner.Ok(exe, a, "example-user\n")
+                    : a[0] == "repo" && a[1] == "view" ? RecordingRunner.Ok(exe, a, "{\"viewerPermission\":\"ADMIN\"}")
+                    : null,
+            };
+            var signedIn = new Workspace(settings, identity);
+            signedIn.RefreshIdentityAsync(CancellationToken.None).GetAwaiter().GetResult();
+            bool readForCurrent = signedIn.Role == Role.Admin && signedIn.RoleReadFor == "example-org/example-app";
+            signedIn.SaveRepository(new RepositorySettings { Owner = "example-org", Name = "example-app", Folder = folder, SelfTestCommand = "run-tests.cmd" });
+            bool keptOnOwnSettings = signedIn.Role == Role.Admin;
+            int identityChanges = 0;
+            signedIn.IdentityChanged += (_, _) => identityChanges++;
+            signedIn.SelectRepository("example-org/other-app");
+            check(readForCurrent && keptOnOwnSettings && signedIn.Role == Role.Unknown && signedIn.RoleReadFor.Length == 0
+                && signedIn.Login == "example-user" && identityChanges == 1,
+                "Role per repository: read for the current repository, kept when its own settings are saved, forgotten with one change event when another is chosen, and the login kept");
+            check(RepositoryLoad.ReadsRole(signedIn.IdentityKnown, signedIn.RoleReadFor, signedIn.Current.OwnerAndName),
+                "Role per repository: Load after choosing another repository reads the role again");
         }
         finally
         {
