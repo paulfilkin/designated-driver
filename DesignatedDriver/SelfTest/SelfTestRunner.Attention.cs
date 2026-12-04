@@ -24,8 +24,10 @@ public static partial class SelfTestRunner
             Pr(5, "alice", "CHANGES_REQUESTED"),
             Pr(6, "alice", "REVIEW_REQUIRED", draft: true),
         };
-        check(Attention.Review(open, "paulfilkin") == 2 && Attention.Review(open, "") == 3,
+        check(Attention.Review(open, "paulfilkin", Role.Write) == 2 && Attention.Review(open, "paulfilkin", Role.Maintain) == 2 && Attention.Review(open, "", Role.Write) == 3,
             "Badges: Review counts others' open pull requests waiting on a reviewer, not drafts, approved or changes requested");
+        check(Attention.Review(open, "paulfilkin", Role.Admin) == 3 && Attention.Review(open, "paulfilkin", Role.Unknown) == 3,
+            "Badges: Review counts your own open pull requests too when you're an admin or the role wasn't read (issue 130)");
 
         var pushed = GitStatus.Parse("# branch.head feature/9-x\n# branch.upstream origin/feature/9-x\n# branch.ab +2 -1\n1 .M N... 100644 100644 100644 a b src/a.cs\n? new.txt\n");
         var unpushed = GitStatus.Parse("# branch.head feature/9-x\n? new.txt\n");
