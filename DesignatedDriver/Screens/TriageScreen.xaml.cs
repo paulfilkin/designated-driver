@@ -35,7 +35,7 @@ public partial class TriageScreen : ScreenBase
         InitializeComponent();
     }
 
-    private void Refresh_Click(object sender, RoutedEventArgs e) => _ = Shell.RunAsync(RefreshAsync);
+    private void Refresh_Click(object sender, RoutedEventArgs e) => _ = Shell.RunRefreshAsync(RefreshAsync);
     private void OpenIssue_Click(object sender, RoutedEventArgs e) { if (_pickedUrl.Length > 0) Shell.OpenUrl(_pickedUrl); }
 
     protected override async Task LoadAsync(CancellationToken ct)

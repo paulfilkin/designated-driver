@@ -31,7 +31,7 @@ public partial class StartWorkScreen : ScreenBase
         ChoiceSource.Text = "";
     }
 
-    private void Refresh_Click(object sender, RoutedEventArgs e) => _ = Shell.RunAsync(RefreshAsync);
+    private void Refresh_Click(object sender, RoutedEventArgs e) => _ = Shell.RunRefreshAsync(RefreshAsync);
     private void ShowAll_Changed(object sender, RoutedEventArgs e) { if (IsLoaded) ShowIssues(); }
     private void GoToSave_Click(object sender, RoutedEventArgs e) => Shell.Navigate(Screen.SaveAndShare);
     private void GoToFix_Click(object sender, RoutedEventArgs e) => Shell.Navigate(Screen.FixProblem);

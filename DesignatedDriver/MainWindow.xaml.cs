@@ -262,7 +262,12 @@ public partial class MainWindow : Window, IShell
             var counts = await new AttentionCounter(Workspace).CountAsync(_navButtons.ContainsKey(Screen.Review), ct);
             if (!Workspace.CurrentLoaded || !Workspace.Current.OwnerAndName.Equals(repository, StringComparison.OrdinalIgnoreCase)) return;
             _countsDue = false;
+            var before = new Dictionary<Screen, int>(_counts);
             foreach (var (screen, count) in counts) ShowCount(screen, count);
+            // A badge that went up is said once, so the change is noticed without looking (issue 126).
+            var risen = Attention.Risen(before, counts).Where(_navButtons.ContainsKey).ToList();
+            if (risen.Count > 0)
+                Announce(string.Join(". ", risen.Select(s => Attention.NavName(ScreenCatalogue.Title(s), counts[s]))));
         }
         finally
         {
@@ -426,14 +431,20 @@ public partial class MainWindow : Window, IShell
     /// <summary>
     /// Back in front after a while away: reload the screen on show, unless work is already running. Coming back
     /// from one of the tool's own dialogs doesn't count: a confirmation closing would otherwise start a refresh
-    /// before the confirmed action, and the action would be dropped as a click while busy.
+    /// before the confirmed action, and the action would be dropped as a click while busy. After five minutes or
+    /// more in another application the badges' count pass runs too, after the reload or after the running work
+    /// (issue 126).
     /// </summary>
     private void MainWindow_Activated(object? sender, EventArgs e)
     {
         bool fromOwnDialog = _deactivatedForOwnDialog || _dialogShownSinceActivation;
         _deactivatedForOwnDialog = false;
         _dialogShownSinceActivation = false;
-        if (fromOwnDialog || IsBusy || _firstShow) return;
+        var away = _leftAt is { } left ? DateTime.UtcNow - left : TimeSpan.Zero;
+        _leftAt = null;
+        if (fromOwnDialog || _firstShow) return;
+        if (Workspace.CurrentLoaded && Attention.RecountsOnReturn(away)) _countsDue = true;
+        if (IsBusy) return;
         // A repository not yet loaded isn't loaded by coming back to the window either (issue 103).
         if (!RepositoryLoad.MayLoad(_current, Workspace.HasRepository, Workspace.CurrentLoaded)) return;
         if (ScreenHost.Content is ScreenBase view && view.ReloadsOnReturn && view.IsOlderThan(StaleAfter))
@@ -441,16 +452,24 @@ public partial class MainWindow : Window, IShell
             Workspace.Runner.Note(Strings.Activity_ReloadOnReturn);
             _ = RunAsync(view.RefreshAsync, WorkKind.Reload, view);
         }
+        // No reload to follow: the count pass, when due, runs now.
+        else if (_countsDue && Workspace.CurrentLoaded)
+            _ = RunAsync(CountAsync, WorkKind.Reload, null);
     }
 
     /// <summary>
     /// Decided at the moment focus leaves, which is the reliable moment: a message box or an owned window of ours
-    /// is open, or the window taking focus belongs to this process. Otherwise the user went to another application.
+    /// is open, or the window taking focus belongs to this process. Otherwise the user went to another application,
+    /// and when is kept for coming back (issue 126).
     /// </summary>
     private void MainWindow_Deactivated(object? sender, EventArgs e)
     {
         _deactivatedForOwnDialog = _dialogDepth > 0 || OwnedWindows.Count > 0 || ForegroundWindowIsOurs();
+        if (!_deactivatedForOwnDialog) _leftAt = DateTime.UtcNow;
     }
+
+    /// <summary>When the window last went to another application; null once it is back.</summary>
+    private DateTime? _leftAt;
 
     private static bool ForegroundWindowIsOurs()
     {
@@ -502,6 +521,16 @@ public partial class MainWindow : Window, IShell
     // Busy work
 
     public Task RunAsync(Func<CancellationToken, Task> work) => RunAsync(work, WorkKind.Action, null);
+
+    /// <summary>
+    /// A screen's Refresh button: the screen reloads, then the badges' count pass runs in the background, as after
+    /// Load (issue 126). Refused while an action runs, it stays due and runs after that action.
+    /// </summary>
+    public Task RunRefreshAsync(Func<CancellationToken, Task> work)
+    {
+        if (Workspace.CurrentLoaded) _countsDue = true;
+        return RunAsync(work, WorkKind.Action, null);
+    }
 
     public Task RunPickAsync(Func<CancellationToken, Task> work) => RunAsync(work, WorkKind.Pick, ScreenHost.Content as ScreenBase);
 
