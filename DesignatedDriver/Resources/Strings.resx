@@ -628,6 +628,13 @@ This comment is posted first:
 
 Then the pull request is squash merged with --admin and the branch {2} is deleted.</value></data>
   <data name="Review_DidBypass" xml:space="preserve"><value>Merged #{0} with bypass; the reason is on the pull request.</value></data>
+  <data name="Review_AfterMerge" xml:space="preserve"><value>#{0} is merged, so your other open pull requests need {1} before they can merge. Those that change the same files as #{0} come first: they may conflict.</value></data>
+  <data name="Review_AfterMergeShares" xml:space="preserve"><value>#{0} ({1}) also changes {2}</value></data>
+  <data name="Review_AfterMergeRow" xml:space="preserve"><value>#{0} ({1})</value></data>
+  <data name="Review_AfterMergeUpdate" xml:space="preserve"><value>Bring {0} into these branches</value></data>
+  <data name="Review_AfterMergeSay" xml:space="preserve"><value>#{0} is merged. Your other open pull requests need {1} before they can merge: {2}.</value></data>
+  <data name="Review_AfterMergeSaySharing" xml:space="preserve"><value>#{0}, which changes the same files</value></data>
+  <data name="Review_AfterMergeNothing" xml:space="preserve"><value>None of these branches is behind {0} here, so there was nothing to update.</value></data>
   <data name="Confirm_Repository" xml:space="preserve"><value>Repository</value></data>
   <data name="Confirm_ApproveIn" xml:space="preserve"><value>Approve in {0}</value></data>
   <data name="Confirm_RequestChangesIn" xml:space="preserve"><value>Request changes in {0}</value></data>

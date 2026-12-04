@@ -21,6 +21,16 @@
             <TextBlock x:Name="NotAdminText"/>
         </Border>
 
+        <!-- After a merge (issue 133): the user's other open pull requests, which now need main, and a button that brings it in. -->
+        <Border x:Name="AfterMergeNotice" Style="{StaticResource WarningNoticeStyle}" Visibility="Collapsed">
+            <StackPanel>
+                <TextBlock x:Name="AfterMergeText" TextWrapping="Wrap"/>
+                <StackPanel x:Name="AfterMergeRows" Margin="0,6,0,0"/>
+                <Button x:Name="AfterMergeButton" Style="{StaticResource ModernButton}" HorizontalAlignment="Left" Margin="0,8,0,0" Click="AfterMergeUpdate_Click"
+                        AutomationProperties.HelpText="{x:Static res:Strings.Tidy_UpdateHelp}"/>
+            </StackPanel>
+        </Border>
+
         <Border Style="{StaticResource CardStyle}">
             <StackPanel>
                 <TextBlock Text="{x:Static res:Strings.Review_ListCard}" Style="{StaticResource CardTitle}"/>

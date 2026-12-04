@@ -241,7 +241,7 @@ If your issue needs files an open pull request changes, merge that one first, or
 
 **Merge one at a time,** in number order unless one depends on another; then merge that other one first.
 
-**After each merge, bring `main` into the rest,** and let their checks pass before you merge the next.  Any conflict then comes up against what is already merged, one at a time.  Designated Driver's Tidy up screen has a card that does this for all your branches.  From PowerShell, for each branch:
+**After each merge, bring `main` into the rest,** and let their checks pass before you merge the next.  Any conflict then comes up against what is already merged, one at a time.  Designated Driver's Tidy up screen has a card that does this for all your branches, and after a merge on Review a line names them with a button that does the same.  From PowerShell, for each branch:
 
 ```powershell
 git fetch
