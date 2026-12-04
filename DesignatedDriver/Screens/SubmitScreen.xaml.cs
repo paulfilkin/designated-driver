@@ -211,6 +211,8 @@ public partial class SubmitScreen : ScreenBase
         if (column.Length == 0 || Workspace.Board is null) return;
         try
         {
+            // One call by the issue's URL; the board's items are read only when that is refused (issue 125).
+            if (await Workspace.GitHub.MoveCardByUrlAsync(GitHubService.IssueUrlOf(Repo.OwnerAndName, issueNumber), column, ct)) return;
             var item = (await Workspace.GitHub.ProjectItemsAsync(ct)).Items.FirstOrDefault(i => i.IsIssue && i.Number == issueNumber);
             if (item is null) { Workspace.Runner.Note(string.Format(Strings.StartWork_IssueNotOnBoard, issueNumber)); return; }
             if (!await Workspace.GitHub.MoveCardAsync(item.Id, column, ct)) Workspace.Runner.Note(string.Format(Strings.Submit_NoReviewColumn, column));

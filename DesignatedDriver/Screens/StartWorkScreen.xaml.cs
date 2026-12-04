@@ -415,7 +415,7 @@ public partial class StartWorkScreen : ScreenBase
                     // Into the backlog column itself, so it doesn't depend on the board's Item added workflow (issue 100).
                     // A board without one is left to that workflow; only a column named in the settings is reported missing.
                     var backlog = BoardColumns.BacklogFor(Repo.BacklogColumn);
-                    if (itemId.Length > 0 && !await Workspace.GitHub.MoveCardAsync(itemId, backlog, ct) && Repo.BacklogColumn.Length > 0)
+                    if (itemId.Length > 0 && !await Workspace.GitHub.MoveCardAsync(url, itemId, backlog, ct) && Repo.BacklogColumn.Length > 0)
                         Workspace.Runner.Note(string.Format(Strings.NewIssue_NoBacklogColumn, backlog));
                 }
                 catch (Services.CommandFailedException ex) { Workspace.Runner.Note(string.Format(Strings.NewIssue_BoardFailed, number, ex.Message)); }
@@ -472,7 +472,7 @@ public partial class StartWorkScreen : ScreenBase
             if (row.ProjectItemId is not null)
             {
                 var column = BoardColumns.InProgressFor(Repo.InProgressColumn);
-                if (!await gh.MoveCardAsync(row.ProjectItemId, column, ct))
+                if (!await gh.MoveCardAsync(row.Issue.Url, row.ProjectItemId, column, ct))
                     Workspace.Runner.Note(string.Format(Strings.StartWork_NoInProgressColumn, column));
             }
             else if (_hasBoard)
