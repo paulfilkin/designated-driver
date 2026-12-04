@@ -109,6 +109,8 @@ public partial class MainWindow : Window, IShell
     private void OnSettingsChanged()
     {
         foreach (var s in _screens.Values) s.Invalidate();
+        // Another repository, chosen but not loaded, shows no counts (issue 114).
+        if (!Workspace.CurrentLoaded) ClearCounts();
         FillRepositoryPicker();
         if (ScreenCatalogue.NeedsRepository(_current) && !Workspace.HasRepository) Navigate(Screen.Repositories);
         else Navigate(_current);
@@ -167,11 +169,12 @@ public partial class MainWindow : Window, IShell
     {
         NavPanel.Children.Clear();
         _navButtons.Clear();
+        _badges.Clear();
         foreach (var screen in ScreenCatalogue.ScreensFor(Workspace.Role).Where(ScreenCatalogue.IsBuilt))
         {
             var button = new RadioButton
             {
-                Content = ScreenCatalogue.Title(screen),
+                Content = NavContent(screen),
                 Style = (Style)FindResource("NavButton"),
                 GroupName = "Nav",
                 Tag = screen,
@@ -181,8 +184,93 @@ public partial class MainWindow : Window, IShell
             button.Checked += (_, _) => Navigate(screen);
             NavPanel.Children.Add(button);
             _navButtons[screen] = button;
+            ShowBadge(screen);
         }
     }
+
+    // The counts on the navigation's badges (issue 114)
+
+    private readonly Dictionary<Screen, int> _counts = [];
+    private readonly Dictionary<Screen, (Border Badge, TextBlock Text)> _badges = [];
+    /// <summary>A count pass is wanted: set by Load, cleared when a pass completes.</summary>
+    private bool _countsDue;
+
+    /// <summary>
+    /// A navigation item's content: its title, which takes NavButton's colours and bold, and for a screen with a count a
+    /// small round badge in the brand red, hidden until there is something to count.
+    /// </summary>
+    private object NavContent(Screen screen)
+    {
+        var title = ScreenCatalogue.Title(screen);
+        if (!Attention.Screens.Contains(screen)) return title;
+        var text = new TextBlock { FontSize = 11, FontWeight = FontWeights.SemiBold, Foreground = System.Windows.Media.Brushes.White, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
+        var badge = new Border
+        {
+            Background = UiHelpers.Brush("DangerBrush"),
+            CornerRadius = new CornerRadius(9),
+            Height = 18,
+            MinWidth = 18,
+            Padding = new Thickness(5, 0, 5, 0),
+            Margin = new Thickness(8, 0, 0, 0),
+            VerticalAlignment = VerticalAlignment.Center,
+            Visibility = Visibility.Collapsed,
+            Child = text,
+        };
+        _badges[screen] = (badge, text);
+        var panel = new StackPanel { Orientation = Orientation.Horizontal };
+        panel.Children.Add(new TextBlock { Text = title, VerticalAlignment = VerticalAlignment.Center });
+        panel.Children.Add(badge);
+        return panel;
+    }
+
+    /// <summary>Puts a screen's count on its badge and in its accessible name; nought hides the badge.</summary>
+    private void ShowBadge(Screen screen)
+    {
+        if (!_badges.TryGetValue(screen, out var badge) || !_navButtons.TryGetValue(screen, out var button)) return;
+        var count = _counts.GetValueOrDefault(screen);
+        badge.Text.Text = Attention.BadgeText(count);
+        badge.Badge.Visibility = count > 0 ? Visibility.Visible : Visibility.Collapsed;
+        AutomationProperties.SetName(button, Attention.NavName(ScreenCatalogue.Title(screen), count));
+    }
+
+    /// <summary>A screen's count, from its own load or the count pass; ignored for a repository that isn't loaded.</summary>
+    public void ShowCount(Screen screen, int count)
+    {
+        if (!Workspace.CurrentLoaded) return;
+        _counts[screen] = count;
+        ShowBadge(screen);
+    }
+
+    /// <summary>Clears every badge, for a repository that is chosen but not yet loaded.</summary>
+    private void ClearCounts()
+    {
+        _counts.Clear();
+        _countsDue = false;
+        foreach (var screen in _badges.Keys.ToList()) ShowBadge(screen);
+    }
+
+    /// <summary>
+    /// The count pass: every badge's count, read in the background. It completes only for the repository it began
+    /// with; stopped by other work, it stays due and runs again after that work.
+    /// </summary>
+    private async Task CountAsync(CancellationToken ct)
+    {
+        var repository = Workspace.Current.OwnerAndName;
+        _countPassRunning = true;
+        try
+        {
+            var counts = await new AttentionCounter(Workspace).CountAsync(_navButtons.ContainsKey(Screen.Review), ct);
+            if (!Workspace.CurrentLoaded || !Workspace.Current.OwnerAndName.Equals(repository, StringComparison.OrdinalIgnoreCase)) return;
+            _countsDue = false;
+            foreach (var (screen, count) in counts) ShowCount(screen, count);
+        }
+        finally
+        {
+            _countPassRunning = false;
+        }
+    }
+
+    private bool _countPassRunning;
 
     public void Navigate(Screen screen, int? pullRequest = null)
     {
@@ -275,6 +363,8 @@ public partial class MainWindow : Window, IShell
     private async void LoadRepository_Click(object sender, RoutedEventArgs e)
     {
         Workspace.MarkLoaded();
+        // The badges' counts are read once the screen has loaded (issue 114).
+        _countsDue = true;
         Workspace.Runner.Note(string.Format(Strings.Activity_RepositoryLoaded, Workspace.Current.OwnerAndName));
         if (!Workspace.IdentityKnown) await RunAsync(Workspace.RefreshIdentityAsync, WorkKind.Reload, null);
         Navigate(_current);
@@ -288,6 +378,13 @@ public partial class MainWindow : Window, IShell
     {
         if (!IsBusy) { _ = RunAsync(view.RefreshAsync, WorkKind.Reload, view); return; }
         _heldReload.Hold(view, DateTime.UtcNow);
+        // The badges' count pass gives way to a screen's load, and runs again after it (issue 114).
+        if (_countPassRunning && !_cts!.IsCancellationRequested)
+        {
+            _stoppedForLeave = true;
+            _cts.Cancel();
+            return;
+        }
         if (HeldReload.GivesWay(_runningKind is WorkKind.Reload or WorkKind.Pick, _runningView, view) && !_cts!.IsCancellationRequested)
         {
             Workspace.Runner.Note(string.Format(Strings.Activity_ReloadLeft, ScreenTitleOf(_runningView!)));
@@ -483,6 +580,10 @@ public partial class MainWindow : Window, IShell
         // A pick or action that cancelled this work starts next; the held reload then waits for it to end.
         if (_waitingKind is null && _heldReload.Take(ScreenHost.Content as ScreenBase, v => v.LastLoadBegan) is { } next)
             _ = RunAsync(next.RefreshAsync, WorkKind.Reload, next);
+        // Then the badges' count pass, when one is due, as a background load that gives way to anything else; not
+        // straight after a pass of its own, so a pass stopped with Cancel waits for the next work (issue 114).
+        else if (_waitingKind is null && _cts is null && _countsDue && Workspace.CurrentLoaded && work != (Func<CancellationToken, Task>)CountAsync)
+            _ = RunAsync(CountAsync, WorkKind.Reload, null);
     }
 
     private void CancelButton_Click(object sender, RoutedEventArgs e) => _cts?.Cancel();

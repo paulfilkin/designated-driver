@@ -44,4 +44,6 @@ public interface IShell
     void OpenUrl(string url);
     /// <summary>Says something to screen readers through the activity panel's live region.</summary>
     void Announce(string message);
+    /// <summary>Shows how many things on a screen need attention on its navigation item (issue 114); nought hides the badge.</summary>
+    void ShowCount(Screen screen, int count);
 }

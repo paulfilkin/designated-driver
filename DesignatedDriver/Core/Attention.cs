@@ -1,0 +1,44 @@
+using DesignatedDriver.Models;
+using DesignatedDriver.Resources;
+
+namespace DesignatedDriver.Core;
+
+/// <summary>
+/// The counts on the navigation's badges (issue 114): how many things on Triage, Review, Save and share and Tidy up
+/// need attention, and how a count is shown and read out. Pure, so the self-test covers it.
+/// </summary>
+public static class Attention
+{
+    /// <summary>The screens that carry a badge, in the navigation's order.</summary>
+    public static readonly IReadOnlyList<Screen> Screens = [Screen.Triage, Screen.SaveAndShare, Screen.Review, Screen.TidyUp];
+
+    /// <summary>
+    /// Review: open pull requests that aren't drafts, aren't the user's own, and are neither approved nor marked
+    /// changes requested, so they wait on a reviewer. Without a login, none counts as the user's own.
+    /// </summary>
+    public static int Review(IEnumerable<GhPullRequest> open, string login)
+        => open.Count(p => !p.IsDraft
+            && !(login.Length > 0 && (p.Author?.Login ?? "").Equals(login, StringComparison.OrdinalIgnoreCase))
+            && p.ReviewDecision.ToUpperInvariant() is not ("APPROVED" or "CHANGES_REQUESTED"));
+
+    /// <summary>
+    /// Save and share: uncommitted files plus commits not yet pushed. A branch with no upstream yet has pushed none
+    /// of its own commits, so those ahead of main count instead.
+    /// </summary>
+    public static int SaveAndShare(GitStatus status, int aheadOfMainWithoutUpstream)
+        => status.Changes.Count + (status.HasUpstream ? status.AheadOfUpstream : Math.Max(0, aheadOfMainWithoutUpstream));
+
+    /// <summary>
+    /// Tidy up: merged local branches other than the one checked out and the default branch, which its card ticks to
+    /// delete, plus the branches its update card lists as behind main.
+    /// </summary>
+    public static int TidyUp(IEnumerable<string> localBranches, IReadOnlySet<string> merged, string currentBranch, string defaultBranch, IReadOnlyCollection<BranchUpdateRow> behind)
+        => localBranches.Count(b => b != currentBranch && b != defaultBranch && merged.Contains(b)) + behind.Count;
+
+    /// <summary>What the badge shows: nothing at nought, the count up to 99, then 99+.</summary>
+    public static string BadgeText(int count) => count <= 0 ? "" : count > 99 ? "99+" : count.ToString(System.Globalization.CultureInfo.InvariantCulture);
+
+    /// <summary>A navigation item's accessible name: its title, with the count when there is one.</summary>
+    public static string NavName(string title, int count)
+        => count <= 0 ? title : count == 1 ? string.Format(Strings.Nav_AttentionOne, title) : string.Format(Strings.Nav_Attention, title, count);
+}

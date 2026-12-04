@@ -49,6 +49,8 @@ public partial class ReviewScreen : ScreenBase
             .OrderBy(p => p.IsDraft ? 2 : ReviewRules.CanMerge(p) ? 1 : 0)
             .ThenByDescending(p => p.Number)
             .ToList();
+        // The navigation's badge: the pull requests waiting on a reviewer other than their author (issue 114).
+        Shell.ShowCount(Screen.Review, Attention.Review(_pullRequests, Workspace.Login));
 
         // The review rules on the default branch, for the confirmation of Update the branch from main (issue 96).
         _rules = null;

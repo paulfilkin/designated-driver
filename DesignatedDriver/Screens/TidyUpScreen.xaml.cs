@@ -41,7 +41,9 @@ public partial class TidyUpScreen : ScreenBase
         var mine = await Workspace.GitHub.MyPullRequestsAsync(ct);
         var open = new HashSet<string>(mine.Select(p => p.HeadRefName), StringComparer.Ordinal);
 
-        await ShowBranchUpdatesAsync(mine, local, ct);
+        var behindRows = await ShowBranchUpdatesAsync(mine, local, ct);
+        // The navigation's badge: merged branches to delete plus branches behind main (issue 114).
+        Shell.ShowCount(Screen.TidyUp, Attention.TidyUp(local, merged, _status.Branch, Repo.DefaultBranch, behindRows));
 
         BranchesPanel.Children.Clear();
         _branchBoxes.Clear();
@@ -83,7 +85,7 @@ public partial class TidyUpScreen : ScreenBase
     /// Your open pull requests whose branch is behind origin/main, ticked unless they can't be updated here, with how
     /// far behind each is, and a note where the push may dismiss an approval under the default branch's rules.
     /// </summary>
-    private async Task ShowBranchUpdatesAsync(List<GhPullRequest> mine, List<string> local, CancellationToken ct)
+    private async Task<List<BranchUpdateRow>> ShowBranchUpdatesAsync(List<GhPullRequest> mine, List<string> local, CancellationToken ct)
     {
         try { await Workspace.Git.FetchAsync(ct); }
         catch (CommandFailedException ex) { Workspace.Runner.Note(string.Format(Strings.Tidy_UpdateFetchFailed, ex.Message)); }
@@ -128,6 +130,7 @@ public partial class TidyUpScreen : ScreenBase
         }
         UpdateNoneText.Visibility = rows.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
         UpdateUpdateButton();
+        return rows;
     }
 
     private IEnumerable<string> TickedUpdates => _updateBoxes.Where(b => b.IsChecked == true && b.IsEnabled).Select(b => (string)b.Tag);
