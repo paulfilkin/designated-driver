@@ -261,7 +261,7 @@ git push
 
 **Bring `{{defaultBranch}}` into a long-lived branch often,** every day or two, so each conflict is small.
 
-**Expect conflicts where everyone adds.**  The end of a document's notes, a changelog's unreleased heading and the end of a strings file are where most changes add a line, so two open pull requests often both add there.  The conflict shows both additions; keep both, `{{defaultBranch}}`'s first, and remove the markers.
+**Expect conflicts where everyone adds.**  The end of a document's notes, a changelog's unreleased heading and the end of a strings file are where most changes add a line, so two open pull requests often both add there.  The conflict shows both additions; keep both, `{{defaultBranch}}`'s first, and remove the markers.  Designated Driver does this for you: Tidy up's update keeps both by itself, and Fix a problem offers **Keep both** on each such file.
 
 **Change only what you mean to.**  A Markdown paragraph is usually one line, so two edits anywhere in the same paragraph conflict.  Don't rewrap a paragraph or reword sentences your change doesn't need.
 

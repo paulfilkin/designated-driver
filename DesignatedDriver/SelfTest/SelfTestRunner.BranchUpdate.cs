@@ -60,7 +60,7 @@ public static partial class SelfTestRunner
             "Update branches: each branch is reported as updated, in conflict or failed, and the others carry on");
         check(commands.SequenceEqual([
                 "switch feature/a", "merge origin/main", "push -u origin feature/a",
-                "switch feature/b", "merge origin/main", "rev-parse --quiet --verify MERGE_HEAD", "merge --abort",
+                "switch feature/b", "merge origin/main", "rev-parse --quiet --verify MERGE_HEAD", "status --porcelain=v2 --branch", "merge --abort",
                 "switch feature/c", "merge origin/main", "push -u origin feature/c",
                 "switch main"])
             && !commands.Any(c => c.Contains("rebase", StringComparison.Ordinal) || c.Contains("--force", StringComparison.Ordinal)),

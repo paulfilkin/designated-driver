@@ -488,7 +488,7 @@ Go ahead?</value></data>
   <data name="Tidy_SwitchAndPullHelp" xml:space="preserve"><value>Runs git switch main, then git pull</value></data>
   <data name="Tidy_SwitchedAndPulled" xml:space="preserve"><value>On {0} with the latest code.</value></data>
   <data name="Tidy_UpdateCard" xml:space="preserve"><value>Update your other branches</value></data>
-  <data name="Tidy_UpdateIntro" xml:space="preserve"><value>Your open pull requests whose branch is behind main. When one merges, the others fall behind, and where the rules need branches up to date they can't merge until each is updated. Update ticked branches merges main into each one and pushes it; it never rebases or force-pushes, and you end on main. Other people's pull requests aren't listed.</value></data>
+  <data name="Tidy_UpdateIntro" xml:space="preserve"><value>Your open pull requests whose branch is behind main. When one merges, the others fall behind, and where the rules need branches up to date they can't merge until each is updated. Update ticked branches merges main into each one and pushes it; it never rebases or force-pushes, and you end on main. Where main and a branch both only added lines at the same place, both are kept, main's first; any other conflict leaves the branch as it was. Other people's pull requests aren't listed.</value></data>
   <data name="Tidy_UpdateNone" xml:space="preserve"><value>None of your open pull requests is behind main.</value></data>
   <data name="Tidy_UpdateBehind" xml:space="preserve"><value>#{0}, {1} commit(s) behind {2}.</value></data>
   <data name="Tidy_UpdateBehindOnGitHub" xml:space="preserve"><value>#{0}, behind {1} on GitHub.</value></data>
@@ -503,6 +503,7 @@ Go ahead?</value></data>
 
 {1}</value></data>
   <data name="Tidy_UpdatedBranch" xml:space="preserve"><value>{0}: {1} merged in and pushed.</value></data>
+  <data name="Tidy_UpdatedKeptBoth" xml:space="preserve"><value>{0}: {1} merged in and pushed. Both sides only added lines in {2}, so both were kept, {1}'s first.</value></data>
   <data name="Tidy_UpdateConflict" xml:space="preserve"><value>{0}: conflicts with {1}, so the merge was undone and the branch left as it was. Switch to it, update it from Submit and resolve the conflicts with Fix a problem.</value></data>
   <data name="Tidy_UpdateFailed" xml:space="preserve"><value>{0}: not updated: {1}</value></data>
   <data name="Tidy_UpdateDone" xml:space="preserve"><value>Updated {0} of {1} branch(es).</value></data>
@@ -650,11 +651,14 @@ Then the pull request is squash merged with --admin and the branch {2} is delete
   <data name="Fix_HasPullRequest" xml:space="preserve"><value>Pull request #{0} is open for this branch.</value></data>
   <data name="Fix_NothingWrong" xml:space="preserve"><value>Nothing here needs fixing.</value></data>
   <data name="Fix_ConflictCard" xml:space="preserve"><value>Conflict</value></data>
-  <data name="Fix_ConflictIntro" xml:space="preserve"><value>Both main and your branch changed the same lines. In each file below, keep the right lines and remove the markers, save, then finish the merge here.</value></data>
+  <data name="Fix_ConflictIntro" xml:space="preserve"><value>Both main and your branch changed the same lines. In each file below, keep the right lines and remove the markers, save, then finish the merge here. Where both only added lines at the same place, Keep both puts main's lines first, then yours, without the markers.</value></data>
   <data name="Fix_ConflictMarkers" xml:space="preserve"><value>&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD   starts your version
 =======        separates it from the other version
 &gt;&gt;&gt;&gt;&gt;&gt;&gt; ...    ends it
 Delete all three marker lines and keep the lines you want.</value></data>
+  <data name="Fix_KeepBoth" xml:space="preserve"><value>Keep both, {0}'s first</value></data>
+  <data name="Fix_KeepBothFor" xml:space="preserve"><value>Keep both sides of {0}, {1}'s first</value></data>
+  <data name="Fix_DidKeepBoth" xml:space="preserve"><value>Kept both sides of {0}, {1}'s first, and marked it resolved.</value></data>
   <data name="Fix_OpenInEditor" xml:space="preserve"><value>Open in editor</value></data>
   <data name="Fix_OpenInEditorFor" xml:space="preserve"><value>Open {0} in the editor</value></data>
   <data name="Fix_NotAMerge" xml:space="preserve"><value>No merge is in progress, so finishing makes an ordinary commit of the resolved files.</value></data>
@@ -709,7 +713,7 @@ Delete all three marker lines and keep the lines you want.</value></data>
   <data name="Fix_BehindNoPr" xml:space="preserve"><value>There is no pull request yet, so main is merged into the branch here.</value></data>
   <data name="Fix_BehindDirty" xml:space="preserve"><value>Commit or throw away the uncommitted changes first; an update over uncommitted changes can go wrong.</value></data>
   <data name="Fix_UpdateWithPr" xml:space="preserve"><value>Update on GitHub, then pull</value></data>
-  <data name="Fix_UpdateWithPrHelp" xml:space="preserve"><value>Runs gh pr update-branch, then git pull</value></data>
+  <data name="Fix_UpdateWithPrHelp" xml:space="preserve"><value>Runs gh pr update-branch, then git pull; if GitHub refuses for a conflict, git merge origin/main here</value></data>
   <data name="Fix_UpdateLocal" xml:space="preserve"><value>Merge main into the branch</value></data>
   <data name="Fix_UpdateLocalHelp" xml:space="preserve"><value>Runs git merge origin/main</value></data>
   <data name="Fix_ConfirmUpdate" xml:space="preserve"><value>Update {0} from origin/{1}?</value></data>
