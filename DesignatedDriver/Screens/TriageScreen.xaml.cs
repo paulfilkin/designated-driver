@@ -29,11 +29,22 @@ public partial class TriageScreen : ScreenBase
     private GhIssue? _picked;
     // The issue the reply and decision boxes were written for, kept through a refresh that picks it again.
     private int _draftFor;
+    // The tick for the issues waiting on your reply (issue 147): kept while the app runs, across screens and
+    // repositories, and not saved.
+    private static bool _waitingOnly;
+    // Set once the list has been read, so the tick doesn't show an empty list or a nought badge before then.
+    private bool _listed;
+    // Set while the tick rebuilds the list, so putting the pick back doesn't read its comments again.
+    private bool _rebuilding;
 
     public TriageScreen(IShell shell) : base(shell)
     {
         InitializeComponent();
+        WaitingBox.IsChecked = _waitingOnly;
     }
+
+    /// <summary>The list shows only the issues waiting on your reply: ticked, and who you are is known.</summary>
+    private bool Filtered => _waitingOnly && Workspace.Login.Length > 0;
 
     private void Refresh_Click(object sender, RoutedEventArgs e) => _ = Shell.RunRefreshAsync(RefreshAsync);
     private void OpenIssue_Click(object sender, RoutedEventArgs e) { if (_pickedUrl.Length > 0) Shell.OpenUrl(_pickedUrl); }
@@ -78,7 +89,9 @@ public partial class TriageScreen : ScreenBase
         var sources = Triage.SourcesText(_hasBoard, Repo.BacklogColumn, Repo.OpenQuestionsLabel);
         SourcesNote.Text = boardNote.Length > 0 ? sources + " " + boardNote : sources;
         if (DecidedByBox.Text.Trim().Length == 0) DecidedByBox.Text = Workspace.Login;
+        WaitingBox.IsEnabled = Workspace.Login.Length > 0;
         ShowIssues();
+        _listed = true;
 
         // The issue picked before a refresh stays picked while it is still listed. The pick's own comment read is
         // skipped while this load runs, so the comments are read here.
@@ -90,11 +103,15 @@ public partial class TriageScreen : ScreenBase
         }
     }
 
+    /// <summary>
+    /// The list, or with the tick only the issues waiting on your reply. The filter is worked out here alone, so a row
+    /// stays after you reply until the next Refresh or tick.
+    /// </summary>
     private void ShowIssues()
     {
         IssueList.Items.Clear();
         _activityLines.Clear();
-        foreach (var row in _rows)
+        foreach (var row in Filtered ? Triage.WaitingOnYou(_rows, _activity, Workspace.Login) : _rows)
         {
             var item = new ListBoxItem { Content = RowContent(row), Tag = row };
             AutomationProperties.SetName(item, $"#{row.Issue.Number} {row.Issue.Title}");
@@ -106,10 +123,42 @@ public partial class TriageScreen : ScreenBase
 
     private void ShowEmpty()
     {
-        // The navigation's badge follows the list (issue 114).
+        // The navigation's badge follows the list (issue 114), counting every issue whether shown or not (issue 147).
         Shell.ShowCount(Screen.Triage, _rows.Count);
-        EmptyText.Visibility = _rows.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
-        IssueList.Visibility = _rows.Count == 0 ? Visibility.Collapsed : Visibility.Visible;
+        var shown = IssueList.Items.Count;
+        EmptyText.Text = _rows.Count == 0 ? Strings.Triage_Empty : Strings.Triage_EmptyWaiting;
+        EmptyText.Visibility = shown == 0 ? Visibility.Visible : Visibility.Collapsed;
+        IssueList.Visibility = shown == 0 ? Visibility.Collapsed : Visibility.Visible;
+        bool note = Filtered && _rows.Count > 0;
+        ShowingNote.Text = note ? string.Format(Strings.Triage_Showing, shown, _rows.Count) : "";
+        ShowingNote.Visibility = note ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    /// <summary>
+    /// Filters the list in place from the comment lines already read, with no call to GitHub. The picked issue stays
+    /// picked, its card and boxes as they were, while it is still listed.
+    /// </summary>
+    private void Waiting_Changed(object sender, RoutedEventArgs e)
+    {
+        _waitingOnly = WaitingBox.IsChecked == true;
+        if (!IsLoaded || !_listed) return;
+        var keep = _pickedNumber;
+        _rebuilding = true;
+        try
+        {
+            ShowIssues();
+            if (keep > 0 && FindIssueItem(keep) is { } again)
+            {
+                IssueList.SelectedItem = again;
+                IssueList.ScrollIntoView(again);
+            }
+        }
+        finally
+        {
+            _rebuilding = false;
+        }
+        if (IssueList.SelectedItem is null) ShowIssueCard(null);
+        if (ShowingNote.Text.Length > 0) Shell.Announce(ShowingNote.Text);
     }
 
     /// <summary>A row: number, title, why it is listed, labels, comment line, and its column on the right.</summary>
@@ -180,7 +229,10 @@ public partial class TriageScreen : ScreenBase
     private TriageRow? RowOf(int number) => _rows.FirstOrDefault(r => r.Issue.Number == number);
 
     private void IssueList_SelectionChanged(object sender, SelectionChangedEventArgs e)
-        => ShowIssueCard(((IssueList.SelectedItem as ListBoxItem)?.Tag as TriageRow)?.Issue);
+    {
+        if (_rebuilding) return;
+        ShowIssueCard(((IssueList.SelectedItem as ListBoxItem)?.Tag as TriageRow)?.Issue);
+    }
 
     /// <summary>The picked issue as Start work's card shows it; its comments follow from one read for it alone.</summary>
     private void ShowIssueCard(GhIssue? issue)

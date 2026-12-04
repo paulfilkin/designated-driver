@@ -51,6 +51,19 @@ public static partial class SelfTestRunner
         check(Triage.Order(rows, activity).Select(r => r.Issue.Number).SequenceEqual([1, 4, 3, 2]),
             "Triage: ordered by the last comment, or else when opened, newest first");
 
+        // Waiting on you (issue 147): the last comment by someone else; none isn't kept, not read is.
+        var waiting = new Dictionary<int, TriageActivity>
+        {
+            [1] = new(2, "alice", day.AddDays(10)),     // someone else last: kept
+            [2] = new(0, "", default),                  // no comments: not kept
+            [3] = new(1, "Carol", day.AddDays(5)),      // your own, in another case: not kept
+        };                                              // 4 not read: kept
+        var ordered = Triage.Order(rows, waiting);
+        check(Triage.WaitingOnYou(ordered, waiting, "carol").Select(r => r.Issue.Number).SequenceEqual([1, 4]),
+            "Triage: the filter keeps issues whose last comment is someone else's and those not read, in the list's order");
+        check(Triage.WaitingOnYou(ordered, waiting, "").Count == ordered.Count && Triage.WaitingOnYou([], waiting, "carol").Count == 0,
+            "Triage: with no login known the filter keeps every issue, and an empty list stays empty");
+
         check(Triage.ActivityText(null, "") == "" && Triage.ActivityText(new(0, "", default), "") == Strings.Triage_NoComments
             && Triage.ActivityText(new(1, "bob", day), "1 December 2026") == "1 comment, last by bob on 1 December 2026"
             && Triage.ActivityText(new(3, "", day), "1 December 2026") == "3 comments, last by Someone on 1 December 2026",

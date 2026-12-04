@@ -277,6 +277,10 @@ Replace them with GitHub's values? No keeps yours.</value></data>
   <data name="Triage_NoBoard" xml:space="preserve"><value>No board is set for this repository, so no backlog column is listed.</value></data>
   <data name="Triage_BoardUnavailable" xml:space="preserve"><value>The project board couldn't be read ({0}), so its backlog column isn't listed.</value></data>
   <data name="Triage_Empty" xml:space="preserve"><value>Nothing is waiting on triage.</value></data>
+  <data name="Triage_WaitingOnly" xml:space="preserve"><value>Only those waiting on me</value></data>
+  <data name="Triage_WaitingOnlyHelp" xml:space="preserve"><value>Show only the issues whose last comment is by someone else. Issues with no comments are left out.</value></data>
+  <data name="Triage_Showing" xml:space="preserve"><value>Showing {0} of {1}: those whose last comment is by someone else.</value></data>
+  <data name="Triage_EmptyWaiting" xml:space="preserve"><value>None of these issues is waiting on your reply.</value></data>
   <data name="Triage_InBacklog" xml:space="preserve"><value>in the backlog</value></data>
   <data name="Triage_OpenQuestions" xml:space="preserve"><value>open questions</value></data>
   <data name="Triage_MentionsYou" xml:space="preserve"><value>mentions you</value></data>

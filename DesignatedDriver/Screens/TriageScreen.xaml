@@ -20,8 +20,18 @@
         <!-- The issues waiting on triage: the backlog column, the open-questions label and mentions (issue 112). -->
         <Border Style="{StaticResource CardStyle}">
             <StackPanel>
-                <TextBlock Text="{x:Static res:Strings.Triage_ListCard}" Style="{StaticResource CardTitle}"/>
+                <!-- Only the issues waiting on your reply (issue 147). -->
+                <Grid Margin="0,0,0,8">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="{x:Static res:Strings.Triage_ListCard}" Style="{StaticResource CardTitle}" Margin="0"/>
+                    <CheckBox Grid.Column="1" x:Name="WaitingBox" Content="{x:Static res:Strings.Triage_WaitingOnly}" Margin="12,0,0,0" VerticalAlignment="Center" Checked="Waiting_Changed" Unchecked="Waiting_Changed"
+                              AutomationProperties.Name="{x:Static res:Strings.Triage_WaitingOnly}" AutomationProperties.HelpText="{x:Static res:Strings.Triage_WaitingOnlyHelp}"/>
+                </Grid>
                 <TextBlock x:Name="SourcesNote" Style="{StaticResource HelperText}" TextWrapping="Wrap" Margin="0,0,0,8"/>
+                <TextBlock x:Name="ShowingNote" Style="{StaticResource HelperText}" TextWrapping="Wrap" Margin="0,0,0,8" Visibility="Collapsed"/>
                 <ListBox x:Name="IssueList" MaxHeight="360" SelectionChanged="IssueList_SelectionChanged"
                          AutomationProperties.Name="{x:Static res:Strings.Triage_ListCard}" AutomationProperties.HelpText="{x:Static res:Strings.Triage_ListHelp}"/>
                 <TextBlock x:Name="EmptyText" Text="{x:Static res:Strings.Triage_Empty}" Style="{StaticResource HelperText}" Visibility="Collapsed"/>

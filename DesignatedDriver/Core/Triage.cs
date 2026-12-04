@@ -61,6 +61,16 @@ public static partial class Triage
     public static List<TriageRow> Order(IEnumerable<TriageRow> rows, IReadOnlyDictionary<int, TriageActivity> activity)
         => [.. rows.OrderByDescending(r => LastActivity(r.Issue, activity.GetValueOrDefault(r.Issue.Number))).ThenBy(r => r.Issue.Number)];
 
+    /// <summary>
+    /// The rows waiting on the user's reply (issue 147): the last comment is by someone else, logins compared without
+    /// regard to case. A row with no comments isn't kept; one whose comments weren't read is, since it can't be ruled
+    /// out. With no login known, every row is kept. Order is kept.
+    /// </summary>
+    public static List<TriageRow> WaitingOnYou(IEnumerable<TriageRow> rows, IReadOnlyDictionary<int, TriageActivity> activity, string login)
+        => [.. rows.Where(r => login.Length == 0
+            || activity.GetValueOrDefault(r.Issue.Number) is not { } a
+            || a.Count > 0 && !a.LastAuthor.Equals(login, StringComparison.OrdinalIgnoreCase))];
+
     /// <summary>A row's comment line, with the date already written as the screen writes dates; empty when the comments weren't read.</summary>
     public static string ActivityText(TriageActivity? activity, string lastDate)
     {
