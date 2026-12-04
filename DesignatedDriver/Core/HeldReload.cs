@@ -24,6 +24,13 @@ public static class BusyRules
         (WorkKind.Reload or WorkKind.Pick, _) => WorkStart.StopRunningFirst,
         _ => WorkStart.Refuse,
     };
+
+    /// <summary>
+    /// Whether the work running, or waiting to start, holds a screen's action buttons: only when a click on one would
+    /// be refused, which is while an action runs. A reload, a pick or the badges' count pass gives way to the click,
+    /// so it holds nothing (issue 141).
+    /// </summary>
+    public static bool HoldsActions(WorkKind? running) => OnRequest(running, WorkKind.Action) == WorkStart.Refuse;
 }
 
 /// <summary>Whether a running reload stops for another screen's.</summary>

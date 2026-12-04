@@ -52,6 +52,7 @@ public partial class MainWindow : Window, IShell
     public Workspace Workspace { get; }
     public Window Window => this;
     public bool IsBusy => _cts is not null;
+    public bool IsActionRunning => BusyRules.HoldsActions(_waitingKind ?? _runningKind);
 
     /// <summary>
     /// Places the window on the monitor under the mouse, wholly inside its work area. The startup location is
@@ -616,6 +617,9 @@ public partial class MainWindow : Window, IShell
         // straight after a pass of its own, so a pass stopped with Cancel waits for the next work (issue 114).
         else if (_waitingKind is null && _cts is null && _countsDue && Workspace.CurrentLoaded && work != (Func<CancellationToken, Task>)CountAsync)
             _ = RunAsync(CountAsync, WorkKind.Reload, null);
+
+        // The shown screen works its buttons out again, now that what held them may have ended (issue 141).
+        (ScreenHost.Content as ScreenBase)?.WorkEnded();
     }
 
     private void CancelButton_Click(object sender, RoutedEventArgs e) => _cts?.Cancel();

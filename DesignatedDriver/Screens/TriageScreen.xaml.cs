@@ -276,11 +276,15 @@ public partial class TriageScreen : ScreenBase
 
     private string ChosenPriority => (PriorityCombo.SelectedItem as ComboBoxItem)?.Tag as string ?? "";
 
+    /// <summary>The buttons were worked out while work ran; work them out again now it has ended (issue 141).</summary>
+    public override void WorkEnded() => UpdateButtons();
+
     /// <summary>Each action's button, and why Make ready refuses when it does.</summary>
     private void UpdateButtons()
     {
         if (PostReplyButton is null || RecordDecisionButton is null || MakeReadyButton is null) return;
-        bool picked = _picked is not null && !Shell.IsBusy;
+        // Held only while an action runs: a load or the comments read gives way to the click (issue 141).
+        bool picked = _picked is not null && !Shell.IsActionRunning;
         bool canTriage = Roles.CanTriage(Workspace.Role);
         PostReplyButton.IsEnabled = picked && ReplyBox.Text.Trim().Length > 0;
         RecordDecisionButton.IsEnabled = picked && canTriage && Triage.DecisionLines(DecisionBox.Text).Count > 0;

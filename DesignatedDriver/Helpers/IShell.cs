@@ -10,6 +10,11 @@ public interface IShell
     Workspace Workspace { get; }
     Window Window { get; }
     bool IsBusy { get; }
+    /// <summary>
+    /// True while an action runs or waits to start, when a click on another action would be refused. Action buttons
+    /// are held only then; a reload or a pick gives way to the click (issue 141).
+    /// </summary>
+    bool IsActionRunning { get; }
 
     /// <summary>Runs work with the busy strip shown and command failures reported in a dialog. Ignored while busy.</summary>
     Task RunAsync(Func<CancellationToken, Task> work);

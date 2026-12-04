@@ -213,7 +213,15 @@ public partial class StartWorkScreen : ScreenBase
         }
         BranchNote.Text = note;
         BranchNote.Foreground = UiHelpers.Brush(note.Length == 0 ? "TextTertiaryBrush" : "WarningBrush");
-        StartButton.IsEnabled = row is not null && _clean && branch.Length > 0 && !Shell.IsBusy;
+        // Held only while an action runs: a load or the comments read gives way to the click (issue 141).
+        StartButton.IsEnabled = row is not null && _clean && branch.Length > 0 && !Shell.IsActionRunning;
+    }
+
+    /// <summary>Start and Create issue were worked out while work ran; work them out again now it has ended (issue 141).</summary>
+    public override void WorkEnded()
+    {
+        UpdateStartButton();
+        UpdateCreateButton();
     }
 
     // New issue
@@ -378,7 +386,7 @@ public partial class StartWorkScreen : ScreenBase
     {
         if (CreateIssueButton is null || _choice is null) return;
         NewIssueNote.Text = _choice.Labels.Count > 0 ? string.Format(Strings.NewIssue_Note, string.Join(", ", _choice.Labels)) : Strings.NewIssue_NoteNoLabel;
-        CreateIssueButton.IsEnabled = IssueTexts.IsComplete(_choice, IssueTitleBox.Text, IssueAnswersNow()) && !Shell.IsBusy;
+        CreateIssueButton.IsEnabled = IssueTexts.IsComplete(_choice, IssueTitleBox.Text, IssueAnswersNow()) && !Shell.IsActionRunning;
     }
 
     /// <summary>Creates the issue with gh, puts it on the board so it lands in Todo, then reloads and selects it.</summary>

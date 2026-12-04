@@ -88,5 +88,11 @@ public static partial class SelfTestRunner
             "Busy rules: nothing stops an action; a pick or another action while one runs is refused");
         check(BusyRules.OnRequest(WorkKind.Action, WorkKind.Reload) == WorkStart.Drop && BusyRules.OnRequest(WorkKind.Pick, WorkKind.Reload) == WorkStart.Drop && BusyRules.OnRequest(WorkKind.Reload, WorkKind.Reload) == WorkStart.Drop,
             "Busy rules: a reload asked for while busy is dropped here, and held by the screen until the work ends");
+
+        // Start work's button after picking an issue (issue 141): only an action holds a screen's action buttons.
+        check(BusyRules.HoldsActions(WorkKind.Action), "Busy rules: a running action holds the action buttons, since a click would be refused");
+        check(!BusyRules.HoldsActions(WorkKind.Pick) && !BusyRules.HoldsActions(WorkKind.Reload),
+            "Busy rules: a pick, a reload or the count pass holds no button, since a click stops it");
+        check(!BusyRules.HoldsActions(null), "Busy rules: with nothing running, no button is held");
     }
 }
