@@ -148,13 +148,7 @@ public partial class TidyUpScreen : ScreenBase
         _ = Shell.RunAsync(async ct =>
         {
             var results = await new BranchUpdater(Workspace.Git).UpdateAsync(branches, Repo.DefaultBranch, ct);
-            var lines = results.Select(r => r.Outcome switch
-            {
-                BranchUpdateOutcome.Updated when r.KeptBoth is { Count: > 0 } kept => string.Format(Strings.Tidy_UpdatedKeptBoth, r.Branch, Repo.DefaultBranch, string.Join(", ", kept)),
-                BranchUpdateOutcome.Updated => string.Format(Strings.Tidy_UpdatedBranch, r.Branch, Repo.DefaultBranch),
-                BranchUpdateOutcome.Conflict => string.Format(Strings.Tidy_UpdateConflict, r.Branch, Repo.DefaultBranch),
-                _ => string.Format(Strings.Tidy_UpdateFailed, r.Branch, r.Message),
-            }).ToList();
+            var lines = results.Select(r => BranchUpdater.Describe(r, Repo.DefaultBranch)).ToList();
             int updated = results.Count(r => r.Outcome == BranchUpdateOutcome.Updated);
             Shell.Announce(string.Format(Strings.Tidy_UpdateDone, updated, branches.Count));
             await RefreshAsync(ct);

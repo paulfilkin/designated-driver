@@ -16,6 +16,15 @@ public sealed record BranchUpdateResult(string Branch, BranchUpdateOutcome Outco
 /// </summary>
 public sealed class BranchUpdater(GitService git)
 {
+    /// <summary>What became of one branch, in words, as Tidy up and Review report it (issue 133).</summary>
+    public static string Describe(BranchUpdateResult r, string defaultBranch) => r.Outcome switch
+    {
+        BranchUpdateOutcome.Updated when r.KeptBoth is { Count: > 0 } kept => string.Format(Resources.Strings.Tidy_UpdatedKeptBoth, r.Branch, defaultBranch, string.Join(", ", kept)),
+        BranchUpdateOutcome.Updated => string.Format(Resources.Strings.Tidy_UpdatedBranch, r.Branch, defaultBranch),
+        BranchUpdateOutcome.Conflict => string.Format(Resources.Strings.Tidy_UpdateConflict, r.Branch, defaultBranch),
+        _ => string.Format(Resources.Strings.Tidy_UpdateFailed, r.Branch, r.Message),
+    };
+
     public async Task<List<BranchUpdateResult>> UpdateAsync(IReadOnlyList<string> branches, string defaultBranch, CancellationToken ct)
     {
         var results = new List<BranchUpdateResult>();

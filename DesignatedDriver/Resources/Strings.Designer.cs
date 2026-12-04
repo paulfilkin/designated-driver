@@ -994,6 +994,27 @@ public static class Strings
     /// <summary>Create a repository, or set an existing one up, to the convention</summary>
     public static string Repos_WizardHelp => Get("Repos_WizardHelp");
 
+    /// <summary>#{0} is merged, so your other open pull requests need {1} before they can merge. Those ...</summary>
+    public static string Review_AfterMerge => Get("Review_AfterMerge");
+
+    /// <summary>None of these branches is behind {0} here, so there was nothing to update.</summary>
+    public static string Review_AfterMergeNothing => Get("Review_AfterMergeNothing");
+
+    /// <summary>#{0} ({1})</summary>
+    public static string Review_AfterMergeRow => Get("Review_AfterMergeRow");
+
+    /// <summary>#{0} is merged. Your other open pull requests need {1} before they can merge: {2}.</summary>
+    public static string Review_AfterMergeSay => Get("Review_AfterMergeSay");
+
+    /// <summary>#{0}, which changes the same files</summary>
+    public static string Review_AfterMergeSaySharing => Get("Review_AfterMergeSaySharing");
+
+    /// <summary>#{0} ({1}) also changes {2}</summary>
+    public static string Review_AfterMergeShares => Get("Review_AfterMergeShares");
+
+    /// <summary>Bring {0} into these branches</summary>
+    public static string Review_AfterMergeUpdate => Get("Review_AfterMergeUpdate");
+
     /// <summary>Approve</summary>
     public static string Review_Approve => Get("Review_Approve");
 

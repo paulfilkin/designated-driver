@@ -22,13 +22,24 @@ public partial class ReviewScreen : ScreenBase
     // The default branch's rules, read once per load for what Update the branch from main costs; null when they
     // couldn't be read (issue 96).
     private IReadOnlyList<GhBranchRule>? _rules;
+    // Each open pull request's files, from one call after the list shows, and each row's text panel for its notes (issue 133).
+    private Dictionary<int, List<string>> _filesOf = [];
+    private readonly Dictionary<int, StackPanel> _noteHosts = [];
+    // The user's other open pull requests named after a merge here, until they are updated, another merge, or Review is left (issue 133).
+    private List<AfterMergeRow>? _afterMerge;
+    private int _mergedNumber;
 
     public ReviewScreen(IShell shell) : base(shell)
     {
         InitializeComponent();
         ChecksBannerHost.Content = _banner.Element;
         _watchTimer.Tick += WatchTick;
-        Unloaded += (_, _) => StopWatching();
+        Unloaded += (_, _) =>
+        {
+            StopWatching();
+            _afterMerge = null;
+            ShowAfterMerge();
+        };
     }
 
     // Running checks (issue 117): the banner, and the picked pull request read again every 20 seconds until they finish.
@@ -143,6 +154,7 @@ public partial class ReviewScreen : ScreenBase
         try
         {
             PullRequestList.Items.Clear();
+            _noteHosts.Clear();
             foreach (var pr in _pullRequests) PullRequestList.Items.Add(BuildRow(pr));
             NoPullRequestsText.Visibility = _pullRequests.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
             var stale = ReviewRules.NeedingUpdate(_pullRequests);
@@ -157,7 +169,162 @@ public partial class ReviewScreen : ScreenBase
         {
             _rebuilding = false;
         }
+        // A Refresh after a merge keeps the line, without pull requests that are no longer open (issue 133).
+        if (_afterMerge is not null) _afterMerge = AfterMerge.StillOpen(_afterMerge, _pullRequests);
+        ShowAfterMerge();
         if (_selected is not null) await ShowDetailAsync(_selected, ct);
+        await ShowSharedFilesAsync(ct);
+    }
+
+    // Shared files and after a merge (issue 133)
+
+    /// <summary>
+    /// Reads every open pull request's files in one call, as Status does (issue 99), and notes under each row the
+    /// other open pull requests that change the same files: up to three files and how many more, the full list in
+    /// the note's tooltip and in the row's help text.
+    /// </summary>
+    private async Task ShowSharedFilesAsync(CancellationToken ct)
+    {
+        _filesOf = [];
+        if (_pullRequests.Count == 0) return;
+        List<GhPullRequest> withFiles;
+        try { withFiles = await Workspace.GitHub.OpenPullRequestFilesAsync(ct); }
+        catch (Services.CommandFailedException) { return; }
+        _filesOf = withFiles.ToDictionary(p => p.Number, p => p.Files.Select(f => f.Path).ToList());
+
+        var sets = _pullRequests.Select(p => new ChangeSet(p.Number, p.Author?.Login ?? "", p.HeadRefName, _filesOf.TryGetValue(p.Number, out var f) ? f : [])).ToList();
+        var shared = SharedFiles.Find(sets);
+        for (int i = 0; i < sets.Count; i++)
+        {
+            if (shared[i].Count == 0 || sets[i].PullRequest is not int number || !_noteHosts.TryGetValue(number, out var host)) continue;
+            var full = new List<string>();
+            foreach (var other in shared[i])
+            {
+                if (other.PullRequest is not int otherNumber) continue;
+                var (shown, more) = SharedFiles.Shorten(other.Files);
+                var list = more > 0 ? string.Format(Strings.Status_SharedMore, string.Join(", ", shown), more) : string.Join(", ", shown);
+                var all = string.Format(Strings.Status_SharedWith, otherNumber, other.Author, string.Join(", ", other.Files));
+                var text = string.Format(Strings.Status_SharedWith, otherNumber, other.Author, list);
+                var note = new TextBlock { Text = text, Style = (Style)FindResource("HelperText"), Foreground = UiHelpers.Brush("WarningBrush"), TextWrapping = TextWrapping.Wrap, ToolTip = all, Margin = new Thickness(0, 2, 0, 0) };
+                AutomationProperties.SetName(note, text);
+                AutomationProperties.SetHelpText(note, all);
+                host.Children.Add(note);
+                full.Add(all);
+            }
+            if (PullRequestList.Items.OfType<ListBoxItem>().FirstOrDefault(item => item.Tag is GhPullRequest p && p.Number == number) is { } row)
+                AutomationProperties.SetHelpText(row, string.Join(" ", full));
+        }
+    }
+
+    /// <summary>
+    /// After a merge here: reloads, then names the user's other open pull requests, those sharing files with the merged
+    /// one first, and says so once to screen readers. The merged one's files come from the last load, or are read now.
+    /// </summary>
+    private async Task AfterMergeAsync(GhPullRequest merged, List<string>? knownFiles, CancellationToken ct)
+    {
+        _selected = null;
+        _afterMerge = null;
+        IReadOnlyCollection<string> mergedFiles = knownFiles ?? [];
+        if (knownFiles is null)
+        {
+            try { mergedFiles = (await Workspace.GitHub.PullRequestFilesAsync(merged.Number, ct)).Files.Select(f => f.Path).ToList(); }
+            catch (Services.CommandFailedException) { }
+        }
+        await RefreshAsync(ct);
+
+        var local = new HashSet<string>(StringComparer.Ordinal);
+        var elsewhere = new HashSet<string>(StringComparer.Ordinal);
+        if (Repo.HasFolder)
+        {
+            local = (await Workspace.Git.LocalBranchesAsync(ct)).ToHashSet(StringComparer.Ordinal);
+            elsewhere = BranchUpdate.OtherWorktreeBranches(await Workspace.Git.WorktreeListAsync(ct), Repo.Folder);
+        }
+        _mergedNumber = merged.Number;
+        _afterMerge = AfterMerge.Named(merged.Number, mergedFiles, _pullRequests, _filesOf, Workspace.Login, local, elsewhere, Repo.DefaultBranch);
+        ShowAfterMerge();
+        if (_afterMerge.Count > 0)
+        {
+            var named = _afterMerge.Select(r => r.SharesFiles ? string.Format(Strings.Review_AfterMergeSaySharing, r.PullRequest) : $"#{r.PullRequest}");
+            Shell.Announce(string.Format(Strings.Review_AfterMergeSay, merged.Number, Repo.DefaultBranch, string.Join(", ", named)));
+        }
+    }
+
+    /// <summary>The line after a merge: one row per pull request, with the files it shares and why it can't be updated here; hidden when there are none.</summary>
+    private void ShowAfterMerge()
+    {
+        var rows = _afterMerge ?? [];
+        AfterMergeNotice.Visibility = rows.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+        AfterMergeRows.Children.Clear();
+        if (rows.Count == 0) return;
+        AfterMergeText.Text = string.Format(Strings.Review_AfterMerge, _mergedNumber, Repo.DefaultBranch);
+        foreach (var row in rows)
+        {
+            var (shown, more) = SharedFiles.Shorten(row.Shared);
+            var list = more > 0 ? string.Format(Strings.Status_SharedMore, string.Join(", ", shown), more) : string.Join(", ", shown);
+            var reason = row.Block switch
+            {
+                BranchUpdateBlock.NotInClone => Strings.Tidy_UpdateNotInClone,
+                BranchUpdateBlock.InOtherWorktree => Strings.Tidy_UpdateInWorktree,
+                _ => "",
+            };
+            string Line(string files) => (row.SharesFiles ? string.Format(Strings.Review_AfterMergeShares, row.PullRequest, row.Branch, files) : string.Format(Strings.Review_AfterMergeRow, row.PullRequest, row.Branch))
+                + (reason.Length > 0 ? ". " + reason : "");
+            var text = Line(list);
+            var all = Line(string.Join(", ", row.Shared));
+            var line = new TextBlock { Text = text, TextWrapping = TextWrapping.Wrap, ToolTip = all, Margin = new Thickness(0, 1, 0, 1) };
+            AutomationProperties.SetName(line, text);
+            AutomationProperties.SetHelpText(line, all);
+            AfterMergeRows.Children.Add(line);
+        }
+        var label = string.Format(Strings.Review_AfterMergeUpdate, Repo.DefaultBranch);
+        AfterMergeButton.Content = label;
+        AutomationProperties.SetName(AfterMergeButton, label);
+        AfterMergeButton.Visibility = rows.Any(r => r.Block == BranchUpdateBlock.None) ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    /// <summary>
+    /// Tidy up's update on the named branches that are in this clone and not checked out in another worktree (issue
+    /// 133): the uncommitted-changes check and the confirmation, a fetch, then <see cref="Services.BranchUpdater"/> on
+    /// those behind main, ending on main, and each result reported as Tidy up reports it.
+    /// </summary>
+    private void AfterMergeUpdate_Click(object sender, RoutedEventArgs e)
+    {
+        if (_afterMerge is not { } rows) return;
+        var branches = rows.Where(r => r.Block == BranchUpdateBlock.None).Select(r => r.Branch).ToList();
+        if (branches.Count == 0) return;
+        if (!Shell.Confirm(string.Format(Strings.Tidy_ConfirmUpdate, Repo.DefaultBranch, string.Join("\n", branches)), string.Format(Strings.Review_AfterMergeUpdate, Repo.DefaultBranch))) return;
+
+        _ = Shell.RunAsync(async ct =>
+        {
+            var status = await Workspace.Git.StatusAsync(ct);
+            if (!status.IsClean) { Shell.ShowError(string.Format(Strings.Tidy_UpdateUncommitted, status.Changes.Count)); return; }
+            try { await Workspace.Git.FetchAsync(ct); }
+            catch (Services.CommandFailedException ex) { Workspace.Runner.Note(string.Format(Strings.Tidy_UpdateFetchFailed, ex.Message)); }
+
+            // Which of them can be updated here now, by Tidy up's rule: in this clone, not in another worktree, behind main.
+            var named = _pullRequests.Where(p => rows.Any(r => r.PullRequest == p.Number)).ToList();
+            var local = (await Workspace.Git.LocalBranchesAsync(ct)).ToHashSet(StringComparer.Ordinal);
+            var elsewhere = BranchUpdate.OtherWorktreeBranches(await Workspace.Git.WorktreeListAsync(ct), Repo.Folder);
+            var behind = new Dictionary<string, int>(StringComparer.Ordinal);
+            foreach (var pr in named.Where(p => local.Contains(p.HeadRefName)))
+                behind[pr.HeadRefName] = await Workspace.Git.BehindCountAsync(pr.HeadRefName, Repo.DefaultBranch, ct);
+            var ready = BranchUpdate.Rows(named, local, elsewhere, behind, Repo.DefaultBranch, new UpdateCost(Known: true, LastPushApproval: false, DismissesApprovals: false))
+                .Where(r => r.Tickable).Select(r => r.Branch).ToList();
+
+            _afterMerge = null;
+            ShowAfterMerge();
+            if (ready.Count == 0)
+            {
+                await RefreshAsync(ct);
+                Shell.ShowInfo(string.Format(Strings.Review_AfterMergeNothing, Repo.DefaultBranch));
+                return;
+            }
+            var results = await new Services.BranchUpdater(Workspace.Git).UpdateAsync(ready, Repo.DefaultBranch, ct);
+            int updated = results.Count(r => r.Outcome == Services.BranchUpdateOutcome.Updated);
+            Shell.Announce(string.Format(Strings.Tidy_UpdateDone, updated, ready.Count));
+            await RefreshAsync(ct);
+            Shell.ShowInfo(string.Join("\n\n", results.Select(r => Services.BranchUpdater.Describe(r, Repo.DefaultBranch))));
+        });
     }
 
     private ListBoxItem BuildRow(GhPullRequest pr)
@@ -169,6 +336,8 @@ public partial class ReviewScreen : ScreenBase
         var text = new StackPanel();
         text.Children.Add(new TextBlock { Text = $"#{pr.Number}  {pr.Title}", FontWeight = FontWeights.SemiBold, TextWrapping = TextWrapping.Wrap });
         text.Children.Add(new TextBlock { Text = string.Format(Strings.Review_By, pr.Author?.Login ?? "", pr.HeadRefName), Style = (Style)FindResource("HelperText"), Margin = new Thickness(0, 2, 0, 0) });
+        // The shared-files notes go here once the files are read (issue 133).
+        _noteHosts[pr.Number] = text;
 
         var tags = new WrapPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(8, 0, 0, 0) };
         foreach (var tag in TagsFor(pr)) { tag.Margin = new Thickness(4, 2, 0, 2); tags.Children.Add(tag); }
@@ -415,10 +584,10 @@ public partial class ReviewScreen : ScreenBase
         _ = Shell.RunAsync(async ct =>
         {
             if (!await StillMergeableAsync(pr, bypass: false, ct)) return;
+            var files = _filesOf.TryGetValue(pr.Number, out var known) ? known : null;
             await Workspace.GitHub.MergeAsync(pr.Number, ct);
             Shell.Announce(string.Format(Strings.Review_DidMerge, pr.Number));
-            _selected = null;
-            await RefreshAsync(ct);
+            await AfterMergeAsync(pr, files, ct);
         });
     }
 
@@ -469,10 +638,10 @@ public partial class ReviewScreen : ScreenBase
         _ = Shell.RunAsync(async ct =>
         {
             if (!await StillMergeableAsync(pr, bypass: true, ct)) return;
+            var files = _filesOf.TryGetValue(pr.Number, out var known) ? known : null;
             await Workspace.GitHub.BypassMergeAsync(pr.Number, reason, ct);
             Shell.Announce(string.Format(Strings.Review_DidBypass, pr.Number));
-            _selected = null;
-            await RefreshAsync(ct);
+            await AfterMergeAsync(pr, files, ct);
         });
     }
 }
