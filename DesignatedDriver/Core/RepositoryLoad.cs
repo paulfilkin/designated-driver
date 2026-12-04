@@ -22,4 +22,11 @@ public static class RepositoryLoad
     /// the switch waits for it.
     /// </summary>
     public static bool SwitchGoesAhead(WorkKind? running) => running is null or WorkKind.Reload or WorkKind.Pick;
+
+    /// <summary>
+    /// Whether Load reads the login and role first (issue 124): when no login is known, or the role wasn't read for the
+    /// repository being loaded, as after choosing another one. Owner and name are compared without regard to case.
+    /// </summary>
+    public static bool ReadsRole(bool loginKnown, string roleReadFor, string loading)
+        => !loginKnown || !roleReadFor.Equals(loading, StringComparison.OrdinalIgnoreCase);
 }
