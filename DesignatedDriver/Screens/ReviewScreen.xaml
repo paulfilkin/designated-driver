@@ -44,6 +44,8 @@
                             AutomationProperties.Name="{x:Static res:Strings.Common_OpenOnGitHub}"/>
                 </Grid>
                 <WrapPanel x:Name="DetailTags" Margin="0,0,0,8"/>
+                <!-- While the pull request's checks run (issue 117). -->
+                <ContentControl x:Name="ChecksBannerHost" Focusable="False"/>
                 <TextBlock x:Name="WhyText" Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,0,0,12" AutomationProperties.LiveSetting="Polite"/>
 
                 <TextBlock Text="{x:Static res:Strings.Review_FilesCard}" Style="{StaticResource LabelText}"/>
@@ -83,6 +85,7 @@
                         <TextBlock Text="{x:Static res:Strings.Review_BypassCard}" FontWeight="SemiBold"/>
                         <TextBlock Text="{x:Static res:Strings.Review_BypassIntro}" TextWrapping="Wrap" Margin="0,4,0,0"/>
                         <TextBlock x:Name="BypassOwnText" Text="{x:Static res:Strings.Review_BypassOwn}" TextWrapping="Wrap" Margin="0,4,0,0" Visibility="Collapsed"/>
+                        <TextBlock x:Name="BypassWaitsText" Text="{x:Static res:Strings.Review_BypassWaits}" TextWrapping="Wrap" FontWeight="SemiBold" Margin="0,4,0,0" Visibility="Collapsed"/>
                         <TextBlock Text="{x:Static res:Strings.Review_ReasonLabel}" Style="{StaticResource LabelText}"/>
                         <TextBox x:Name="ReasonBox" Style="{StaticResource MultilineTextBox}" Height="70" TextChanged="ReasonBox_TextChanged"
                                  AutomationProperties.Name="{x:Static res:Strings.Review_ReasonLabel}" AutomationProperties.HelpText="{x:Static res:Strings.Review_ReasonHelp}"/>

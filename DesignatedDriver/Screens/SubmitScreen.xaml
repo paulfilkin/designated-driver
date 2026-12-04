@@ -90,6 +90,8 @@
                     <Button Grid.Column="1" Content="{x:Static res:Strings.Submit_CheckNow}" Style="{StaticResource LinkButton}" Click="CheckNow_Click" VerticalAlignment="Center"
                             AutomationProperties.Name="{x:Static res:Strings.Submit_CheckNow}"/>
                 </Grid>
+                <!-- While checks run, the banner shows in place of the status line (issue 117). -->
+                <ContentControl x:Name="ChecksBannerHost" Focusable="False"/>
                 <TextBlock x:Name="ChecksStatusText" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,8" AutomationProperties.LiveSetting="Polite"/>
                 <StackPanel x:Name="ChecksPanel" AutomationProperties.Name="{x:Static res:Strings.Submit_Checks}"/>
             </StackPanel>

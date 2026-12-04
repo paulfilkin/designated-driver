@@ -71,6 +71,7 @@ public static partial class SelfTestRunner
             TriageChecks(Check);
             TriageDecisionChecks(Check);
             AttentionChecks(Check);
+            ChecksRunningChecks(Check);
             RepositoryFilterChecks(Check);
             WindowPlacementChecks(Check);
             DialogFitChecks(Check);

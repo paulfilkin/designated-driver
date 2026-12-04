@@ -470,7 +470,7 @@ Go ahead?</value></data>
   <data name="Submit_Checks" xml:space="preserve"><value>Checks</value></data>
   <data name="Submit_CheckNow" xml:space="preserve"><value>Check now</value></data>
   <data name="Submit_NoChecksYet" xml:space="preserve"><value>No checks have started yet. GitHub usually starts them within a minute; this screen looks again every 15 seconds.</value></data>
-  <data name="Submit_ChecksRunning" xml:space="preserve"><value>The checks are running. This screen looks again every 15 seconds.</value></data>
+  <data name="Submit_ChecksRunning" xml:space="preserve"><value>Submit looks again every 15 seconds.</value></data>
   <data name="Submit_ChecksPassed" xml:space="preserve"><value>All checks passed. The pull request now waits for review.</value></data>
   <data name="Submit_ChecksFailed" xml:space="preserve"><value>A check failed. Open its log, fix the problem on your branch, commit and push; the check runs again by itself.</value></data>
   <data name="Submit_OpenCheck" xml:space="preserve"><value>Open</value></data>
@@ -560,7 +560,12 @@ Go ahead?</value></data>
   <data name="Review_Why_NotApproved" xml:space="preserve"><value>Nobody has approved it yet. Approve it, or merge with bypass if it is yours or there is no one else to approve.</value></data>
   <data name="Review_Why_ChangesRequested" xml:space="preserve"><value>Changes were requested. The author pushes a fix, then it can be approved.</value></data>
   <data name="Review_Why_ChecksFailed" xml:space="preserve"><value>The checks failed. The author fixes the branch and pushes; the checks run again by themselves.</value></data>
-  <data name="Review_Why_ChecksRunning" xml:space="preserve"><value>The checks are still running. Refresh in a minute.</value></data>
+  <data name="Review_Why_ChecksRunning" xml:space="preserve"><value>The checks are still running, so the merge waits for them.</value></data>
+  <data name="Review_ChecksWait" xml:space="preserve"><value>Merge and merge with bypass wait until they finish. Review looks again every 20 seconds.</value></data>
+  <data name="Review_BypassWaits" xml:space="preserve"><value>Merge with bypass waits until the checks finish.</value></data>
+  <data name="Checks_Running" xml:space="preserve"><value>Checks are running.</value></data>
+  <data name="Checks_RunningNamed" xml:space="preserve"><value>Checks are running: {0}.</value></data>
+  <data name="Checks_Finished" xml:space="preserve"><value>The checks have finished.</value></data>
   <data name="Review_Why_Conflicts" xml:space="preserve"><value>The branch conflicts with main. The author updates it from Fix a problem and resolves the conflicts. A bypass can't merge conflicts.</value></data>
   <data name="Review_Why_Behind" xml:space="preserve"><value>The branch is behind main. Update it, wait for the checks, then merge.</value></data>
   <data name="Review_Why_Blocked" xml:space="preserve"><value>GitHub's rules block the merge: a required review or check is missing. Merge with bypass if there is a reason to.</value></data>

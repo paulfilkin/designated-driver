@@ -84,8 +84,23 @@ public static class ReviewRules
     public static bool MayMerge(GhPullRequest fresh, bool bypass)
     {
         var blocker = Blocker(fresh);
-        return bypass ? blocker is not (MergeBlocker.Conflicts or MergeBlocker.Draft or MergeBlocker.Computing) : blocker == MergeBlocker.None;
+        // A bypass waits for running checks too (issue 117); once they finish, pass or fail, it may go ahead.
+        return bypass ? blocker is not (MergeBlocker.Conflicts or MergeBlocker.Draft or MergeBlocker.Computing) && !ChecksRunning(fresh) : blocker == MergeBlocker.None;
     }
+
+    /// <summary>
+    /// The names of the pull request's checks still running, check runs and commit statuses alike, each once, in
+    /// GitHub's order (issue 117). A check that has failed while others run doesn't stop the others being named.
+    /// </summary>
+    public static List<string> RunningChecks(GhPullRequest pr)
+        => [.. pr.StatusCheckRollup.Where(c => c.Bucket == "pending").Select(c => c.DisplayName.Trim()).Where(n => n.Length > 0).Distinct(StringComparer.Ordinal)];
+
+    /// <summary>Whether any check on the pull request is still running, named or not.</summary>
+    public static bool ChecksRunning(GhPullRequest pr) => pr.StatusCheckRollup.Any(c => c.Bucket == "pending");
+
+    /// <summary>The banner's first line: the running checks by name, or that checks are running when none has a name.</summary>
+    public static string RunningText(IReadOnlyList<string> names)
+        => names.Count == 0 ? Resources.Strings.Checks_Running : string.Format(Resources.Strings.Checks_RunningNamed, string.Join(", ", names));
 
     /// <summary>The pull requests that need updating from main before they can merge: behind it, or in conflict with it.</summary>
     public static IReadOnlyList<GhPullRequest> NeedingUpdate(IEnumerable<GhPullRequest> pullRequests)
