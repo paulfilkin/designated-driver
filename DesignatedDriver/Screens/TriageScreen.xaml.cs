@@ -106,6 +106,8 @@ public partial class TriageScreen : ScreenBase
 
     private void ShowEmpty()
     {
+        // The navigation's badge follows the list (issue 114).
+        Shell.ShowCount(Screen.Triage, _rows.Count);
         EmptyText.Visibility = _rows.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
         IssueList.Visibility = _rows.Count == 0 ? Visibility.Collapsed : Visibility.Visible;
     }

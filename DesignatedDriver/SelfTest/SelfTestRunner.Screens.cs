@@ -33,6 +33,8 @@ public static partial class SelfTestRunner
         public void ShowInfo(string message) { }
         public void OpenUrl(string url) { }
         public void Announce(string message) { }
+        public Dictionary<Screen, int> Counts { get; } = [];
+        public void ShowCount(Screen screen, int count) => Counts[screen] = count;
     }
 
     private static void ScreenXamlChecks(Action<bool, string> check)

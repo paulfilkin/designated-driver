@@ -48,6 +48,10 @@ public partial class SaveShareScreen : ScreenBase
             PushStatusText.Text = string.Format(Strings.Save_PushUpToDate, _status.Upstream);
         PushButton.IsEnabled = !onMain && (!_status.HasUpstream || _status.AheadOfUpstream > 0);
         UpdateMessageChecks();
+
+        // The navigation's badge: uncommitted files plus commits not yet pushed (issue 114).
+        var ahead = await Services.AttentionCounter.AheadWithoutUpstreamAsync(Workspace.Git, _status, Repo.DefaultBranch, ct);
+        Shell.ShowCount(Screen.SaveAndShare, Attention.SaveAndShare(_status, ahead));
     }
 
     private void ShowFiles()

@@ -86,6 +86,8 @@
   <data name="Nav_Review" xml:space="preserve"><value>Review</value></data>
   <data name="Nav_TidyUp" xml:space="preserve"><value>Tidy up</value></data>
   <data name="Nav_FixProblem" xml:space="preserve"><value>Fix a problem</value></data>
+  <data name="Nav_Attention" xml:space="preserve"><value>{0}, {1} need attention</value></data>
+  <data name="Nav_AttentionOne" xml:space="preserve"><value>{0}, 1 needs attention</value></data>
 
   <!-- Activity panel -->
   <data name="Activity_Title" xml:space="preserve"><value>Activity</value></data>

@@ -706,6 +706,12 @@ public static class Strings
     /// <summary>Settings for the current repository</summary>
     public static string Menu_SettingsHelp => Get("Menu_SettingsHelp");
 
+    /// <summary>{0}, {1} need attention</summary>
+    public static string Nav_Attention => Get("Nav_Attention");
+
+    /// <summary>{0}, 1 needs attention</summary>
+    public static string Nav_AttentionOne => Get("Nav_AttentionOne");
+
     /// <summary>Check</summary>
     public static string Nav_Check => Get("Nav_Check");
 
