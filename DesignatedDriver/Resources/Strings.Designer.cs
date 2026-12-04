@@ -229,6 +229,9 @@ public static class Strings
     /// <summary>checks failed</summary>
     public static string Checks_Fail => Get("Checks_Fail");
 
+    /// <summary>The checks have finished.</summary>
+    public static string Checks_Finished => Get("Checks_Finished");
+
     /// <summary>no checks</summary>
     public static string Checks_None => Get("Checks_None");
 
@@ -237,6 +240,12 @@ public static class Strings
 
     /// <summary>checks running</summary>
     public static string Checks_Pending => Get("Checks_Pending");
+
+    /// <summary>Checks are running.</summary>
+    public static string Checks_Running => Get("Checks_Running");
+
+    /// <summary>Checks are running: {0}.</summary>
+    public static string Checks_RunningNamed => Get("Checks_RunningNamed");
 
     /// <summary>{0} is already in the list, at {1}.</summary>
     public static string Clone_AlreadyKnown => Get("Clone_AlreadyKnown");
@@ -1009,8 +1018,14 @@ public static class Strings
     /// <summary>This is your own pull request, which you can&apos;t approve, so this is the way to merge it.</summary>
     public static string Review_BypassOwn => Get("Review_BypassOwn");
 
+    /// <summary>Merge with bypass waits until the checks finish.</summary>
+    public static string Review_BypassWaits => Get("Review_BypassWaits");
+
     /// <summary>changes requested</summary>
     public static string Review_ChangesRequested => Get("Review_ChangesRequested");
+
+    /// <summary>Merge and merge with bypass wait until they finish. Review looks again every 20 seconds.</summary>
+    public static string Review_ChecksWait => Get("Review_ChecksWait");
 
     /// <summary>Posted as the review comment when you request changes</summary>
     public static string Review_CommentHelp => Get("Review_CommentHelp");
@@ -1189,7 +1204,7 @@ public static class Strings
     /// <summary>The checks failed. The author fixes the branch and pushes; the checks run again by them...</summary>
     public static string Review_Why_ChecksFailed => Get("Review_Why_ChecksFailed");
 
-    /// <summary>The checks are still running. Refresh in a minute.</summary>
+    /// <summary>The checks are still running, so the merge waits for them.</summary>
     public static string Review_Why_ChecksRunning => Get("Review_Why_ChecksRunning");
 
     /// <summary>GitHub is still working out whether the branch merges cleanly, as it does for a few sec...</summary>
@@ -2740,7 +2755,7 @@ public static class Strings
     /// <summary>All checks passed. The pull request now waits for review.</summary>
     public static string Submit_ChecksPassed => Get("Submit_ChecksPassed");
 
-    /// <summary>The checks are running. This screen looks again every 15 seconds.</summary>
+    /// <summary>Submit looks again every 15 seconds.</summary>
     public static string Submit_ChecksRunning => Get("Submit_ChecksRunning");
 
     /// <summary>Open the pull request &quot;{0}&quot;, closing issue #{1}, into {2}?</summary>

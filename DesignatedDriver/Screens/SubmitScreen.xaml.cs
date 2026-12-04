@@ -23,8 +23,12 @@ public partial class SubmitScreen : ScreenBase
     public SubmitScreen(IShell shell) : base(shell)
     {
         InitializeComponent();
+        ChecksBannerHost.Content = _banner.Element;
         Unloaded += (_, _) => StopWatching();
     }
+
+    // The banner while the pull request's checks run (issue 117).
+    private readonly ChecksBanner _banner = new();
 
     private void Refresh_Click(object sender, RoutedEventArgs e) => _ = Shell.RunAsync(RefreshAsync);
     private void OpenExisting_Click(object sender, RoutedEventArgs e) { if (_existing is not null) Shell.OpenUrl(_existing.Url); }
@@ -235,6 +239,14 @@ public partial class SubmitScreen : ScreenBase
             _ => Strings.Submit_ChecksPassed,
         };
         ChecksStatusText.Foreground = UiHelpers.Brush(overall switch { "fail" => "DangerBrush", "pass" => "SuccessBrush", _ => "TextSecondaryBrush" });
+
+        // While any check runs the banner names them; it stands in for the status line while nothing has failed (issue 117).
+        bool running = checks.Any(c => !c.IsFinished);
+        var names = checks.Where(c => !c.IsFinished).Select(c => c.Name.Trim()).Where(n => n.Length > 0).Distinct(StringComparer.Ordinal).ToList();
+        var say = _banner.Update(number, running, names, Strings.Submit_ChecksRunning);
+        if (running && say.Length > 0) Shell.Announce(say);
+        ChecksStatusText.Visibility = overall == "pending" ? Visibility.Collapsed : Visibility.Visible;
+
         if (finished) Shell.Announce(ChecksStatusText.Text);
         return finished;
     }

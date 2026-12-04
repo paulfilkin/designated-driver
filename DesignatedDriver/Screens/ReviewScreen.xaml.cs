@@ -26,6 +26,78 @@ public partial class ReviewScreen : ScreenBase
     public ReviewScreen(IShell shell) : base(shell)
     {
         InitializeComponent();
+        ChecksBannerHost.Content = _banner.Element;
+        _watchTimer.Tick += WatchTick;
+        Unloaded += (_, _) => StopWatching();
+    }
+
+    // Running checks (issue 117): the banner, and the picked pull request read again every 20 seconds until they finish.
+
+    private static readonly TimeSpan WatchInterval = TimeSpan.FromSeconds(20);
+    private readonly ChecksBanner _banner = new();
+    private readonly System.Windows.Threading.DispatcherTimer _watchTimer = new() { Interval = WatchInterval };
+    private CancellationTokenSource? _watchCts;
+    private int _watchNumber;
+    private bool _polling;
+
+    private void StartWatching(int number)
+    {
+        if (_watchNumber == number && _watchTimer.IsEnabled) return;
+        StopWatching();
+        _watchNumber = number;
+        _watchCts = new CancellationTokenSource();
+        _watchTimer.Start();
+    }
+
+    private void StopWatching()
+    {
+        _watchTimer.Stop();
+        _watchCts?.Cancel();
+        _watchCts = null;
+        _watchNumber = 0;
+    }
+
+    /// <summary>
+    /// Reads the picked pull request again, outside the busy strip as Submit's watcher does, and skips a turn while
+    /// other work runs. A failed read waits for the next turn.
+    /// </summary>
+    private async void WatchTick(object? sender, EventArgs e)
+    {
+        if (_polling || Shell.IsBusy || _watchCts is not { } cts || _selected?.Number != _watchNumber) return;
+        _polling = true;
+        try
+        {
+            var fresh = await Workspace.GitHub.PullRequestAsync(_watchNumber, cts.Token);
+            if (cts.IsCancellationRequested || _selected?.Number != fresh.Number) return;
+            ApplyFresh(fresh);
+        }
+        catch (Exception ex) when (ex is OperationCanceledException or Services.CommandFailedException or System.Text.Json.JsonException) { }
+        finally
+        {
+            _polling = false;
+        }
+    }
+
+    /// <summary>Puts a pull request just read in place of the old one: its row in the list, the card, the buttons and the badge.</summary>
+    private void ApplyFresh(GhPullRequest fresh)
+    {
+        var index = _pullRequests.FindIndex(p => p.Number == fresh.Number);
+        if (index >= 0 && index < PullRequestList.Items.Count)
+        {
+            _pullRequests[index] = fresh;
+            _rebuilding = true;
+            try
+            {
+                PullRequestList.Items[index] = BuildRow(fresh);
+                PullRequestList.SelectedIndex = index;
+            }
+            finally
+            {
+                _rebuilding = false;
+            }
+        }
+        ShowDetail(fresh, keepFiles: true);
+        Shell.ShowCount(Screen.Review, Attention.Review(_pullRequests, Workspace.Login));
     }
 
     /// <summary>Selects this pull request on the next load, for a Review link on another screen.</summary>
@@ -123,7 +195,8 @@ public partial class ReviewScreen : ScreenBase
         _ => UiHelpers.Tag(Strings.Review_State_Unknown),
     };
 
-    private static string StateText(GhPullRequest pr) => ReviewRules.Blocker(pr) switch
+    /// <summary>Why the merge can't go ahead; running checks come first, whatever else is in the way (issue 117).</summary>
+    private static string StateText(GhPullRequest pr) => ReviewRules.ChecksRunning(pr) && !pr.IsDraft ? Strings.Review_Why_ChecksRunning : ReviewRules.Blocker(pr) switch
     {
         MergeBlocker.None => Strings.Review_Why_None,
         MergeBlocker.Draft => Strings.Review_Why_Draft,
@@ -183,12 +256,12 @@ public partial class ReviewScreen : ScreenBase
     }
 
     /// <summary>Fills the detail card from what the list already knows; the files come afterwards.</summary>
-    private void ShowDetail(GhPullRequest? pr)
+    private void ShowDetail(GhPullRequest? pr, bool keepFiles = false)
     {
         _selected = pr;
         DetailCard.Visibility = pr is null ? Visibility.Collapsed : Visibility.Visible;
         SelectPromptText.Visibility = pr is null && _pullRequests.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
-        if (pr is null) return;
+        if (pr is null) { StopWatching(); _banner.Update(0, false, [], ""); return; }
 
         bool own = ReviewRules.IsOwn(pr, Workspace.Login);
         DetailTitle.Text = $"#{pr.Number}  {pr.Title}";
@@ -196,8 +269,19 @@ public partial class ReviewScreen : ScreenBase
         foreach (var tag in TagsFor(pr)) { tag.Margin = new Thickness(0, 2, 6, 2); DetailTags.Children.Add(tag); }
         WhyText.Text = StateText(pr);
         WhyText.Foreground = UiHelpers.Brush(ReviewRules.CanMerge(pr) ? "SuccessBrush" : "TextSecondaryBrush");
-        FilesPanel.Children.Clear();
-        FilesSummary.Text = Strings.Review_FilesLoading;
+        // A re-read while checks run keeps the files already shown; they don't change with the checks.
+        if (!keepFiles)
+        {
+            FilesPanel.Children.Clear();
+            FilesSummary.Text = Strings.Review_FilesLoading;
+        }
+
+        // The banner while the checks run, and the watcher that clears it when they finish (issue 117).
+        bool running = ReviewRules.ChecksRunning(pr);
+        var say = _banner.Update(pr.Number, running, ReviewRules.RunningChecks(pr), Strings.Review_ChecksWait);
+        if (say.Length > 0) Shell.Announce(say);
+        if (running) StartWatching(pr.Number); else StopWatching();
+        BypassWaitsText.Visibility = running ? Visibility.Visible : Visibility.Collapsed;
 
         OwnNote.Visibility = own && !pr.IsDraft ? Visibility.Visible : Visibility.Collapsed;
         // A reload of the same pull request keeps what the user has typed; a different one starts clean.
@@ -229,7 +313,8 @@ public partial class ReviewScreen : ScreenBase
     private void UpdateCommentButtons()
         => RequestChangesButton.IsEnabled = _selected is not null && ReviewRules.CanRequestChanges(_selected, Workspace.Login) && CommentBox.Text.Trim().Length > 0;
 
-    private void UpdateBypassButton() => BypassButton.IsEnabled = _selected is not null && ReasonBox.Text.Trim().Length > 0;
+    // Merge with bypass waits for running checks too (issue 117).
+    private void UpdateBypassButton() => BypassButton.IsEnabled = _selected is not null && ReasonBox.Text.Trim().Length > 0 && !ReviewRules.ChecksRunning(_selected);
 
     // Actions
 
