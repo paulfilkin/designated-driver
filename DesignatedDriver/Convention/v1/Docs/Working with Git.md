@@ -223,8 +223,49 @@ The capital `-D` is needed because squash merging makes Git think the branch was
 | A push is refused about `workflow` scope | You changed `.github\workflows`.  Run the `gh auth refresh` command from section 2. |
 | You work on two PCs | Push your branch before you leave one.  On the other: `git fetch`, `git switch feature/name`, `git pull`. |
 | You want to try someone else's pull request | `gh pr list`, then `gh pr checkout <number>`.  Go back with `git switch {{defaultBranch}}`. |
+| One of several open pull requests has been merged | Bring `{{defaultBranch}}` into the others before you merge the next; see section 9. |
 
-## 9. Working with Claude Code
+## 9. Several pull requests at once
+
+Every branch starts from `{{defaultBranch}}` as it was when the branch was made.  When two pull requests change the same lines, the one merged second conflicts with `{{defaultBranch}}` and can't be merged until the conflict is resolved.  These habits keep that rare, and quick when it happens.
+
+**Keep few open.**  Merge one before you start the next where you can.  Keep each pull request small and to one issue, so it is merged before others build up around it.
+
+**Look before you start.**  Check which files the open pull requests change.  Designated Driver's Status screen names the pull requests that change the same files.  From PowerShell, list the files one pull request changes (42 is its number):
+
+```powershell
+gh pr diff 42 --name-only
+```
+
+If your issue needs files an open pull request changes, merge that one first, or expect a conflict.
+
+**Merge one at a time,** in number order unless one depends on another; then merge that other one first.
+
+**After each merge, bring `{{defaultBranch}}` into the rest,** and let their checks pass before you merge the next.  Any conflict then comes up against what is already merged, one at a time.  Designated Driver's Tidy up screen has a card that does this for all your branches.  From PowerShell, for each branch:
+
+```powershell
+git fetch
+```
+
+```powershell
+git switch feature/43-short-description
+```
+
+```powershell
+git merge origin/{{defaultBranch}}
+```
+
+```powershell
+git push
+```
+
+**Bring `{{defaultBranch}}` into a long-lived branch often,** every day or two, so each conflict is small.
+
+**Expect conflicts where everyone adds.**  The end of a document's notes, a changelog's unreleased heading and the end of a strings file are where most changes add a line, so two open pull requests often both add there.  The conflict shows both additions; keep both, `{{defaultBranch}}`'s first, and remove the markers.
+
+**Change only what you mean to.**  A Markdown paragraph is usually one line, so two edits anywhere in the same paragraph conflict.  Don't rewrap a paragraph or reword sentences your change doesn't need.
+
+## 10. Working with Claude Code
 
 Claude Code can run these steps for you.  Tell it to follow `CONTRIBUTING.md`, and to propose each commit message and wait for your approval.  Some prompts that work:
 
