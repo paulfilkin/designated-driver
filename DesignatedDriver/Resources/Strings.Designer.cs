@@ -235,6 +235,12 @@ public static class Strings
     /// <summary>no checks</summary>
     public static string Checks_None => Get("Checks_None");
 
+    /// <summary>No checks have started after {0} minutes.</summary>
+    public static string Checks_NoneAfterLimit => Get("Checks_NoneAfterLimit");
+
+    /// <summary>Checks haven&apos;t started yet. GitHub can take a few minutes to start them after a push.</summary>
+    public static string Checks_NotStarted => Get("Checks_NotStarted");
+
     /// <summary>checks passed</summary>
     public static string Checks_Pass => Get("Checks_Pass");
 
@@ -1105,6 +1111,9 @@ public static class Strings
     /// <summary>{0} pull request(s) need updating from {1} before they can merge: {2}</summary>
     public static string Review_NeedsUpdate => Get("Review_NeedsUpdate");
 
+    /// <summary>The rules require checks, but none has started. Merge with bypass is offered again, in ...</summary>
+    public static string Review_NoneAfterLimit => Get("Review_NoneAfterLimit");
+
     /// <summary>There are no open pull requests.</summary>
     public static string Review_NoPullRequests => Get("Review_NoPullRequests");
 
@@ -1221,6 +1230,9 @@ public static class Strings
 
     /// <summary>Nobody has approved it yet. Approve it, or merge with bypass if it is yours or there is...</summary>
     public static string Review_Why_NotApproved => Get("Review_Why_NotApproved");
+
+    /// <summary>The checks the rules require haven&apos;t started yet, so the merge waits for them.</summary>
+    public static string Review_Why_NotStarted => Get("Review_Why_NotStarted");
 
     /// <summary>admin</summary>
     public static string Role_Admin => Get("Role_Admin");

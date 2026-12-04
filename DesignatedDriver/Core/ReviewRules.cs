@@ -81,11 +81,12 @@ public static class ReviewRules
     /// blocker at all, and the bypass needs the state to be known and free of conflicts. The screen's buttons
     /// came from an earlier read, and main may have moved since.
     /// </summary>
-    public static bool MayMerge(GhPullRequest fresh, bool bypass)
+    public static bool MayMerge(GhPullRequest fresh, bool bypass, ChecksWait wait = ChecksWait.None)
     {
         var blocker = Blocker(fresh);
-        // A bypass waits for running checks too (issue 117); once they finish, pass or fail, it may go ahead.
-        return bypass ? blocker is not (MergeBlocker.Conflicts or MergeBlocker.Draft or MergeBlocker.Computing) && !ChecksRunning(fresh) : blocker == MergeBlocker.None;
+        // A bypass waits for running checks too (issue 117), and for required checks not started yet (issue 119);
+        // once they finish, pass or fail, or none has started within the limit, it may go ahead.
+        return bypass ? blocker is not (MergeBlocker.Conflicts or MergeBlocker.Draft or MergeBlocker.Computing) && !HoldsBypass(fresh, wait) : blocker == MergeBlocker.None;
     }
 
     /// <summary>
@@ -97,6 +98,31 @@ public static class ReviewRules
 
     /// <summary>Whether any check on the pull request is still running, named or not.</summary>
     public static bool ChecksRunning(GhPullRequest pr) => pr.StatusCheckRollup.Any(c => c.Bucket == "pending");
+
+    /// <summary>How long a pull request with no checks is taken to be waiting for them to start (issue 119).</summary>
+    public static readonly TimeSpan NotStartedLimit = TimeSpan.FromMinutes(10);
+
+    /// <summary>When the wait for checks began: the later of when the pull request was opened and its latest commit, either of which may be unknown.</summary>
+    public static DateTime WaitingSince(DateTime opened, DateTime? latestCommit)
+        => latestCommit is { } commit && commit > opened ? commit : opened;
+
+    /// <summary>
+    /// What a pull request with no checks at all is waiting for (issue 119): nothing when the default branch's rules
+    /// require no check or it has some; else checks not started yet, until the limit has passed since the wait began;
+    /// after that, none started. An unknown start counts as long past, so nothing is held on a guess.
+    /// </summary>
+    public static ChecksWait NoChecksWait(GhPullRequest pr, IReadOnlyCollection<string> requiredChecks, DateTime waitingSince, DateTime now)
+    {
+        if (pr.IsDraft || requiredChecks.Count == 0 || pr.StatusCheckRollup.Count > 0) return ChecksWait.None;
+        return waitingSince != default && now - waitingSince < NotStartedLimit ? ChecksWait.NotStarted : ChecksWait.NoneAfterLimit;
+    }
+
+    /// <summary>Whether the default branch's required checks haven't started yet on the pull request, within the limit.</summary>
+    public static bool ChecksNotStarted(GhPullRequest pr, IReadOnlyCollection<string> requiredChecks, DateTime waitingSince, DateTime now)
+        => NoChecksWait(pr, requiredChecks, waitingSince, now) == ChecksWait.NotStarted;
+
+    /// <summary>Whether merge with bypass waits: while checks run, or while the required checks haven't started.</summary>
+    public static bool HoldsBypass(GhPullRequest pr, ChecksWait wait) => ChecksRunning(pr) || wait == ChecksWait.NotStarted;
 
     /// <summary>The banner's first line: the running checks by name, or that checks are running when none has a name.</summary>
     public static string RunningText(IReadOnlyList<string> names)
@@ -146,3 +172,6 @@ public static class ReviewRules
 /// and with stale-review dismissal approvals already given are dismissed. Not known when the rules couldn't be read.
 /// </summary>
 public sealed record UpdateCost(bool Known, bool LastPushApproval, bool DismissesApprovals);
+
+/// <summary>A pull request with no checks: nothing to wait for, required checks not started yet, or none started within the limit (issue 119).</summary>
+public enum ChecksWait { None, NotStarted, NoneAfterLimit }

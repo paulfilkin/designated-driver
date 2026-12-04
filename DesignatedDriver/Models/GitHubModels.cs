@@ -392,6 +392,8 @@ public sealed class GhPullRequest
     public string Mergeable { get; set; } = "";
     public bool IsDraft { get; set; }
     public GhUser? Author { get; set; }
+    /// <summary>When the pull request was opened, in UTC; default when not read. For how long checks may take to start (issue 119).</summary>
+    public DateTime CreatedAt { get; set; }
     public List<GhStatusCheck> StatusCheckRollup { get; set; } = [];
     public List<GhPullRequestFile> Files { get; set; } = [];
 

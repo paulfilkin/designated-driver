@@ -27,8 +27,24 @@ public partial class SubmitScreen : ScreenBase
         Unloaded += (_, _) => StopWatching();
     }
 
-    // The banner while the pull request's checks run (issue 117).
+    // The banner while the pull request's checks run (issue 117), or the ones the rules require haven't started (issue 119).
     private readonly ChecksBanner _banner = new();
+    private List<string> _requiredChecks = [];
+    private DateTime _waitingSince;
+
+    /// <summary>
+    /// The checks the default branch requires, and when the wait for them began, for a pull request with no checks
+    /// yet (issue 119). The latest commit is read only while it has none.
+    /// </summary>
+    private async Task ReadCheckWaitAsync(GhPullRequest pr, CancellationToken ct)
+    {
+        _requiredChecks = [];
+        _waitingSince = pr.CreatedAt;
+        if (Repo.OwnerAndName.Length == 0 || pr.StatusCheckRollup.Count > 0) return;
+        var (status, rules) = await Workspace.GitHub.BranchRulesAsync(Repo.OwnerAndName, Repo.DefaultBranch, ct);
+        _requiredChecks = await Workspace.GitHub.RequiredChecksAsync(status == ApiStatus.Ok ? rules : null, Repo.OwnerAndName, Repo.DefaultBranch, ct);
+        if (_requiredChecks.Count > 0) _waitingSince = ReviewRules.WaitingSince(pr.CreatedAt, await Workspace.GitHub.LatestCommitDateAsync(pr.Number, ct));
+    }
 
     private void Refresh_Click(object sender, RoutedEventArgs e) => _ = Shell.RunAsync(RefreshAsync);
     private void OpenExisting_Click(object sender, RoutedEventArgs e) { if (_existing is not null) Shell.OpenUrl(_existing.Url); }
@@ -51,6 +67,7 @@ public partial class SubmitScreen : ScreenBase
             ExistingNotice.Visibility = Visibility.Visible;
             CreateCard.Visibility = Visibility.Collapsed;
             ChecksCard.Visibility = Visibility.Visible;
+            await ReadCheckWaitAsync(_existing, ct);
             await ShowChecksAsync(_existing.Number, ct);
             StartWatching(_existing.Number);
             return;
@@ -243,9 +260,15 @@ public partial class SubmitScreen : ScreenBase
         // While any check runs the banner names them; it stands in for the status line while nothing has failed (issue 117).
         bool running = checks.Any(c => !c.IsFinished);
         var names = checks.Where(c => !c.IsFinished).Select(c => c.Name.Trim()).Where(n => n.Length > 0).Distinct(StringComparer.Ordinal).ToList();
-        var say = _banner.Update(number, running, names, Strings.Submit_ChecksRunning);
-        if (running && say.Length > 0) Shell.Announce(say);
-        ChecksStatusText.Visibility = overall == "pending" ? Visibility.Collapsed : Visibility.Visible;
+        // With none at all, the checks the rules require may not have started yet (issue 119).
+        var wait = checks.Count == 0 ? ReviewRules.NoChecksWait(new GhPullRequest(), _requiredChecks, _waitingSince, DateTime.UtcNow) : ChecksWait.None;
+        var state = running ? ChecksBannerState.Running
+                  : wait == ChecksWait.NotStarted ? ChecksBannerState.NotStarted
+                  : wait == ChecksWait.NoneAfterLimit ? ChecksBannerState.NoneAfterLimit
+                  : ChecksBannerState.Hidden;
+        var say = _banner.Update(number, state, names, Strings.Submit_ChecksRunning);
+        if (state != ChecksBannerState.Hidden && say.Length > 0) Shell.Announce(say);
+        ChecksStatusText.Visibility = overall == "pending" || state != ChecksBannerState.Hidden ? Visibility.Collapsed : Visibility.Visible;
 
         if (finished) Shell.Announce(ChecksStatusText.Text);
         return finished;

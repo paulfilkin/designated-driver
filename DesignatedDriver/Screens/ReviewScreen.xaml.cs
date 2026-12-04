@@ -68,6 +68,7 @@ public partial class ReviewScreen : ScreenBase
         try
         {
             var fresh = await Workspace.GitHub.PullRequestAsync(_watchNumber, cts.Token);
+            await ReadCommitDateAsync(fresh, cts.Token);
             if (cts.IsCancellationRequested || _selected?.Number != fresh.Number) return;
             ApplyFresh(fresh);
         }
@@ -110,6 +111,8 @@ public partial class ReviewScreen : ScreenBase
     {
         int keep = _selectOnLoad ?? _selected?.Number ?? 0;
         _selectOnLoad = null;
+        // A push since the last load gives a pull request a newer latest commit (issue 119).
+        _latestCommits.Clear();
         // What the role allows here: nothing for an admin, no bypass for write and maintain, or that it couldn't be read (issue 81).
         NotAdminText.Text = Roles.ReviewNotice(Workspace.Role);
         NotAdminNotice.Visibility = Workspace.IdentityKnown && NotAdminText.Text.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
@@ -131,6 +134,8 @@ public partial class ReviewScreen : ScreenBase
             var (status, rules) = await Workspace.GitHub.BranchRulesAsync(Repo.OwnerAndName, Repo.DefaultBranch, ct);
             if (status == ApiStatus.Ok) _rules = rules;
         }
+        // The checks those rules require, else classic protection's, for a pull request with none yet (issue 119).
+        _requiredChecks = await Workspace.GitHub.RequiredChecksAsync(_rules, Repo.OwnerAndName, Repo.DefaultBranch, ct);
 
         // Rebuilding the list raises SelectionChanged; that is this load reselecting, not the user choosing.
         _rebuilding = true;
@@ -195,8 +200,35 @@ public partial class ReviewScreen : ScreenBase
         _ => UiHelpers.Tag(Strings.Review_State_Unknown),
     };
 
-    /// <summary>Why the merge can't go ahead; running checks come first, whatever else is in the way (issue 117).</summary>
-    private static string StateText(GhPullRequest pr) => ReviewRules.ChecksRunning(pr) && !pr.IsDraft ? Strings.Review_Why_ChecksRunning : ReviewRules.Blocker(pr) switch
+    // Required checks not started yet (issue 119): what the rules require, and each pull request's latest commit, read
+    // only while it has no checks.
+    private List<string> _requiredChecks = [];
+    private readonly Dictionary<int, DateTime?> _latestCommits = [];
+    private bool _holdBypass;
+
+    /// <summary>What a pull request with no checks is waiting for, counted from the later of its opening and its latest commit.</summary>
+    private ChecksWait WaitFor(GhPullRequest pr)
+        => ReviewRules.NoChecksWait(pr, _requiredChecks, ReviewRules.WaitingSince(pr.CreatedAt, _latestCommits.GetValueOrDefault(pr.Number)), DateTime.UtcNow);
+
+    /// <summary>Whether the latest commit's date is still wanted: no checks on it, checks required, and not read yet.</summary>
+    private bool NeedsCommitDate(GhPullRequest pr) => pr.StatusCheckRollup.Count == 0 && _requiredChecks.Count > 0 && !pr.IsDraft && !_latestCommits.ContainsKey(pr.Number);
+
+    private async Task ReadCommitDateAsync(GhPullRequest pr, CancellationToken ct)
+    {
+        if (NeedsCommitDate(pr)) _latestCommits[pr.Number] = await Workspace.GitHub.LatestCommitDateAsync(pr.Number, ct);
+    }
+
+    /// <summary>
+    /// Why the merge can't go ahead; running checks come first, whatever else is in the way (issue 117), then
+    /// required checks not started yet (issue 119).
+    /// </summary>
+    private string StateText(GhPullRequest pr)
+        => pr.IsDraft ? BlockerText(pr)
+         : ReviewRules.ChecksRunning(pr) ? Strings.Review_Why_ChecksRunning
+         : WaitFor(pr) == ChecksWait.NotStarted ? Strings.Review_Why_NotStarted
+         : BlockerText(pr);
+
+    private static string BlockerText(GhPullRequest pr) => ReviewRules.Blocker(pr) switch
     {
         MergeBlocker.None => Strings.Review_Why_None,
         MergeBlocker.Draft => Strings.Review_Why_Draft,
@@ -217,7 +249,8 @@ public partial class ReviewScreen : ScreenBase
     private async Task<bool> StillMergeableAsync(GhPullRequest pr, bool bypass, CancellationToken ct)
     {
         var fresh = await Workspace.GitHub.SettledPullRequestAsync(pr.Number, Services.GitHubService.SettleDelay, ct);
-        if (ReviewRules.MayMerge(fresh, bypass)) return true;
+        await ReadCommitDateAsync(fresh, ct);
+        if (ReviewRules.MayMerge(fresh, bypass, WaitFor(fresh))) return true;
         var why = StateText(fresh);
         Shell.Announce(string.Format(Strings.Review_StateChanged, pr.Number, why));
         await RefreshAsync(ct);
@@ -253,6 +286,13 @@ public partial class ReviewScreen : ScreenBase
             FilesPanel.Children.Add(row);
         }
         FilesSummary.Text = string.Format(Strings.Review_FilesCount, withFiles.Files.Count, withFiles.Files.Sum(f => f.Additions), withFiles.Files.Sum(f => f.Deletions));
+
+        // A pull request with no checks yet: when its latest commit was made, for how long to wait for them (issue 119).
+        if (NeedsCommitDate(pr))
+        {
+            await ReadCommitDateAsync(pr, ct);
+            if (ReferenceEquals(_selected, pr)) ShowDetail(pr, keepFiles: true);
+        }
     }
 
     /// <summary>Fills the detail card from what the list already knows; the files come afterwards.</summary>
@@ -276,12 +316,19 @@ public partial class ReviewScreen : ScreenBase
             FilesSummary.Text = Strings.Review_FilesLoading;
         }
 
-        // The banner while the checks run, and the watcher that clears it when they finish (issue 117).
+        // The banner while the checks run (issue 117) or the required ones haven't started (issue 119), and the
+        // watcher that clears it when they finish.
         bool running = ReviewRules.ChecksRunning(pr);
-        var say = _banner.Update(pr.Number, running, ReviewRules.RunningChecks(pr), Strings.Review_ChecksWait);
+        var wait = WaitFor(pr);
+        var state = running ? ChecksBannerState.Running
+                  : wait == ChecksWait.NotStarted ? ChecksBannerState.NotStarted
+                  : wait == ChecksWait.NoneAfterLimit ? ChecksBannerState.NoneAfterLimit
+                  : ChecksBannerState.Hidden;
+        var say = _banner.Update(pr.Number, state, ReviewRules.RunningChecks(pr), state == ChecksBannerState.NoneAfterLimit ? Strings.Review_NoneAfterLimit : Strings.Review_ChecksWait);
         if (say.Length > 0) Shell.Announce(say);
-        if (running) StartWatching(pr.Number); else StopWatching();
-        BypassWaitsText.Visibility = running ? Visibility.Visible : Visibility.Collapsed;
+        if (running || wait == ChecksWait.NotStarted) StartWatching(pr.Number); else StopWatching();
+        _holdBypass = ReviewRules.HoldsBypass(pr, wait);
+        BypassWaitsText.Visibility = _holdBypass ? Visibility.Visible : Visibility.Collapsed;
 
         OwnNote.Visibility = own && !pr.IsDraft ? Visibility.Visible : Visibility.Collapsed;
         // A reload of the same pull request keeps what the user has typed; a different one starts clean.
@@ -314,7 +361,7 @@ public partial class ReviewScreen : ScreenBase
         => RequestChangesButton.IsEnabled = _selected is not null && ReviewRules.CanRequestChanges(_selected, Workspace.Login) && CommentBox.Text.Trim().Length > 0;
 
     // Merge with bypass waits for running checks too (issue 117).
-    private void UpdateBypassButton() => BypassButton.IsEnabled = _selected is not null && ReasonBox.Text.Trim().Length > 0 && !ReviewRules.ChecksRunning(_selected);
+    private void UpdateBypassButton() => BypassButton.IsEnabled = _selected is not null && ReasonBox.Text.Trim().Length > 0 && !_holdBypass;
 
     // Actions
 
