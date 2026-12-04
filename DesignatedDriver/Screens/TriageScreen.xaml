@@ -51,6 +51,46 @@
                     </ScrollViewer>
                 </Border>
 
+                <!-- Record decision and Make ready (issue 113): triage access and above. -->
+                <TextBlock x:Name="RoleNote" Style="{StaticResource HelperText}" Foreground="{StaticResource WarningBrush}" TextWrapping="Wrap" Margin="0,12,0,0" Visibility="Collapsed"/>
+
+                <StackPanel x:Name="DecisionPanel" Visibility="Collapsed">
+                    <TextBlock Text="{x:Static res:Strings.Triage_DecisionSection}" Style="{StaticResource LabelText}" FontWeight="SemiBold" Margin="0,16,0,4"/>
+                    <TextBlock Text="{x:Static res:Strings.Triage_DecisionLabel}" Style="{StaticResource HelperText}" Margin="0,0,0,4"/>
+                    <TextBox x:Name="DecisionBox" Style="{StaticResource MultilineTextBox}" AcceptsReturn="True" MinHeight="70" TextChanged="DecisionBox_TextChanged"
+                             AutomationProperties.Name="{x:Static res:Strings.Triage_DecisionLabel}" AutomationProperties.HelpText="{x:Static res:Strings.Triage_DecisionHelp}"/>
+                    <TextBlock Text="{x:Static res:Strings.Triage_DecisionHelp}" Style="{StaticResource HelperText}" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                    <TextBlock Text="{x:Static res:Strings.Triage_DecidedBy}" Style="{StaticResource LabelText}"/>
+                    <TextBox x:Name="DecidedByBox" Style="{StaticResource ModernTextBox}" Width="300" HorizontalAlignment="Left"
+                             AutomationProperties.Name="{x:Static res:Strings.Triage_DecidedBy}" AutomationProperties.HelpText="{x:Static res:Strings.Triage_DecidedByHelp}"/>
+                    <TextBlock Text="{x:Static res:Strings.Triage_DecidedByHelp}" Style="{StaticResource HelperText}" TextWrapping="Wrap" Margin="0,0,0,10"/>
+                    <Button x:Name="RecordDecisionButton" Content="{x:Static res:Strings.Triage_RecordDecision}" Style="{StaticResource ModernButton}" HorizontalAlignment="Left" IsEnabled="False" Click="RecordDecision_Click"
+                            AutomationProperties.Name="{x:Static res:Strings.Triage_RecordDecision}" AutomationProperties.HelpText="{x:Static res:Strings.Triage_DecisionHelp}"/>
+                    <Border x:Name="UpdateTextNotice" Style="{StaticResource WarningNoticeStyle}" Margin="0,10,0,0" Visibility="Collapsed">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="{x:Static res:Strings.Triage_UpdateText}" TextWrapping="Wrap" VerticalAlignment="Center" AutomationProperties.LiveSetting="Polite"/>
+                            <Button Grid.Column="1" Content="{x:Static res:Strings.Common_OpenOnGitHub}" Style="{StaticResource LinkButton}" Margin="12,0,0,0" Click="OpenIssue_Click"
+                                    AutomationProperties.Name="{x:Static res:Strings.Common_OpenOnGitHub}" AutomationProperties.HelpText="{x:Static res:Strings.Triage_UpdateText}"/>
+                        </Grid>
+                    </Border>
+                </StackPanel>
+
+                <StackPanel x:Name="ReadyPanel" Visibility="Collapsed">
+                    <TextBlock Text="{x:Static res:Strings.Triage_ReadySection}" Style="{StaticResource LabelText}" FontWeight="SemiBold" Margin="0,16,0,4"/>
+                    <StackPanel x:Name="PriorityRow">
+                        <TextBlock Text="{x:Static res:Strings.Triage_PriorityLabel}" Style="{StaticResource HelperText}" Margin="0,0,0,4"/>
+                        <ComboBox x:Name="PriorityCombo" HorizontalAlignment="Left" MinWidth="220" Padding="8,5,8,5" SelectionChanged="PriorityCombo_SelectionChanged"
+                                  AutomationProperties.Name="{x:Static res:Strings.Triage_PriorityLabel}"/>
+                    </StackPanel>
+                    <TextBlock x:Name="ReadyNote" Style="{StaticResource HelperText}" Foreground="{StaticResource WarningBrush}" TextWrapping="Wrap" Margin="0,6,0,0" AutomationProperties.LiveSetting="Polite"/>
+                    <Button x:Name="MakeReadyButton" Content="{x:Static res:Strings.Triage_MakeReady}" Style="{StaticResource ModernButton}" HorizontalAlignment="Left" Margin="0,6,0,0" IsEnabled="False" Click="MakeReady_Click"
+                            AutomationProperties.Name="{x:Static res:Strings.Triage_MakeReady}" AutomationProperties.HelpText="{x:Static res:Strings.Triage_MakeReadyHelp}"/>
+                </StackPanel>
+
                 <TextBlock Text="{x:Static res:Strings.Triage_ReplyLabel}" Style="{StaticResource LabelText}" Margin="0,16,0,4"/>
                 <TextBox x:Name="ReplyBox" Style="{StaticResource MultilineTextBox}" AcceptsReturn="True" MinHeight="90" TextChanged="ReplyBox_TextChanged"
                          AutomationProperties.Name="{x:Static res:Strings.Triage_ReplyLabel}" AutomationProperties.HelpText="{x:Static res:Strings.Triage_ReplyHelp}"/>

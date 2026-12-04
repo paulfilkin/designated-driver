@@ -30,6 +30,9 @@ public static class Roles
     /// <summary>Merge with bypass uses admin rights.</summary>
     public static bool CanBypass(Role role) => role is Role.Unknown or Role.Admin;
 
+    /// <summary>Triage's Record decision and Make ready change labels and the board: triage access and above, as GitHub asks for labels (issue 113).</summary>
+    public static bool CanTriage(Role role) => role is Role.Unknown or Role.Triage or Role.Write or Role.Maintain or Role.Admin;
+
     /// <summary>Storing a repository secret, such as the board token, needs admin.</summary>
     public static bool CanStoreSecrets(Role role) => role is Role.Unknown or Role.Admin;
 

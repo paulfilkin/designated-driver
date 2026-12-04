@@ -27,7 +27,7 @@ public sealed record TriageRow(GhIssue Issue, string Column, TriageReason Reason
 /// open-questions label and those that mention the signed-in user, each once, with why it is listed, most recent
 /// activity first. Pure, so the self-test covers it.
 /// </summary>
-public static class Triage
+public static partial class Triage
 {
     /// <summary>
     /// The issues waiting on triage. The backlog column is the profile's, else Backlog; the label matches without
@@ -91,6 +91,58 @@ public static class Triage
             _ => Strings.Triage_FromMentions,
         };
     }
+
+    // Record decision and Make ready (issue 113)
+
+    /// <summary>The decisions from the box, one per line: blank lines dropped, and a number already written at the start removed so it isn't numbered twice.</summary>
+    public static List<string> DecisionLines(string text)
+        => [.. text.Replace("\r\n", "\n").Split('\n').Select(l => LeadingNumber().Replace(l.Trim(), "").Trim()).Where(l => l.Length > 0)];
+
+    /// <summary>
+    /// The comment Record decision posts: "{wording} ({names}, {date}):", or "{wording} ({date}):" with no names, the
+    /// date as 2026-12-04, then the decisions numbered. Empty when there is no wording or no decision.
+    /// </summary>
+    public static string DecisionComment(string wording, string names, DateTime date, IReadOnlyList<string> decisions)
+    {
+        if (wording.Trim().Length == 0 || decisions.Count == 0) return "";
+        var when = date.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
+        var heading = names.Trim().Length > 0 ? $"{wording.Trim()} ({names.Trim()}, {when}):" : $"{wording.Trim()} ({when}):";
+        return heading + "\n\n" + string.Join("\n", decisions.Select((d, i) => $"{i + 1}. {d}")) + "\n";
+    }
+
+    /// <summary>The issue's own spelling of the open-questions label when it has it, else empty.</summary>
+    public static string OpenQuestionsOn(IEnumerable<string> issueLabels, string openQuestionsLabel)
+    {
+        var label = openQuestionsLabel.Trim();
+        return label.Length == 0 ? "" : issueLabels.FirstOrDefault(l => l.Trim().Equals(label, StringComparison.OrdinalIgnoreCase)) ?? "";
+    }
+
+    /// <summary>Why Make ready refuses, or empty when it may go ahead: the open-questions label is still on, or a priority is needed and none is chosen.</summary>
+    public static string MakeReadyRefusal(IEnumerable<string> issueLabels, string openQuestionsLabel, bool needsPriority, string chosenPriority)
+    {
+        var open = OpenQuestionsOn(issueLabels, openQuestionsLabel);
+        if (open.Length > 0) return string.Format(Strings.Triage_RefuseOpenQuestions, open);
+        if (needsPriority && chosenPriority.Trim().Length == 0) return Strings.Triage_RefuseNoPriority;
+        return "";
+    }
+
+    /// <summary>
+    /// The labels Make ready adds and removes: the chosen priority, unless the issue has it, and every other priority
+    /// label the issue has, in the issue's spelling, so it ends with one priority. No choice changes nothing.
+    /// </summary>
+    public static (List<string> Add, List<string> Remove) PriorityChanges(IEnumerable<string> issueLabels, IReadOnlyList<string> priorityLabels, string chosenPriority)
+    {
+        var chosen = chosenPriority.Trim();
+        if (chosen.Length == 0) return ([], []);
+        var have = issueLabels.ToList();
+        var remove = have.Where(l => !l.Trim().Equals(chosen, StringComparison.OrdinalIgnoreCase)
+            && priorityLabels.Any(p => p.Trim().Equals(l.Trim(), StringComparison.OrdinalIgnoreCase))).ToList();
+        var add = have.Any(l => l.Trim().Equals(chosen, StringComparison.OrdinalIgnoreCase)) ? new List<string>() : [chosen];
+        return (add, remove);
+    }
+
+    [System.Text.RegularExpressions.GeneratedRegex(@"^\d+[.)]\s+")]
+    private static partial System.Text.RegularExpressions.Regex LeadingNumber();
 
     /// <summary>The reasons as the row's tags, in a fixed order.</summary>
     public static List<string> ReasonTexts(TriageReason reasons)

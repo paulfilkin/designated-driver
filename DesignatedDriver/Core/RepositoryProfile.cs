@@ -105,6 +105,13 @@ public static class BoardColumns
     public static string BacklogFor(string profileColumn) => profileColumn.Length > 0 ? profileColumn : BacklogNames[0];
 
     /// <summary>
+    /// The column Triage's Make ready moves a card to (issue 113): the profile's, else the board's own spelling of the
+    /// first of Ready, Todo and To do it has; empty when it has none.
+    /// </summary>
+    public static string ReadyFor(string profileColumn, IEnumerable<string> boardOptions)
+        => profileColumn.Trim().Length > 0 ? profileColumn.Trim() : Find(boardOptions, PickUpNames);
+
+    /// <summary>
     /// The columns named in the profile that the board doesn't have, matched without regard to case, so Status can
     /// say the profile is out of step with the board (issue 100). Empty names are the convention's and aren't checked.
     /// </summary>

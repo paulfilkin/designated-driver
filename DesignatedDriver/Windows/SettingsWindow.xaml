@@ -114,6 +114,15 @@
                          AutomationProperties.Name="{x:Static res:Strings.Settings_OpenQuestionsLabel}" AutomationProperties.HelpText="{x:Static res:Strings.Settings_OpenQuestionsLabelHelp}"/>
                 <TextBlock Text="{x:Static res:Strings.Settings_OpenQuestionsLabelHelp}" Style="{StaticResource HelperText}" TextWrapping="Wrap"/>
 
+                <!-- Triage's Record decision and Make ready (issue 113). -->
+                <TextBlock Text="{x:Static res:Strings.Settings_DecisionWording}" Style="{StaticResource LabelText}"/>
+                <TextBox x:Name="DecisionWordingBox" Style="{StaticResource ModernTextBox}" Width="300" HorizontalAlignment="Left"
+                         AutomationProperties.Name="{x:Static res:Strings.Settings_DecisionWording}" AutomationProperties.HelpText="{x:Static res:Strings.Settings_DecisionWordingHelp}"/>
+                <TextBlock Text="{x:Static res:Strings.Settings_DecisionWordingHelp}" Style="{StaticResource HelperText}" TextWrapping="Wrap"/>
+                <CheckBox x:Name="ReadyNeedsPriorityBox" Content="{x:Static res:Strings.Settings_ReadyNeedsPriority}" Margin="0,12,0,0"
+                          AutomationProperties.Name="{x:Static res:Strings.Settings_ReadyNeedsPriority}" AutomationProperties.HelpText="{x:Static res:Strings.Settings_ReadyNeedsPriorityHelp}"/>
+                <TextBlock Text="{x:Static res:Strings.Settings_ReadyNeedsPriorityHelp}" Style="{StaticResource HelperText}" TextWrapping="Wrap" Margin="24,2,0,0"/>
+
                 <TextBlock Text="{x:Static res:Strings.Settings_DefaultBranch}" Style="{StaticResource LabelText}"/>
                 <TextBox x:Name="DefaultBranchBox" Style="{StaticResource ModernTextBox}" Width="200" HorizontalAlignment="Left" AutomationProperties.Name="{x:Static res:Strings.Settings_DefaultBranch}"/>
 

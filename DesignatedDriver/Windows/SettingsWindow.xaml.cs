@@ -55,6 +55,8 @@ public partial class SettingsWindow : Window
         BacklogColumnBox.Text = s.BacklogColumn;
         PriorityLabelsBox.Text = string.Join(Environment.NewLine, s.PriorityLabels);
         OpenQuestionsLabelBox.Text = s.OpenQuestionsLabel;
+        DecisionWordingBox.Text = s.DecisionWording;
+        ReadyNeedsPriorityBox.IsChecked = s.ReadyNeedsPriority;
         KeepsOwnBox.IsChecked = s.KeepsOwnConventions;
         TypeNameBox.IsChecked = s.TypeNameToMerge;
         OfferBypassBox.IsChecked = s.OffersBypass;
@@ -305,6 +307,8 @@ public partial class SettingsWindow : Window
         s.BacklogColumn = BacklogColumnBox.Text.Trim();
         s.PriorityLabels = IssuePriority.Parse(PriorityLabelsBox.Text);
         s.OpenQuestionsLabel = OpenQuestionsLabelBox.Text.Trim();
+        s.DecisionWording = DecisionWordingBox.Text.Trim();
+        s.ReadyNeedsPriority = ReadyNeedsPriorityBox.IsChecked == true;
         s.KeepsOwnConventions = KeepsOwnBox.IsChecked == true;
         s.TypeNameToMerge = TypeNameBox.IsChecked == true;
         // Stored only once the box itself was clicked; until then the setting follows Keeps its own conventions.

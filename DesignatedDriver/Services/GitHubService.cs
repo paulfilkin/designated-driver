@@ -248,6 +248,16 @@ public sealed partial class GitHubService(ICommandRunner runner, Func<Repository
         return activity;
     }
 
+    /// <summary>Adds and removes an issue's labels in one gh issue edit call, for Triage (issue 113); nothing runs when there is nothing to change.</summary>
+    public async Task EditLabelsAsync(int number, IReadOnlyList<string> add, IReadOnlyList<string> remove, CancellationToken ct)
+    {
+        if (add.Count == 0 && remove.Count == 0) return;
+        var args = new List<string> { "issue", "edit", number.ToString() };
+        foreach (var label in add) args.AddRange(["--add-label", label]);
+        foreach (var label in remove) args.AddRange(["--remove-label", label]);
+        await MustAsync(ct, InRepo([.. args])).ConfigureAwait(false);
+    }
+
     /// <summary>Posts a comment on an issue, passed through a file so line breaks and quotes arrive as written (issue 112).</summary>
     public async Task CommentOnIssueAsync(int number, string body, CancellationToken ct)
     {

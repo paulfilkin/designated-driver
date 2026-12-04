@@ -101,4 +101,59 @@ public static partial class SelfTestRunner
             && reply.Calls[0].Arguments.SkipWhile(a => a != "-R").Skip(1).FirstOrDefault() == "example-org/example-app",
             "Triage: a reply is posted with gh issue comment --body-file, as written, in the repository");
     }
+
+    /// <summary>Record decision and Make ready (issue 113): the comment, the refusals, the priority labels, the ready column and the role.</summary>
+    private static void TriageDecisionChecks(Action<bool, string> check)
+    {
+        var lines = Triage.DecisionLines("1. Option two\r\n\r\n2) The label stays   \n  Docs follow later  \n");
+        check(lines.SequenceEqual(["Option two", "The label stays", "Docs follow later"]),
+            "Decision: one decision per line, blank lines dropped and a number already written removed");
+        var date = new DateTime(2026, 12, 4, 18, 30, 0);
+        check(Triage.DecisionComment("Decided", " alice and bob ", date, lines) == "Decided (alice and bob, 2026-12-04):\n\n1. Option two\n2. The label stays\n3. Docs follow later\n",
+            "Decision: the comment is the wording, the names and the date, then the decisions numbered");
+        check(Triage.DecisionComment("Agreed", "", date, ["One"]) == "Agreed (2026-12-04):\n\n1. One\n",
+            "Decision: with no names the heading has the date alone, in the repository's wording");
+        check(Triage.DecisionComment("Decided", "alice", date, []) == "" && Triage.DecisionComment(" ", "alice", date, ["One"]) == "" && Triage.DecisionLines(" \n\n").Count == 0,
+            "Decision: an empty decision, or no wording, gives no comment, so nothing is posted");
+
+        check(Triage.OpenQuestionsOn(["bug", "Needs Decision"], "needs decision") == "Needs Decision" && Triage.OpenQuestionsOn(["bug"], "needs decision") == ""
+            && Triage.OpenQuestionsOn(["needs decision"], "") == "",
+            "Decision: the open-questions label is found in the issue's own spelling, and only when one is set");
+
+        check(Triage.MakeReadyRefusal(["needs decision"], "needs decision", false, "P1") == string.Format(Strings.Triage_RefuseOpenQuestions, "needs decision"),
+            "Make ready: refuses while the open-questions label is on the issue, naming it");
+        check(Triage.MakeReadyRefusal(["bug"], "needs decision", true, "") == Strings.Triage_RefuseNoPriority
+            && Triage.MakeReadyRefusal(["bug"], "needs decision", true, "P1") == "" && Triage.MakeReadyRefusal(["bug"], "", false, "") == "",
+            "Make ready: refuses with no priority only where one is needed, and otherwise goes ahead");
+
+        IReadOnlyList<string> priorities = ["P1", "P2", "P3"];
+        var (add, remove) = Triage.PriorityChanges(["bug", "p2"], priorities, "P1");
+        check(add.SequenceEqual(["P1"]) && remove.SequenceEqual(["p2"]), "Make ready: the chosen priority is added and the issue's other priority removed, in its spelling");
+        var (same, none) = Triage.PriorityChanges(["P1"], priorities, "p1");
+        var (nothing, untouched) = Triage.PriorityChanges(["P2"], priorities, "");
+        check(same.Count == 0 && none.Count == 0 && nothing.Count == 0 && untouched.Count == 0,
+            "Make ready: a priority the issue already has, or no choice, changes no label");
+
+        check(BoardColumns.ReadyFor("Ready to go", ["Todo"]) == "Ready to go" && BoardColumns.ReadyFor("", ["Backlog", "Todo", "ready"]) == "ready"
+            && BoardColumns.ReadyFor("", ["Backlog", "To do"]) == "To do" && BoardColumns.ReadyFor("", ["Backlog", "Done"]) == "",
+            "Make ready: the card goes to the profile's ready column, else the board's Ready, Todo or To do, and nowhere on a board with none");
+
+        check(!Roles.CanTriage(Role.Read) && Roles.CanTriage(Role.Triage) && Roles.CanTriage(Role.Write) && Roles.CanTriage(Role.Admin) && Roles.CanTriage(Role.Unknown),
+            "Triage: Record decision and Make ready need triage access or above; a role not read greys out nothing");
+
+        var repo = SampleRepository("example-org", "example-app");
+        var edit = new RecordingRunner();
+        GitHubFor(edit, repo).EditLabelsAsync(7, ["P1"], ["P2", "needs decision"], CancellationToken.None).GetAwaiter().GetResult();
+        var idle = new RecordingRunner();
+        GitHubFor(idle, repo).EditLabelsAsync(7, [], [], CancellationToken.None).GetAwaiter().GetResult();
+        check(edit.Calls.Count == 1 && edit.Calls[0].Arguments.SequenceEqual(["issue", "edit", "7", "--add-label", "P1", "--remove-label", "P2", "--remove-label", "needs decision", "-R", "example-org/example-app"])
+            && idle.Calls.Count == 0,
+            "Triage: labels change in one gh issue edit call in the repository, and not at all when nothing changes");
+
+        var older = Settings.Parse("""{"repositories":[{"owner":"o","name":"n"}]}""").Repositories[0];
+        var newer = Settings.Parse("""{"repositories":[{"owner":"o","name":"n","decisionWording":"Decided","readyNeedsPriority":true,"openQuestionsLabel":"needs decision"}]}""").Repositories[0];
+        check(older.DecisionWording == "" && !older.ReadyNeedsPriority && older.OpenQuestionsLabel == ""
+            && newer.DecisionWording == "Decided" && newer.ReadyNeedsPriority && newer.OpenQuestionsLabel == "needs decision",
+            "Triage: the settings read back, and an entry saved before them has none of them");
+    }
 }
