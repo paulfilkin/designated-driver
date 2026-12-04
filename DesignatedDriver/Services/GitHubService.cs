@@ -322,8 +322,34 @@ public sealed partial class GitHubService(ICommandRunner runner, Func<Repository
     }
 
     /// <summary>
+    /// Moves an issue's card in one call, by the issue's URL and the column's name (issue 125), which reads far less of
+    /// the board than looking the ids up: GitHub's secondary limit refused the longer route on 4 December 2026. False
+    /// when gh refuses it for any reason, such as an older gh without --url and --field, a column the board hasn't
+    /// got or an issue not on the board; the caller then takes the route by ids, which says which it was.
+    /// </summary>
+    public async Task<bool> MoveCardByUrlAsync(string issueUrl, string columnName, CancellationToken ct)
+    {
+        if (issueUrl.Length == 0) return false;
+        var b = Board;
+        var r = await RunAsync(ct, "project", "item-edit", b.Number.ToString(), "--owner", b.Owner, "--url", issueUrl,
+            "--field", "Status", "--value", columnName).ConfigureAwait(false);
+        return r.Succeeded;
+    }
+
+    /// <summary>
+    /// Moves an issue's card by its URL in one call, else by its item id as before. Returns false when the board has no
+    /// such column.
+    /// </summary>
+    public async Task<bool> MoveCardAsync(string issueUrl, string itemId, string columnName, CancellationToken ct)
+        => await MoveCardByUrlAsync(issueUrl, columnName, ct).ConfigureAwait(false)
+            || await MoveCardAsync(itemId, columnName, ct).ConfigureAwait(false);
+
+    /// <summary>An issue's URL on GitHub, for moving its card by URL.</summary>
+    public static string IssueUrlOf(string ownerAndName, int number) => $"https://github.com/{ownerAndName}/issues/{number}";
+
+    /// <summary>
     /// Moves a card by looking the IDs up by name at run time: the project, its Status field and the option.
-    /// Returns false when the board has no such column.
+    /// Returns false when the board has no such column. The route when the move by URL is refused (issue 125).
     /// </summary>
     public async Task<bool> MoveCardAsync(string itemId, string columnName, CancellationToken ct)
     {

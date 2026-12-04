@@ -367,6 +367,32 @@ public static partial class SelfTestRunner
         bool unknown = gh.MoveCardAsync("PVTI_x", "Done by hand", CancellationToken.None).GetAwaiter().GetResult();
         check(!unknown && !recorder.Calls.Any(c => c.Is("project", "item-edit")), "Move card: an unknown column name moves nothing");
 
+        // One call by the issue's URL, with the route by ids only when gh refuses it (issue 125).
+        const string issueUrl = "https://github.com/example-org/example-app/issues/6";
+        recorder.Calls.Clear();
+        bool byUrl = gh.MoveCardAsync(issueUrl, "PVTI_lADOAAAAAA4AAAAAzgAAAAY", ConventionBoard.InProgress, CancellationToken.None).GetAwaiter().GetResult();
+        check(byUrl && recorder.Calls.Count == 1 && recorder.Calls[0].Arguments.SequenceEqual(["project", "item-edit", "3", "--owner", "example-org", "--url", issueUrl, "--field", "Status", "--value", ConventionBoard.InProgress]),
+            "Move card by URL: one item-edit by the board, the issue's URL and the column's name, and nothing read first");
+
+        var refusing = new RecordingRunner
+        {
+            Respond = (exe, args) => args.Contains("--url") ? RecordingRunner.Fail(exe, args, "unknown flag: --url") : recorder.Respond!(exe, args),
+        };
+        var olderGh = GitHubFor(refusing, SampleRepository("example-org", "example-app"), new BoardReference("example-org", 3));
+        bool fellBack = olderGh.MoveCardAsync(issueUrl, "PVTI_lADOAAAAAA4AAAAAzgAAAAY", ConventionBoard.InProgress, CancellationToken.None).GetAwaiter().GetResult();
+        check(fellBack && refusing.Calls.Count(c => c.Is("project", "item-edit")) == 2 && refusing.Calls.Any(c => c.Is("project", "field-list"))
+            && refusing.Calls.Last().Arguments.Contains("--single-select-option-id"),
+            "Move card by URL: refused, as by an older gh, the card moves by ids as before");
+        refusing.Calls.Clear();
+        bool missing = olderGh.MoveCardAsync(issueUrl, "PVTI_x", "Done by hand", CancellationToken.None).GetAwaiter().GetResult();
+        check(!missing && refusing.Calls.Count(c => c.Is("project", "item-edit")) == 1,
+            "Move card by URL: a column the board hasn't got is refused, and the route by ids still reports it missing");
+
+        recorder.Calls.Clear();
+        check(!gh.MoveCardByUrlAsync("", ConventionBoard.InProgress, CancellationToken.None).GetAwaiter().GetResult() && recorder.Calls.Count == 0,
+            "Move card by URL: no URL runs nothing");
+        check(GitHubService.IssueUrlOf("example-org/example-app", 6) == issueUrl, "Move card by URL: an issue's URL from the repository and number");
+
         recorder.Calls.Clear();
         var noBoard = GitHubFor(recorder, SampleRepository());
         bool threw = false;

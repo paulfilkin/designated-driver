@@ -373,7 +373,7 @@ public partial class TriageScreen : ScreenBase
                 itemId = await Workspace.GitHub.AddToBoardAsync(board, issue.Url, ct);
                 _itemIds[number] = itemId;
             }
-            if (!await Workspace.GitHub.MoveCardAsync(itemId, ready, ct)) throw new InvalidOperationException(string.Format(Strings.Triage_ColumnMissing, ready));
+            if (!await Workspace.GitHub.MoveCardAsync(issue.Url, itemId, ready, ct)) throw new InvalidOperationException(string.Format(Strings.Triage_ColumnMissing, ready));
             var fresh = await Workspace.GitHub.IssueAsync(number, ct);
             if (RowOf(number) is { } row) ReplaceRow(row with { Issue = fresh, Column = ready, Reasons = row.Reasons & TriageReason.Mentioned });
             Shell.Announce(string.Format(Strings.Triage_MadeReady, number, ready));
