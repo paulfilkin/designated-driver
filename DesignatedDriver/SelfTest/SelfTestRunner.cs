@@ -72,6 +72,7 @@ public static partial class SelfTestRunner
             IssueCommentChecks(Check);
             TriageChecks(Check);
             TriageDecisionChecks(Check);
+            RateLimitChecks(Check);
             AttentionChecks(Check);
             ChecksRunningChecks(Check);
             ChecksNotStartedChecks(Check);

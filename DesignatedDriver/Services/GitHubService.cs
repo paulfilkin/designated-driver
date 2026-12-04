@@ -59,6 +59,18 @@ public sealed partial class GitHubService(ICommandRunner runner, Func<Repository
         return r.StandardOutput.Trim();
     }
 
+    /// <summary>
+    /// When the used-up hourly limit resets, in UTC (issue 146): GraphQL's own rateLimit, which answers when its
+    /// points are used up, or REST's from rate_limit. Null when it can't be read.
+    /// </summary>
+    public async Task<DateTime?> RateLimitResetAsync(bool graphQl, CancellationToken ct)
+    {
+        var r = graphQl
+            ? await RunAsync(ct, "api", "graphql", "-f", "query={ rateLimit { resetAt } }", "--jq", ".data.rateLimit.resetAt").ConfigureAwait(false)
+            : await RunAsync(ct, "api", "rate_limit", "--jq", ".resources.core.reset").ConfigureAwait(false);
+        return r.Succeeded ? RateLimit.ResetFrom(r.StandardOutput) : null;
+    }
+
     /// <summary>The account's plan name (free, pro, ...). Empty when the token lacks the user scope, which hides it.</summary>
     public async Task<string> PlanNameAsync(CancellationToken ct)
     {

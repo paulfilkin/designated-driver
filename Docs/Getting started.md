@@ -83,6 +83,8 @@ Once a repository is loaded, a red badge on **Triage**, **Save and share**, **Re
 
 Once loaded, every screen loads what GitHub says now each time you open it.  You can move to another screen while one is loading: the loading screen stops, the new one loads at once, and the activity panel says which screen was stopped.  The one you left loads again when you come back.  Something you started yourself, such as a merge or a push, is never stopped this way, by moving to another screen or by choosing another repository; the new screen loads, or the header lets you choose, when it finishes.
 
+GitHub limits how much an account can ask of it.  When it refuses a request for its hourly limit, the tool says so and when the limit resets; reading the board is what uses most of it.  When it refuses one for too many in a short time, wait a few minutes and try again.  The activity panel still shows the command and GitHub's own words.
+
 ## 5. The board
 
 Each repository gets its own project board, linked to it, with GitHub's own columns: Todo, In Progress and Done.  The tool leaves the columns as GitHub made them, since changing them through GitHub's API switches its built-in automations off; those do the moving: a linked pull request moves an issue to In Progress, a merge or a close moves it to Done.  Only issues go on the board; a pull request shows on its issue's card.
