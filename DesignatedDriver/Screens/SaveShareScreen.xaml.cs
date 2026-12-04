@@ -22,7 +22,7 @@ public partial class SaveShareScreen : ScreenBase
         UpdateMessageChecks();
     }
 
-    private void Refresh_Click(object sender, RoutedEventArgs e) => _ = Shell.RunAsync(RefreshAsync);
+    private void Refresh_Click(object sender, RoutedEventArgs e) => _ = Shell.RunRefreshAsync(RefreshAsync);
 
     protected override async Task LoadAsync(CancellationToken ct)
     {
