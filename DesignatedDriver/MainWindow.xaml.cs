@@ -362,8 +362,8 @@ public partial class MainWindow : Window, IShell
 
     /// <summary>
     /// Loads the current repository: from now on every screen of it loads on arrival, until another is chosen. The
-    /// login and role are read first when they aren't known yet, so the screen loaded first greys out what the role
-    /// can't do.
+    /// login and role are read first when they aren't known yet, or the role was read for another repository (issue
+    /// 124), so the screen loaded first greys out what the role can't do.
     /// </summary>
     private async void LoadRepository_Click(object sender, RoutedEventArgs e)
     {
@@ -371,7 +371,8 @@ public partial class MainWindow : Window, IShell
         // The badges' counts are read once the screen has loaded (issue 114).
         _countsDue = true;
         Workspace.Runner.Note(string.Format(Strings.Activity_RepositoryLoaded, Workspace.Current.OwnerAndName));
-        if (!Workspace.IdentityKnown) await RunAsync(Workspace.RefreshIdentityAsync, WorkKind.Reload, null);
+        if (RepositoryLoad.ReadsRole(Workspace.IdentityKnown, Workspace.RoleReadFor, Workspace.Current.OwnerAndName))
+            await RunAsync(Workspace.RefreshIdentityAsync, WorkKind.Reload, null);
         Navigate(_current);
     }
 
@@ -507,6 +508,8 @@ public partial class MainWindow : Window, IShell
         {
             UserText.Text = Workspace.Login;
             RoleText.Text = Workspace.IsAdmin ? Strings.Role_Admin : Strings.Role_Contributor;
+            // A role not read for this repository, as after choosing another, isn't named (issue 124).
+            RoleText.Visibility = Workspace.Role == Role.Unknown ? Visibility.Collapsed : Visibility.Visible;
             UserChip.Visibility = Visibility.Visible;
         }
         else

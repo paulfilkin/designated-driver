@@ -63,6 +63,11 @@ public sealed class Workspace
     /// <summary>The role on the current repository; Unknown until read, or when the read failed (issue 81).</summary>
     public Role Role => Roles.Parse(Permission);
     public bool IdentityKnown => Login.Length > 0;
+    /// <summary>
+    /// The repository, by owner and name, the role was read for; empty when none was read. Choosing another repository
+    /// forgets the role, and Load reads it again (issue 124).
+    /// </summary>
+    public string RoleReadFor { get; private set; } = "";
 
     /// <summary>The last scan of each repository this session, by owner and name, for the Repositories screen.</summary>
     public Dictionary<string, (ScanReport Report, DateTime When)> LastScans { get; } = new(StringComparer.OrdinalIgnoreCase);
@@ -110,6 +115,7 @@ public sealed class Workspace
         CurrentLoaded = false;
         Settings.Save();
         ReadManifest();
+        ForgetRoleOfOther();
         SettingsChanged?.Invoke(this, EventArgs.Empty);
     }
 
@@ -124,6 +130,7 @@ public sealed class Workspace
         Settings.Current = repository.OwnerAndName;
         Settings.Save();
         ReadManifest();
+        ForgetRoleOfOther();
         SettingsChanged?.Invoke(this, EventArgs.Empty);
     }
 
@@ -140,7 +147,21 @@ public sealed class Workspace
         }
         Settings.Save();
         ReadManifest();
+        ForgetRoleOfOther();
         SettingsChanged?.Invoke(this, EventArgs.Empty);
+    }
+
+    /// <summary>
+    /// A role read for a repository that is no longer current is forgotten: not read greys nothing out, and Load reads
+    /// the role for the repository now current (issue 124). The login is kept.
+    /// </summary>
+    private void ForgetRoleOfOther()
+    {
+        if (RoleReadFor.Length == 0 || RoleReadFor.Equals(Current.OwnerAndName, StringComparison.OrdinalIgnoreCase)) return;
+        RoleReadFor = "";
+        if (Permission.Length == 0) return;
+        Permission = "";
+        IdentityChanged?.Invoke(this, EventArgs.Empty);
     }
 
     public void ReadManifest() => Manifest = Current.HasFolder ? Manifest.Load(Current.Folder) : null;
@@ -249,6 +270,8 @@ public sealed class Workspace
         var changed = login != Login || permission != Permission;
         Login = login;
         Permission = permission;
+        // Only a role that was read belongs to a repository; a failed read is tried again at the next Load.
+        RoleReadFor = permission.Length > 0 ? Current.OwnerAndName : "";
         if (changed) IdentityChanged?.Invoke(this, EventArgs.Empty);
     }
 }
