@@ -886,6 +886,21 @@ public static class Strings
     /// <summary>{0} on {1}</summary>
     public static string Prereq_SignedInAs => Get("Prereq_SignedInAs");
 
+    /// <summary>Refused again by GitHub&apos;s rate limit, as said earlier.</summary>
+    public static string RateLimit_Again => Get("RateLimit_Again");
+
+    /// <summary>GitHub&apos;s hourly limit on requests for your account is used up, so it refused this one. ...</summary>
+    public static string RateLimit_Hourly => Get("RateLimit_Hourly");
+
+    /// <summary>GitHub&apos;s hourly limit on requests for your account is used up, so it refused this one. ...</summary>
+    public static string RateLimit_HourlyNoTime => Get("RateLimit_HourlyNoTime");
+
+    /// <summary>GitHub refused this request because too many were made in a short time. Wait a few minu...</summary>
+    public static string RateLimit_Secondary => Get("RateLimit_Secondary");
+
+    /// <summary>GitHub&apos;s limit reached</summary>
+    public static string RateLimit_Title => Get("RateLimit_Title");
+
     /// <summary>Add a clone</summary>
     public static string Repos_Add => Get("Repos_Add");
 
