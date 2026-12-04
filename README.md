@@ -32,8 +32,8 @@ Designated Driver puts those controls in place and keeps them there.  Every chan
 
 - **Sets a repository up in one go.**  A new repository, a folder on your machine, or one already on GitHub: labels, a project board, issue forms, a pull request template, CI with a required check, a guard workflow, local Git hooks and Dependabot, plus a ruleset, push protection and CodeQL on public repositories.  You see the whole plan before anything changes.
 - **Keeps it there.**  Check compares a repository with the convention, file by file and setting by setting, shows what has drifted, and puts right what you tick.
-- **Walks the daily workflow.**  Start work writes or picks an issue and makes its branch.  Save and share commits with the message checks and pushes.  Submit opens the pull request with its `Closes #n` line filled in.  Review merges.  Tidy up takes you back to `main`.
-- **Ready for more than one person.**  Contributors get the same issue forms, branch names, checks and review as you, a contributing guide that says how changes get in, and a Git guide with the commands for each step.
+- **Walks the daily workflow.**  Triage lists the issues waiting on a decision.  Start work writes or picks an issue and makes its branch.  Save and share commits with the message checks and pushes.  Submit opens the pull request with its `Closes #n` line filled in.  Review merges.  Tidy up takes you back to `main` and brings `main` into your other branches.  A red badge on Triage, Save and share, Review and Tidy up counts what needs attention there.
+- **Ready for more than one person.**  Invite someone to the repository with the Write role: they open pull requests, and you review and merge them.  They get the same issue forms, branch names, checks and review as you, a contributing guide that says how changes get in, and a Git guide with the commands for each step, including how to work with several pull requests open at once.
 - **Hides nothing.**  It runs `git` and `gh` and nothing else, and every command appears in the activity panel with its output.  No token is ever stored: the GitHub CLI holds your sign-in.
 - **Works on the Free plan.**  Where GitHub offers no ruleset, as on a private repository on the Free plan, local hooks and the guard workflow stand in for it.  Public repositories get GitHub's own protection on top.
 
@@ -42,7 +42,7 @@ Designated Driver puts those controls in place and keeps them there.  Every chan
 | | |
 |---|---|
 | Labels | `bug`, `feature`, `docs`, `chore`, `question`, `good first issue`, `blocked` and `wontfix` |
-| A project board | GitHub's Todo, In Progress and Done columns, moved by GitHub's own automations |
+| A project board | GitHub's Todo, In Progress and Done columns, moved by GitHub's own automations, with Backlog and In review added by hand |
 | Issue forms | Bug and feature, so every issue arrives with the facts it needs |
 | Pull request template | The `Closes #n` line and a checklist |
 | CI | Builds and tests every pull request as the required **Build and test** check |
@@ -58,7 +58,7 @@ A manifest in `.github` records what was set up, so Check knows what to compare,
 ## The screens
 
 <p align="center">
-  <img src="Docs/images/status-screen.png" alt="Designated Driver's Status screen as it loads: the busy strip naming the command running, with a Cancel link; the prerequisites, all ticked; the repository's folder, name and your role; and the activity panel showing the commands it ran">
+  <img src="Docs/images/status-screen.png" alt="Designated Driver's Status screen after Load: the navigation with red badges counting 2 on Triage and 1 on Save and share; the prerequisites, all ticked; the repository's folder and name; and the activity panel showing the commands it ran">
 </p>
 
 | Screen | What it does |
@@ -66,14 +66,21 @@ A manifest in `.github` records what was set up, so Check knows what to compare,
 | Repositories | The repositories the app knows; filter by text or by your GitHub stars |
 | Scan | A read-only look at any folder or repository against the convention, ending with the next step |
 | Set up a repository | The wizard, for a new repository or an existing one |
-| Status | The tools, the repository, the branch, open pull requests and issues, Dependabot alerts and Actions minutes |
+| Status | The tools, the repository, the branch, open pull requests and the files they share, issues, Dependabot alerts and Actions minutes |
 | Check | What has drifted from the convention; tick and apply |
-| Start work | Write a new issue or pick one from the board, assign it to yourself, make the branch |
+| Triage | The issues waiting on a decision, with their comments; reply, record the decision, make an issue ready |
+| Start work | Write a new issue or pick one from the board and read its comments, assign it to yourself, make the branch |
 | Save and share | Commit with the message checks, and push |
-| Submit | Bring the branch up to date, open the pull request, watch the checks |
+| Submit | Bring the branch up to date, open the pull request, move the card to In review, watch the checks |
 | Review | Approve, request changes, merge |
-| Tidy up | Back to `main`, pull, delete merged branches |
+| Tidy up | Back to `main`, pull, bring `main` into your other branches, delete merged branches |
 | Fix a problem | The common situations, each with its commands |
+
+Nothing loads until you press **Load** for a repository.  From then on, the badges in the navigation count what needs attention on Triage, Save and share, Review and Tidy up.
+
+<p align="center">
+  <img src="Docs/images/triage-screen.png" alt="Designated Driver's Triage screen: two issues waiting on triage, each with why it is listed, its labels and its latest comment; the first is picked, and its card opens below">
+</p>
 
 ## Getting started
 
@@ -90,7 +97,7 @@ gh auth login
 1. Download the zip from the [latest release](https://github.com/paulfilkin/designated-driver/releases/latest), unzip it and run `DesignatedDriver.exe`.  There is nothing to install.
 2. Status lists what the app needs and gives the command for anything missing.
 3. Press **Set up a repository**, choose where the repository comes from, read the plan, and press Start.
-4. From then on: Start work, Save and share, Submit, Review, Tidy up.
+4. Press **Load** for the repository.  From then on: Triage, Start work, Save and share, Submit, Review, Tidy up.
 
 [Getting started](Docs/Getting%20started.md) covers the first hour in more detail, including SSH aliases for machines with more than one GitHub account, and the board token.
 
@@ -129,12 +136,12 @@ The project is `DesignatedDriver\`.  Inside it, `Core\` holds the logic with no 
 
 ## Status
 
-Designated Driver is at version 0.x and in daily use on its own repository, which it set up itself.  It runs on Windows only, and is built for repositories on a personal GitHub account.  Bugs and ideas are welcome as [issues](https://github.com/paulfilkin/designated-driver/issues/new/choose).
+Designated Driver is at version 0.x and in daily use on its own repository, which it set up itself.  It runs on Windows only, and is built for repositories on a personal GitHub account.  Bugs and ideas are welcome as [issues](https://github.com/paulfilkin/designated-driver/issues/new/choose), and pull requests that follow [Contributing](CONTRIBUTING.md).
 
 ## Documentation
 
 - [Getting started](Docs/Getting%20started.md): what you need, signing in, the first repository, the screens, the board, the switches.
-- [Working with Git](Docs/Working%20with%20Git.md): the commands for each step of a change, for someone new to Git.
+- [Working with Git](Docs/Working%20with%20Git.md): the commands for each step of a change, for someone new to Git, and how to work with several pull requests open at once.
 - [The design](Docs/Designated%20Driver%20TDD.md): the technical design, and what was built from it.
 - [Contributing](CONTRIBUTING.md): how changes get in.
 
