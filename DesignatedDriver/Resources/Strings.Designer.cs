@@ -1324,8 +1324,14 @@ public static class Strings
     /// <summary>Stages every changed file and commits with this message</summary>
     public static string Save_CommitAllHelp => Get("Save_CommitAllHelp");
 
+    /// <summary>Commit is off while {0} file(s) are in conflict: a commit now would save the conflict m...</summary>
+    public static string Save_CommitConflicts => Get("Save_CommitConflicts");
+
     /// <summary>A short summary in the imperative (&quot;Add&quot;, &quot;Fix&quot;, &quot;Update&quot;), then detail if it helps. Br...</summary>
     public static string Save_CommitIntro => Get("Save_CommitIntro");
+
+    /// <summary>Commit is off while a merge is in progress. Fix a problem finishes it with the merge&apos;s ...</summary>
+    public static string Save_CommitMerging => Get("Save_CommitMerging");
 
     /// <summary>Commit is off on {0}: commits go on a branch, and reach {0} through a pull request. Fix...</summary>
     public static string Save_CommitOnMain => Get("Save_CommitOnMain");
@@ -1371,6 +1377,9 @@ public static class Strings
 
     /// <summary>renamed</summary>
     public static string Save_FileRenamed => Get("Save_FileRenamed");
+
+    /// <summary>Finish it in Fix a problem</summary>
+    public static string Save_FinishInFixProblem => Get("Save_FinishInFixProblem");
 
     /// <summary>Check what changed, run the self-test, commit, and push the branch to GitHub.</summary>
     public static string Save_Intro => Get("Save_Intro");

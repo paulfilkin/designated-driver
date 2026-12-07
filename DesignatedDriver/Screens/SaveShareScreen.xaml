@@ -72,6 +72,12 @@
                     <Button Content="{x:Static res:Strings.Save_OpenFixProblem}" Style="{StaticResource LinkButton}" HorizontalAlignment="Left" Margin="0,4,0,0" Click="OpenFixProblem_Click"
                             AutomationProperties.Name="{x:Static res:Strings.Save_OpenFixProblem}"/>
                 </StackPanel>
+                <!-- During a merge or with a file in conflict Commit is off; this says why and links to Fix a problem's Conflict card (issue 163). -->
+                <StackPanel x:Name="CommitMergingPanel" Margin="0,6,0,0" Visibility="Collapsed">
+                    <TextBlock x:Name="CommitMergingText" Style="{StaticResource HelperText}" TextWrapping="Wrap"/>
+                    <Button Content="{x:Static res:Strings.Save_FinishInFixProblem}" Style="{StaticResource LinkButton}" HorizontalAlignment="Left" Margin="0,4,0,0" Click="OpenFixProblem_Click"
+                            AutomationProperties.Name="{x:Static res:Strings.Save_FinishInFixProblem}"/>
+                </StackPanel>
             </StackPanel>
         </Border>
 
