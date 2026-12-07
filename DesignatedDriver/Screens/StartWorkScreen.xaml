@@ -118,6 +118,9 @@
                 <TextBox x:Name="BranchBox" Style="{StaticResource ModernTextBox}" FontFamily="Cascadia Mono, Consolas" TextChanged="BranchBox_TextChanged"
                          AutomationProperties.Name="{x:Static res:Strings.StartWork_BranchName}" AutomationProperties.HelpText="{x:Static res:Strings.StartWork_BranchNameHelp}"/>
                 <TextBlock x:Name="BranchNote" Style="{StaticResource HelperText}"/>
+                <!-- The picked issue is assigned to someone else, or isn't in the ready column: warnings, and Start stays on (issue 170). -->
+                <TextBlock x:Name="IssueNotes" Style="{StaticResource HelperText}" Foreground="{StaticResource WarningBrush}" TextWrapping="Wrap" Visibility="Collapsed"
+                           AutomationProperties.LiveSetting="Polite"/>
                 <TextBlock Text="{x:Static res:Strings.StartWork_WhatHappens}" Style="{StaticResource HelperText}" Margin="0,10,0,10"/>
                 <Button x:Name="StartButton" Content="{x:Static res:Strings.StartWork_Start}" Style="{StaticResource ModernButton}" HorizontalAlignment="Left" IsEnabled="False" Click="Start_Click"
                         AutomationProperties.Name="{x:Static res:Strings.StartWork_Start}" AutomationProperties.HelpText="{x:Static res:Strings.StartWork_WhatHappens}"/>

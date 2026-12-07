@@ -46,6 +46,7 @@ public static partial class SelfTestRunner
             UpstreamSyncChecks(Check);
             BranchSwitchChecks(Check);
             MergedBranchChecks(Check);
+            StartNotesChecks(Check);
             BranchUpdateChecks(Check);
             KeepBothChecks(Check);
             AfterMergeChecks(Check);

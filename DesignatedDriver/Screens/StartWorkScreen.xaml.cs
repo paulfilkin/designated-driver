@@ -228,9 +228,17 @@ public partial class StartWorkScreen : ScreenBase
         }
         BranchNote.Text = note;
         BranchNote.Foreground = UiHelpers.Brush(note.Length == 0 ? "TextTertiaryBrush" : "WarningBrush");
+        // Who else has the issue, and where its card is when that isn't the ready column (issue 170).
+        List<string> issueNotes = row is null ? [] : IssueNotesFor(row);
+        IssueNotes.Text = string.Join("\n", issueNotes);
+        IssueNotes.Visibility = issueNotes.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
         // Held only while an action runs: a load or the comments read gives way to the click (issue 141).
         StartButton.IsEnabled = row is not null && _clean && !LocalMain.HoldsStart(_mainAhead) && branch.Length > 0 && !Shell.IsActionRunning;
     }
+
+    /// <summary>The lines about the picked issue's assignees and column, under the branch name and in the confirmation (issue 170).</summary>
+    private List<string> IssueNotesFor(IssueRow row)
+        => StartNotes.Lines(row.Issue.Number, [.. row.Issue.Assignees.Select(a => a.Login)], Workspace.Login, _hasBoard, row.ProjectItemId is not null, row.BoardStatus, Repo.ReadyColumn);
 
     /// <summary>Start and Create issue were worked out while work ran; work them out again now it has ended (issue 141).</summary>
     public override void WorkEnded()
@@ -478,7 +486,7 @@ public partial class StartWorkScreen : ScreenBase
         var row = Selected;
         if (row is null) return;
         var branch = BranchBox.Text.Trim();
-        var message = string.Format(Strings.StartWork_Confirm, Repo.DefaultBranch, row.Issue.Number, branch);
+        var message = StartNotes.Confirm(string.Format(Strings.StartWork_Confirm, Repo.DefaultBranch, row.Issue.Number, branch), IssueNotesFor(row));
         if (!Shell.Confirm(message, Strings.StartWork_Start)) return;
 
         _ = Shell.RunAsync(async ct =>
