@@ -607,9 +607,38 @@ public partial class ReviewScreen : ScreenBase
         _ = Shell.RunAsync(async ct =>
         {
             await Workspace.GitHub.UpdateBranchAsync(pr.Number, ct);
-            Shell.Announce(string.Format(Strings.Review_DidUpdateBranch, pr.Number));
+            Shell.Announce(string.Format(await PullAfterUpdateAsync(pr.HeadRefName, ct), pr.Number));
             await RefreshAsync(ct);
         });
+    }
+
+    /// <summary>
+    /// The update pushed a merge commit to the branch on GitHub, so a copy checked out here is now behind it (issue
+    /// 165). With a clean working tree and no commits of its own it is fast-forwarded; otherwise the announcement
+    /// says it wasn't pulled and where the pull is. Returns the announcement's text. A branch that isn't checked out
+    /// here is left: the updater and Save and share bring it level when it is next used.
+    /// </summary>
+    private async Task<string> PullAfterUpdateAsync(string branch, CancellationToken ct)
+    {
+        try
+        {
+            var before = await Workspace.Git.StatusAsync(ct);
+            if (before.Branch != branch) return Strings.Review_DidUpdateBranch;
+            await Workspace.Git.FetchAsync(ct);
+            var status = await Workspace.Git.StatusAsync(ct);
+            if (UpstreamSync.PullsAfterUpdate(true, status.IsClean, status.AheadOfUpstream, status.BehindUpstream))
+            {
+                await Workspace.Git.FastForwardToOriginAsync(branch, ct);
+                return Strings.Review_DidUpdateBranchPulled;
+            }
+            return UpstreamSync.SaysNotPulled(true, status.IsClean, status.AheadOfUpstream, status.BehindUpstream) ? Strings.Review_DidUpdateBranchNotPulled : Strings.Review_DidUpdateBranch;
+        }
+        catch (Services.CommandFailedException ex)
+        {
+            // The update itself went through on GitHub; only the pull here didn't.
+            Workspace.Runner.Note(ex.Message);
+            return Strings.Review_DidUpdateBranchNotPulled;
+        }
     }
 
     /// <summary>Posts a comment naming the author and asking them to merge main into their branch; nothing is pushed (issue 96).</summary>

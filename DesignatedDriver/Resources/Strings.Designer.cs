@@ -1144,6 +1144,12 @@ public static class Strings
     /// <summary>Branch of #{0} updated from main; the checks run again.</summary>
     public static string Review_DidUpdateBranch => Get("Review_DidUpdateBranch");
 
+    /// <summary>Branch of #{0} updated from main; the checks run again. It wasn&apos;t pulled here, where th...</summary>
+    public static string Review_DidUpdateBranchNotPulled => Get("Review_DidUpdateBranchNotPulled");
+
+    /// <summary>Branch of #{0} updated from main and pulled here; the checks run again.</summary>
+    public static string Review_DidUpdateBranchPulled => Get("Review_DidUpdateBranchPulled");
+
     /// <summary>draft</summary>
     public static string Review_Draft => Get("Review_Draft");
 
@@ -1342,6 +1348,12 @@ public static class Strings
     /// <summary>Commit all {0} changed file(s) with the summary &quot;{1}&quot;? {2}</summary>
     public static string Save_ConfirmCommit => Get("Save_ConfirmCommit");
 
+    /// <summary>Merge {0} commit(s) from {1} into {2}?</summary>
+    public static string Save_ConfirmPull => Get("Save_ConfirmPull");
+
+    /// <summary>The branch has {0} commit(s) of its own that GitHub doesn&apos;t have, so this makes a merge...</summary>
+    public static string Save_ConfirmPullMerge => Get("Save_ConfirmPullMerge");
+
     /// <summary>Push {0} commit(s) to {1}?</summary>
     public static string Save_ConfirmPush => Get("Save_ConfirmPush");
 
@@ -1359,6 +1371,9 @@ public static class Strings
 
     /// <summary>(No differences to show. The file may be staged already, or binary.)</summary>
     public static string Save_EmptyDiff => Get("Save_EmptyDiff");
+
+    /// <summary>Couldn&apos;t fetch, so what GitHub has on this branch may be out of date: {0}</summary>
+    public static string Save_FetchFailed => Get("Save_FetchFailed");
 
     /// <summary>added</summary>
     public static string Save_FileAdded => Get("Save_FileAdded");
@@ -1414,11 +1429,38 @@ public static class Strings
     /// <summary>Move them in Fix a problem</summary>
     public static string Save_OpenFixProblem => Get("Save_OpenFixProblem");
 
+    /// <summary>Pull from GitHub</summary>
+    public static string Save_PullButton => Get("Save_PullButton");
+
+    /// <summary>The pull stopped on a conflict. Fix a problem&apos;s Conflict card finishes it.</summary>
+    public static string Save_PullConflict => Get("Save_PullConflict");
+
+    /// <summary>Commit your {0} changed file(s) first: the pull is off with uncommitted changes.</summary>
+    public static string Save_PullDirty => Get("Save_PullDirty");
+
+    /// <summary>Pulled {0} commit(s) from GitHub into {1}.</summary>
+    public static string Save_Pulled => Get("Save_Pulled");
+
+    /// <summary>Runs git fetch, then git merge of the branch&apos;s copy on GitHub</summary>
+    public static string Save_PullHelp => Get("Save_PullHelp");
+
+    /// <summary>Nothing to pull: {0} has everything GitHub has.</summary>
+    public static string Save_PullNothing => Get("Save_PullNothing");
+
     /// <summary>Push</summary>
     public static string Save_Push => Get("Save_Push");
 
     /// <summary>{0} commit(s) are waiting to be pushed to {1}.</summary>
     public static string Save_PushAhead => Get("Save_PushAhead");
+
+    /// <summary>GitHub has {0} commit(s) on {1} that this branch doesn&apos;t have.</summary>
+    public static string Save_PushBehind => Get("Save_PushBehind");
+
+    /// <summary>GitHub has {0} commit(s) on {1} that this branch doesn&apos;t have, so nothing was pushed. P...</summary>
+    public static string Save_PushBehindRefused => Get("Save_PushBehindRefused");
+
+    /// <summary>Push is off until they are pulled: Git refuses a push to a branch whose copy on GitHub ...</summary>
+    public static string Save_PushBehindWhy => Get("Save_PushBehindWhy");
 
     /// <summary>Push to GitHub</summary>
     public static string Save_PushButton => Get("Save_PushButton");
@@ -1431,6 +1473,9 @@ public static class Strings
 
     /// <summary>Sends your commits to GitHub</summary>
     public static string Save_PushHelp => Get("Save_PushHelp");
+
+    /// <summary>No commits are waiting to be pushed.</summary>
+    public static string Save_PushNoneWaiting => Get("Save_PushNoneWaiting");
 
     /// <summary>Push is off on {0}: {0} takes changes only through a pull request. Fix a problem moves ...</summary>
     public static string Save_PushOnMain => Get("Save_PushOnMain");
@@ -2845,6 +2890,9 @@ public static class Strings
     /// <summary>This branch is {0} commit(s) behind {1}. Update it first, so the pull request starts cu...</summary>
     public static string Submit_Behind => Get("Submit_Behind");
 
+    /// <summary>GitHub has {0} commit(s) on {1} that this branch doesn&apos;t have, so nothing was pushed an...</summary>
+    public static string Submit_BehindGitHub => Get("Submit_BehindGitHub");
+
     /// <summary>Description</summary>
     public static string Submit_Body => Get("Submit_Body");
 
@@ -3070,6 +3118,9 @@ public static class Strings
     /// <summary>{0}: {1} merged in and pushed.</summary>
     public static string Tidy_UpdatedBranch => Get("Tidy_UpdatedBranch");
 
+    /// <summary>{0}: left as it was. It has {1} commit(s) that GitHub doesn&apos;t have, and GitHub has {2} ...</summary>
+    public static string Tidy_UpdateDiverged => Get("Tidy_UpdateDiverged");
+
     /// <summary>{0}: {1} merged in and pushed. Both sides only added lines in {2}, so both were kept, {...</summary>
     public static string Tidy_UpdatedKeptBoth => Get("Tidy_UpdatedKeptBoth");
 
@@ -3099,6 +3150,9 @@ public static class Strings
 
     /// <summary>The branch isn&apos;t in this clone, so it can&apos;t be updated here.</summary>
     public static string Tidy_UpdateNotInClone => Get("Tidy_UpdateNotInClone");
+
+    /// <summary>{0} commit(s) were picked up from the branch&apos;s copy on GitHub first.</summary>
+    public static string Tidy_UpdatePickedUp => Get("Tidy_UpdatePickedUp");
 
     /// <summary>Update ticked branches</summary>
     public static string Tidy_UpdateTicked => Get("Tidy_UpdateTicked");

@@ -43,6 +43,7 @@ public static partial class SelfTestRunner
             MoveFromMainChecks(Check);
             LocalMainChecks(Check);
             SaveShareRuleChecks(Check);
+            UpstreamSyncChecks(Check);
             BranchUpdateChecks(Check);
             KeepBothChecks(Check);
             AfterMergeChecks(Check);

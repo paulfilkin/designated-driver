@@ -69,6 +69,25 @@ public sealed partial class GitService(ICommandRunner runner, Func<string> repos
         return r.Succeeded && int.TryParse(r.StandardOutput.Trim(), out var n) ? n : 0;
     }
 
+    /// <summary>
+    /// A local branch against its own copy on origin (issue 165): the commits it has that origin's lacks, and the
+    /// other way round. Level when either can't be read, such as a branch never pushed. Call FetchAsync first.
+    /// </summary>
+    public async Task<AheadBehind> UpstreamDistanceAsync(string branch, CancellationToken ct)
+    {
+        var r = await RunAsync(ct, "rev-list", "--left-right", "--count", $"refs/heads/{branch}...refs/remotes/origin/{branch}").ConfigureAwait(false);
+        return r.Succeeded ? AheadBehind.Parse(r.StandardOutput) : new AheadBehind(0, 0);
+    }
+
+    /// <summary>Brings the checked-out branch level with origin's copy, and fails rather than merge when it has commits of its own.</summary>
+    public Task FastForwardToOriginAsync(string branch, CancellationToken ct) => MustAsync(ct, "merge", "--ff-only", $"origin/{branch}");
+
+    /// <summary>
+    /// Save and share's pull (issue 165): merges the branch's upstream, as git status names it, into the checked-out
+    /// branch. A fast-forward when the branch has no commits of its own, a merge commit otherwise; never a rebase.
+    /// </summary>
+    public Task MergeUpstreamAsync(string upstream, CancellationToken ct) => MustAsync(ct, "merge", upstream);
+
     public Task SwitchAsync(string branch, CancellationToken ct) => MustAsync(ct, "switch", branch);
 
     public Task PullAsync(CancellationToken ct) => MustAsync(ct, "pull");

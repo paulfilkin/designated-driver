@@ -25,8 +25,31 @@ public partial class SaveShareScreen : ScreenBase
 
     private void Refresh_Click(object sender, RoutedEventArgs e) => _ = Shell.RunRefreshAsync(RefreshAsync);
 
+    /// <summary>
+    /// Set while an action reloads the screen: nothing on GitHub changed between its steps, so the fetch is left out
+    /// and a commit stays quick (issue 165).
+    /// </summary>
+    private bool _skipFetch;
+
+    /// <summary>Reloads from what has already been fetched, for the reloads inside Commit, Push and Pull.</summary>
+    private async Task ReloadLocalAsync(CancellationToken ct)
+    {
+        _skipFetch = true;
+        try { await RefreshAsync(ct); }
+        finally { _skipFetch = false; }
+    }
+
+    /// <summary>Fetches, so the status counts the branch against what GitHub has now. A failure is noted and the screen still loads.</summary>
+    private async Task FetchQuietlyAsync(CancellationToken ct)
+    {
+        try { await Workspace.Git.FetchAsync(ct); }
+        catch (CommandFailedException ex) { Workspace.Runner.Note(string.Format(Strings.Save_FetchFailed, ex.Message)); }
+    }
+
     protected override async Task LoadAsync(CancellationToken ct)
     {
+        // On arrival and on Refresh the branch is counted against GitHub's copy as it is now (issue 165).
+        if (!_skipFetch) await FetchQuietlyAsync(ct);
         _status = await Workspace.Git.StatusAsync(ct);
         // A merge with every file resolved shows no conflict in the status, so Git is asked as well (issue 163).
         _mergeInProgress = await Workspace.Git.IsMergeInProgressAsync(ct);
@@ -47,15 +70,26 @@ public partial class SaveShareScreen : ScreenBase
             PushStatusText.Text = string.Format(Strings.Save_PushFirstTime, _status.Branch);
         else if (_status.AheadOfUpstream > 0)
             PushStatusText.Text = string.Format(Strings.Save_PushAhead, _status.AheadOfUpstream, _status.Upstream);
+        else if (UpstreamSync.HoldsPush(_status.BehindUpstream))
+            // Nothing to push, and not up to date either: the line under the button counts what GitHub has (issue 165).
+            PushStatusText.Text = Strings.Save_PushNoneWaiting;
         else
             PushStatusText.Text = string.Format(Strings.Save_PushUpToDate, _status.Upstream);
-        PushButton.IsEnabled = SaveShareRules.CanPush(onMain, _status.HasUpstream, _status.AheadOfUpstream);
+        PushButton.IsEnabled = SaveShareRules.CanPush(onMain, _status.HasUpstream, _status.AheadOfUpstream, _status.BehindUpstream);
         // On the default branch the card and the disabled button's help text both say why Push is off (issue 156).
         bool pushOnMain = SaveShareRules.ShowsPushOnMain(onMain, _status.AheadOfUpstream);
         var pushOnMainText = string.Format(Strings.Save_PushOnMain, Repo.DefaultBranch);
         PushOnMainPanel.Visibility = pushOnMain ? Visibility.Visible : Visibility.Collapsed;
         PushOnMainText.Text = pushOnMainText;
-        AutomationProperties.SetHelpText(PushButton, pushOnMain ? pushOnMainText : Strings.Save_PushHelp);
+        // GitHub's copy of the branch has commits it lacks: the card counts them, Push is off with the reason, and
+        // Pull from GitHub merges them in, off itself with uncommitted changes or during a merge (issue 165).
+        bool showsPull = SaveShareRules.ShowsPull(onMain, _status.HasUpstream, _status.BehindUpstream);
+        var behindText = showsPull ? BehindReason() : "";
+        PushBehindPanel.Visibility = showsPull ? Visibility.Visible : Visibility.Collapsed;
+        PushBehindText.Text = behindText;
+        PullButton.IsEnabled = SaveShareRules.CanPull(showsPull, _status.IsClean, Merging);
+        AutomationProperties.SetHelpText(PullButton, !showsPull || PullButton.IsEnabled ? Strings.Save_PullHelp : PullOffReason());
+        AutomationProperties.SetHelpText(PushButton, pushOnMain ? pushOnMainText : showsPull ? behindText : Strings.Save_PushHelp);
         UpdateMessageChecks();
 
         // The navigation's badge: uncommitted files plus commits not yet pushed (issue 114).
@@ -208,6 +242,16 @@ public partial class SaveShareScreen : ScreenBase
         return conflicted > 0 ? string.Format(Strings.Save_CommitConflicts, conflicted) : Strings.Save_CommitMerging;
     }
 
+    /// <summary>What the Push card says while GitHub's copy of the branch has commits it lacks, and why the pull is off when it is (issue 165).</summary>
+    private string BehindReason()
+    {
+        var text = string.Format(Strings.Save_PushBehind, _status.BehindUpstream, _status.Upstream) + " " + Strings.Save_PushBehindWhy;
+        return SaveShareRules.CanPull(true, _status.IsClean, Merging) ? text : text + " " + PullOffReason();
+    }
+
+    /// <summary>Why Pull from GitHub is off: a merge to finish first, or uncommitted changes to commit first.</summary>
+    private string PullOffReason() => Merging ? MergingReason() : string.Format(Strings.Save_PullDirty, _status.Changes.Count);
+
     private void OpenFixProblem_Click(object sender, RoutedEventArgs e) => Shell.Navigate(Screen.FixProblem);
 
     private void Commit_Click(object sender, RoutedEventArgs e)
@@ -229,7 +273,7 @@ public partial class SaveShareScreen : ScreenBase
         {
             // Read again before anything is staged: a merge started outside the tool since the screen loaded would
             // be committed with its markers (issue 163). The reload turns Commit off and shows the line as well.
-            await RefreshAsync(ct);
+            await ReloadLocalAsync(ct);
             if (Merging) throw new InvalidOperationException(MergingReason());
 
             await Workspace.Git.AddAllAsync(ct);
@@ -237,7 +281,7 @@ public partial class SaveShareScreen : ScreenBase
             SummaryBox.Clear();
             DetailBox.Clear();
             Shell.Announce(string.Format(Strings.Save_Committed, summary));
-            await RefreshAsync(ct);
+            await ReloadLocalAsync(ct);
         });
     }
 
@@ -253,9 +297,57 @@ public partial class SaveShareScreen : ScreenBase
 
         _ = Shell.RunAsync(async ct =>
         {
+            // Counted again against GitHub's copy as it is now: a push to a branch that has commits this one lacks is
+            // refused by Git, so it is refused here first, with the reason and the pull on show (issue 165).
+            if (!first)
+            {
+                await FetchQuietlyAsync(ct);
+                await ReloadLocalAsync(ct);
+                if (UpstreamSync.HoldsPush(_status.BehindUpstream))
+                    throw new InvalidOperationException(string.Format(Strings.Save_PushBehindRefused, _status.BehindUpstream, _status.Upstream));
+            }
             await Workspace.Git.PushAsync(_status.Branch, first, ct);
             Shell.Announce(string.Format(Strings.Save_Pushed, _status.Branch));
-            await RefreshAsync(ct);
+            await ReloadLocalAsync(ct);
+        });
+    }
+
+    // Pull (issue 165)
+
+    /// <summary>
+    /// Merges the commits GitHub's copy of the branch has into it: a fast-forward when the branch has none of its
+    /// own, a merge commit otherwise. A conflict stops the merge, and Commit's line then sends the user to Fix a
+    /// problem's Conflict card.
+    /// </summary>
+    private void Pull_Click(object sender, RoutedEventArgs e)
+    {
+        var message = string.Format(Strings.Save_ConfirmPull, _status.BehindUpstream, _status.Upstream, _status.Branch);
+        if (_status.AheadOfUpstream > 0) message += "\n\n" + string.Format(Strings.Save_ConfirmPullMerge, _status.AheadOfUpstream);
+        if (!Shell.Confirm(message, Strings.Save_PullButton)) return;
+
+        _ = Shell.RunAsync(async ct =>
+        {
+            // Read again before anything is merged: the branch, its changes or GitHub's copy may have moved.
+            await FetchQuietlyAsync(ct);
+            await ReloadLocalAsync(ct);
+            bool onMain = _status.Branch == Repo.DefaultBranch;
+            bool showsPull = SaveShareRules.ShowsPull(onMain, _status.HasUpstream, _status.BehindUpstream);
+            if (!showsPull) { Shell.Announce(string.Format(Strings.Save_PullNothing, _status.Branch)); return; }
+            if (!SaveShareRules.CanPull(showsPull, _status.IsClean, Merging)) throw new InvalidOperationException(PullOffReason());
+
+            int pulled = _status.BehindUpstream;
+            var branch = _status.Branch;
+            try
+            {
+                await Workspace.Git.MergeUpstreamAsync(_status.Upstream, ct);
+                Shell.Announce(string.Format(Strings.Save_Pulled, pulled, branch));
+            }
+            catch (CommandFailedException)
+            {
+                if (!await Workspace.Git.IsMergeInProgressAsync(ct)) throw;
+                Shell.Announce(Strings.Save_PullConflict);
+            }
+            await ReloadLocalAsync(ct);
         });
     }
 }

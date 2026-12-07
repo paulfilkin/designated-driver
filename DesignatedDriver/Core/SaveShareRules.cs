@@ -5,8 +5,9 @@ namespace DesignatedDriver.Core;
 /// commit there can't be pushed: Push is off on it and the convention's pre-push hook refuses it. A line under the
 /// button points to Fix a problem, whose card moves the changes to a new branch. Push says the same when the default
 /// branch has commits GitHub lacks (issue 156). Commit is also off during a merge or with a file in conflict, on any
-/// branch (issue 163): it stages everything, which marks a conflicted file resolved and commits its markers. Pure,
-/// so the self-test covers it.
+/// branch (issue 163): it stages everything, which marks a conflicted file resolved and commits its markers. Push
+/// is off while GitHub's copy of the branch has commits it lacks, and a pull is offered (issue 165). Pure, so the
+/// self-test covers it.
 /// </summary>
 public static class SaveShareRules
 {
@@ -28,8 +29,24 @@ public static class SaveShareRules
     /// </summary>
     public static bool ShowsCommitMerging(bool mergeInProgress, bool hasConflicts) => mergeInProgress || hasConflicts;
 
-    /// <summary>Push is on for a branch not on GitHub yet or with commits waiting, and never on the default branch.</summary>
-    public static bool CanPush(bool onMain, bool hasUpstream, int aheadOfUpstream) => !onMain && (!hasUpstream || aheadOfUpstream > 0);
+    /// <summary>
+    /// Push is on for a branch not on GitHub yet or with commits waiting, never on the default branch, and never while
+    /// GitHub's copy of the branch has commits it lacks (issue 165): Git would refuse the push.
+    /// </summary>
+    public static bool CanPush(bool onMain, bool hasUpstream, int aheadOfUpstream, int behindUpstream)
+        => !onMain && (!hasUpstream || (aheadOfUpstream > 0 && !UpstreamSync.HoldsPush(behindUpstream)));
+
+    /// <summary>
+    /// The line under Push that counts the commits GitHub has and the branch lacks, with Pull from GitHub, shows on a
+    /// branch other than the default that is behind its upstream (issue 165). The default branch is pulled from Tidy up.
+    /// </summary>
+    public static bool ShowsPull(bool onMain, bool hasUpstream, int behindUpstream) => !onMain && hasUpstream && UpstreamSync.HoldsPush(behindUpstream);
+
+    /// <summary>
+    /// Pull from GitHub is on when its line shows, with nothing uncommitted and no merge in progress: the pull is a
+    /// merge, and a conflict in it mustn't mix with uncommitted work.
+    /// </summary>
+    public static bool CanPull(bool showsPull, bool clean, bool merging) => showsPull && clean && !merging;
 
     /// <summary>
     /// The line under Push, with its link to Fix a problem, shows on the default branch when it has commits waiting
