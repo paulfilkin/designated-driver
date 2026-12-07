@@ -58,6 +58,17 @@ public sealed partial class GitService(ICommandRunner runner, Func<string> repos
         return r.Succeeded ? AheadBehind.Parse(r.StandardOutput) : new AheadBehind(0, 0);
     }
 
+    /// <summary>
+    /// The commits the local default branch has that origin's copy lacks, counted from any branch (issue 164). Nought
+    /// when either can't be read, such as a repository with no origin yet. It needs no fetch: a commit that is only
+    /// on the local branch is not on origin's, however old the local copy of origin's is.
+    /// </summary>
+    public async Task<int> DefaultBranchAheadAsync(string defaultBranch, CancellationToken ct)
+    {
+        var r = await RunAsync(ct, "rev-list", "--count", $"origin/{defaultBranch}..refs/heads/{defaultBranch}").ConfigureAwait(false);
+        return r.Succeeded && int.TryParse(r.StandardOutput.Trim(), out var n) ? n : 0;
+    }
+
     public Task SwitchAsync(string branch, CancellationToken ct) => MustAsync(ct, "switch", branch);
 
     public Task PullAsync(CancellationToken ct) => MustAsync(ct, "pull");

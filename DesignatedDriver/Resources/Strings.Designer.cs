@@ -610,6 +610,9 @@ public static class Strings
     /// <summary>Keep both sides of {0}, {1}&apos;s first</summary>
     public static string Fix_KeepBothFor => Get("Fix_KeepBothFor");
 
+    /// <summary>{0} commit(s) on {1} that origin/{1} doesn&apos;t have.</summary>
+    public static string Fix_MainAhead => Get("Fix_MainAhead");
+
     /// <summary>{0} still has conflict markers at line(s) {1}. Resolve them and save the file first.</summary>
     public static string Fix_MarkersRemain => Get("Fix_MarkersRemain");
 
@@ -2485,6 +2488,9 @@ public static class Strings
     /// <summary>Go to Save and share</summary>
     public static string StartWork_GoToSaveAndShare => Get("StartWork_GoToSaveAndShare");
 
+    /// <summary>Go to Tidy up</summary>
+    public static string StartWork_GoToTidyUp => Get("StartWork_GoToTidyUp");
+
     /// <summary>Pick an issue from the board&apos;s Todo column. The tool gets the latest main, assigns the ...</summary>
     public static string StartWork_Intro => Get("StartWork_Intro");
 
@@ -2496,6 +2502,15 @@ public static class Strings
 
     /// <summary>Issue #{0} isn&apos;t on the board, so there was no card to move.</summary>
     public static string StartWork_IssueNotOnBoard => Get("StartWork_IssueNotOnBoard");
+
+    /// <summary>Your local {0} has {1} commit(s) that GitHub doesn&apos;t have, so new work can&apos;t start yet:...</summary>
+    public static string StartWork_MainAhead => Get("StartWork_MainAhead");
+
+    /// <summary>You are on {0}. Switch to {1} from Tidy up, which doesn&apos;t pull while {1} has these comm...</summary>
+    public static string StartWork_MainAheadElsewhere => Get("StartWork_MainAheadElsewhere");
+
+    /// <summary>Move them to a branch of their own from Fix a problem. Your {0} then matches GitHub again.</summary>
+    public static string StartWork_MainAheadOnMain => Get("StartWork_MainAheadOnMain");
 
     /// <summary>No board is known for this repository, so all open issues are shown. Set-up creates one...</summary>
     public static string StartWork_NoBoard => Get("StartWork_NoBoard");
@@ -2541,6 +2556,9 @@ public static class Strings
 
     /// <summary>Start work on this issue</summary>
     public static string StartWork_Start => Get("StartWork_Start");
+
+    /// <summary>Your local {0} has {1} commit(s) that GitHub doesn&apos;t have, so nothing was started. Refr...</summary>
+    public static string StartWork_StillAhead => Get("StartWork_StillAhead");
 
     /// <summary>There are uncommitted changes, so nothing was started. Refresh and try again.</summary>
     public static string StartWork_StillDirty => Get("StartWork_StillDirty");
@@ -2971,6 +2989,12 @@ public static class Strings
     /// <summary>After a merge: back to main, pull the merged result, bring main into your other open br...</summary>
     public static string Tidy_Intro => Get("Tidy_Intro");
 
+    /// <summary>Your local {0} has {1} commit(s) that GitHub doesn&apos;t have, so the pull is off: it could...</summary>
+    public static string Tidy_MainAhead => Get("Tidy_MainAhead");
+
+    /// <summary>You are on {0}. Your local {1} has {2} commit(s) that GitHub doesn&apos;t have, so the butto...</summary>
+    public static string Tidy_MainAheadElsewhere => Get("Tidy_MainAheadElsewhere");
+
     /// <summary>Back to main</summary>
     public static string Tidy_MainCard => Get("Tidy_MainCard");
 
@@ -3012,6 +3036,15 @@ public static class Strings
 
     /// <summary>On {0} with the latest code.</summary>
     public static string Tidy_SwitchedAndPulled => Get("Tidy_SwitchedAndPulled");
+
+    /// <summary>On {0}, with nothing pulled: it has {1} commit(s) that GitHub doesn&apos;t have.</summary>
+    public static string Tidy_SwitchedOnly => Get("Tidy_SwitchedOnly");
+
+    /// <summary>Switch to {0}</summary>
+    public static string Tidy_SwitchOnly => Get("Tidy_SwitchOnly");
+
+    /// <summary>Runs git switch {0}, with no git pull</summary>
+    public static string Tidy_SwitchOnlyHelp => Get("Tidy_SwitchOnlyHelp");
 
     /// <summary>Tidy up</summary>
     public static string Tidy_Title => Get("Tidy_Title");

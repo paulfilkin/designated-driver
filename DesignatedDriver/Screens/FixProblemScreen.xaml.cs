@@ -93,9 +93,12 @@ public partial class FixProblemScreen : ScreenBase
         int conflicted = _status.Changes.Count(c => c.IsConflict);
         if (conflicted > 0) lines.Add(string.Format(Strings.Fix_Conflicted, conflicted));
         if (!OnMain) lines.Add(string.Format(Strings.Fix_AheadBehind, _aheadBehind.Ahead, _aheadBehind.Behind, Repo.DefaultBranch));
+        // Commits on the default branch that origin's lacks need the move card below, so the summary counts them (issue 164).
+        bool mainAhead = LocalMain.ShowsInSummary(OnMain, _aheadBehind.Ahead);
+        if (mainAhead) lines.Add(string.Format(Strings.Fix_MainAhead, _aheadBehind.Ahead, Repo.DefaultBranch));
         if (_pullRequest is not null) lines.Add(string.Format(Strings.Fix_HasPullRequest, _pullRequest.Number));
 
-        bool anything = conflicted > 0 || (OnMain && !_status.IsClean) || (!OnMain && _aheadBehind.Behind > 0);
+        bool anything = conflicted > 0 || (OnMain && !_status.IsClean) || mainAhead || (!OnMain && _aheadBehind.Behind > 0);
         if (!anything && _status.IsClean) lines.Add(Strings.Fix_NothingWrong);
         SituationText.Text = string.Join("\n", lines);
         SituationNotice.Style = (Style)FindResource(conflicted > 0 ? "DangerNoticeStyle" : anything ? "WarningNoticeStyle" : "NoticeStyle");
