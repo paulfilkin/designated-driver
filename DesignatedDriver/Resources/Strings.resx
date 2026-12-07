@@ -690,15 +690,25 @@ Delete all three marker lines and keep the lines you want.</value></data>
   <data name="Fix_ConfirmAbort" xml:space="preserve"><value>Abandon the merge? The branch goes back to before the update, and conflict edits made so far are lost.</value></data>
   <data name="Fix_DidAbort" xml:space="preserve"><value>Merge abandoned; the branch is back to before the update.</value></data>
   <data name="Fix_MoveCard" xml:space="preserve"><value>Changes made on main</value></data>
-  <data name="Fix_MoveIntro" xml:space="preserve"><value>Changes belong on a branch: main is protected, so a push from it is refused. Moving them to a new branch keeps every change; only the branch changes.</value></data>
+  <data name="Fix_MoveIntro" xml:space="preserve"><value>Changes and commits belong on a branch: main is protected, so a push from it is refused. Moving them to a new branch keeps every change and commit; only the branch changes.</value></data>
   <data name="Fix_MoveNotOnMain" xml:space="preserve"><value>You are on {0}, not {1}, so this doesn't apply.</value></data>
-  <data name="Fix_MoveNoChanges" xml:space="preserve"><value>You are on {0} with no changes, so there is nothing to move. Start work from an issue instead.</value></data>
+  <data name="Fix_MoveNoChanges" xml:space="preserve"><value>You are on {0} with no changes and no commits that GitHub doesn't have, so there is nothing to move. Start work from an issue instead.</value></data>
+  <data name="Fix_MoveMerging" xml:space="preserve"><value>A merge or a conflict is under way. Finish or abandon it on the Conflict card first.</value></data>
+  <data name="Fix_MoveFiles" xml:space="preserve"><value>{0} changed file(s) move to the new branch.</value></data>
+  <data name="Fix_MoveCommits" xml:space="preserve"><value>{0} commit(s) that origin/{1} doesn't have move to the new branch, and your {1} goes back to match origin/{1}:</value></data>
   <data name="Fix_BranchNameLabel" xml:space="preserve"><value>New branch name</value></data>
   <data name="Fix_BranchNameHint" xml:space="preserve"><value>feature/, fix/ or docs/, then the issue number and a few words, for example fix/7-login-fails.</value></data>
   <data name="Fix_Move" xml:space="preserve"><value>Move the changes to the new branch</value></data>
-  <data name="Fix_MoveHelp" xml:space="preserve"><value>Runs git switch -c with the name; the changes come along</value></data>
+  <data name="Fix_MoveHelp" xml:space="preserve"><value>Runs git switch -c with the name, so the changes and commits come along, then puts main back to match GitHub's when commits moved</value></data>
   <data name="Fix_ConfirmMove" xml:space="preserve"><value>Create branch {0} and move the {1} changed file(s) to it?</value></data>
+  <data name="Fix_ConfirmMoveCommits" xml:space="preserve"><value>Create branch {0} and move these {1} commit(s) to it?
+
+{2}
+
+Your local {3} is then put back to match origin/{3}. Nothing on GitHub changes.</value></data>
+  <data name="Fix_ConfirmMoveFilesToo" xml:space="preserve"><value>The {0} changed file(s) move too.</value></data>
   <data name="Fix_DidMove" xml:space="preserve"><value>Changes are now on {0}. Commit them on Save and share.</value></data>
+  <data name="Fix_DidMoveCommits" xml:space="preserve"><value>Your commits are now on {0}, and {1} matches origin/{1} again. Carry on from Save and share.</value></data>
   <data name="Fix_DiscardCard" xml:space="preserve"><value>Throw changes away</value></data>
   <data name="Fix_DiscardIntro" xml:space="preserve"><value>Puts the ticked files back to the last commit. New files are deleted. This can't be undone.</value></data>
   <data name="Fix_DiscardNone" xml:space="preserve"><value>There are no changes to throw away.</value></data>

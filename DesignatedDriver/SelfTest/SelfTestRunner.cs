@@ -40,6 +40,7 @@ public static partial class SelfTestRunner
             BypassSettingChecks(Check);
             MergeRereadChecks(Check);
             FixProblemChecks(Check);
+            MoveFromMainChecks(Check);
             BranchUpdateChecks(Check);
             KeepBothChecks(Check);
             AfterMergeChecks(Check);

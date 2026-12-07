@@ -64,6 +64,19 @@ public sealed partial class GitService(ICommandRunner runner, Func<string> repos
 
     public Task CreateBranchAsync(string branch, CancellationToken ct) => MustAsync(ct, "switch", "-c", branch);
 
+    /// <summary>git branch -f: puts a branch that isn't checked out back to match origin's copy.</summary>
+    public Task ResetBranchToOriginAsync(string branch, CancellationToken ct) => MustAsync(ct, "branch", "-f", branch, $"origin/{branch}");
+
+    /// <summary>
+    /// Fix a problem's move (issue 157): a new branch from HEAD, which takes uncommitted changes and unpushed commits
+    /// with it, then, when commits moved, the default branch put back to match origin's.
+    /// </summary>
+    public async Task MoveToNewBranchAsync(string branch, string defaultBranch, bool resetDefault, CancellationToken ct)
+    {
+        await CreateBranchAsync(branch, ct).ConfigureAwait(false);
+        if (resetDefault) await ResetBranchToOriginAsync(defaultBranch, ct).ConfigureAwait(false);
+    }
+
     public async Task<bool> IsValidBranchNameAsync(string branch, CancellationToken ct)
     {
         if (string.IsNullOrWhiteSpace(branch)) return false;
