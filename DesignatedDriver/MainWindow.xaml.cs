@@ -416,6 +416,13 @@ public partial class MainWindow : Window, IShell
         return Dialog(dialog.ShowDialog) == true;
     }
 
+    /// <summary>Start work with its New issue card open, for changes that have no issue yet (issue 168).</summary>
+    public void NavigateToNewIssue()
+    {
+        Navigate(Screen.StartWork);
+        if (_screens.TryGetValue(Screen.StartWork, out var view) && view is StartWorkScreen startWork) startWork.OpenNewIssue();
+    }
+
     /// <summary>Scan a particular repository: shows the Scan screen with that target chosen.</summary>
     public void NavigateToScan(string? folder, string ownerAndName)
     {

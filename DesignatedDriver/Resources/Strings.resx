@@ -350,7 +350,7 @@ Replace them with GitHub's values? No keeps yours.</value></data>
   <data name="StartWork_BranchName" xml:space="preserve"><value>Branch name</value></data>
   <data name="StartWork_BranchNameHelp" xml:space="preserve"><value>Built from the issue's labels, number and title. You can change it before the branch is created.</value></data>
   <data name="StartWork_BranchEmpty" xml:space="preserve"><value>Give the branch a name.</value></data>
-  <data name="StartWork_BranchConvention" xml:space="preserve"><value>Branch names are feature/, fix/ or docs/, then the issue number and a short name, for example feature/42-feedback-export.</value></data>
+  <data name="StartWork_BranchConvention" xml:space="preserve"><value>Branch names are feature/, fix/, docs/ or chore/, then the issue number and a short name, for example feature/42-feedback-export.</value></data>
   <data name="StartWork_BranchWrongIssue" xml:space="preserve"><value>The branch name should carry the issue number {0}.</value></data>
   <data name="StartWork_BranchInvalid" xml:space="preserve"><value>Git doesn't accept "{0}" as a branch name.</value></data>
   <data name="StartWork_BranchExists" xml:space="preserve"><value>A local branch called {0} already exists.</value></data>
@@ -482,6 +482,7 @@ Go ahead?</value></data>
   <data name="Submit_Existing" xml:space="preserve"><value>Pull request #{0} is already open for this branch: {1}</value></data>
   <data name="Submit_PullRequest" xml:space="preserve"><value>Pull request</value></data>
   <data name="Submit_FromBranch" xml:space="preserve"><value>From {0} into {1}</value></data>
+  <data name="Submit_BranchName" xml:space="preserve"><value>{0} Guard fails a pull request from a branch named otherwise. git branch -m with a new name renames this one.</value></data>
   <data name="Submit_IssueNumber" xml:space="preserve"><value>Issue</value></data>
   <data name="Submit_IssueNumberHelp" xml:space="preserve"><value>The issue this pull request closes, read from the branch name</value></data>
   <data name="Submit_IssueNotFound" xml:space="preserve"><value>Issue #{0} couldn't be read. Check the number.</value></data>
@@ -750,7 +751,9 @@ Delete all three marker lines and keep the lines you want.</value></data>
   <data name="Fix_MoveFiles" xml:space="preserve"><value>{0} changed file(s) move to the new branch.</value></data>
   <data name="Fix_MoveCommits" xml:space="preserve"><value>{0} commit(s) that origin/{1} doesn't have move to the new branch, and your {1} goes back to match origin/{1}:</value></data>
   <data name="Fix_BranchNameLabel" xml:space="preserve"><value>New branch name</value></data>
-  <data name="Fix_BranchNameHint" xml:space="preserve"><value>feature/, fix/ or docs/, then the issue number and a few words, for example fix/7-login-fails.</value></data>
+  <data name="Fix_BranchNameHint" xml:space="preserve"><value>feature/, fix/, docs/ or chore/, then the issue number and a few words, for example fix/7-login-fails.</value></data>
+  <data name="Fix_MoveNoIssue" xml:space="preserve"><value>No issue for these changes yet?</value></data>
+  <data name="Fix_MoveWriteIssue" xml:space="preserve"><value>Write one on Start work</value></data>
   <data name="Fix_Move" xml:space="preserve"><value>Move the changes to the new branch</value></data>
   <data name="Fix_MoveHelp" xml:space="preserve"><value>Runs git switch -c with the name, so the changes and commits come along, then puts main back to match GitHub's when commits moved</value></data>
   <data name="Fix_ConfirmMove" xml:space="preserve"><value>Create branch {0} and move the {1} changed file(s) to it?</value></data>

@@ -96,6 +96,11 @@ public partial class SubmitScreen : ScreenBase
         ChecksCard.Visibility = Visibility.Collapsed;
         if (onMain) return;
 
+        // A name Guard would fail the pull request for is said here, while the branch can still be renamed (issue 168).
+        bool nameNote = BranchNames.ShowsConventionNote(_status.Branch, OwnConventions.HoldsBranchNames(Workspace.Manifest, Repo));
+        BranchNameNote.Text = nameNote ? string.Format(Strings.Submit_BranchName, Strings.StartWork_BranchConvention) : "";
+        BranchNameNote.Visibility = nameNote ? Visibility.Visible : Visibility.Collapsed;
+
         // Issue number from the branch name; title from the issue, or the first commit when there is no issue.
         var number = BranchNames.IssueNumber(_status.Branch);
         IssueBox.Text = number?.ToString() ?? "";

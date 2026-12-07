@@ -223,7 +223,13 @@ public partial class FixProblemScreen : ScreenBase
     {
         var name = BranchNameBox.Text.Trim();
         MoveButton.IsEnabled = name.Length > 0 && !name.EndsWith('/') && name != Repo.DefaultBranch;
+        // A name Guard would fail the pull request for gets Start work's note; the move stays on (issue 168).
+        bool note = BranchNames.ShowsConventionNote(name, OwnConventions.HoldsBranchNames(Workspace.Manifest, Repo));
+        BranchNameNote.Text = note ? Strings.StartWork_BranchConvention : "";
+        BranchNameNote.Visibility = note ? Visibility.Visible : Visibility.Collapsed;
     }
+
+    private void WriteIssue_Click(object sender, RoutedEventArgs e) => Shell.NavigateToNewIssue();
 
     private void Move_Click(object sender, RoutedEventArgs e)
     {

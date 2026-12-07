@@ -502,7 +502,7 @@ public static class Strings
     /// <summary>4. Back here, open the repository&apos;s Settings and press Read from GitHub, so the tool kn...</summary>
     public static string Fix_BoardStep4 => Get("Fix_BoardStep4");
 
-    /// <summary>feature/, fix/ or docs/, then the issue number and a few words, for example fix/7-login...</summary>
+    /// <summary>feature/, fix/, docs/ or chore/, then the issue number and a few words, for example fix...</summary>
     public static string Fix_BranchNameHint => Get("Fix_BranchNameHint");
 
     /// <summary>New branch name</summary>
@@ -640,8 +640,14 @@ public static class Strings
     /// <summary>You are on {0} with no changes and no commits that GitHub doesn&apos;t have, so there is not...</summary>
     public static string Fix_MoveNoChanges => Get("Fix_MoveNoChanges");
 
+    /// <summary>No issue for these changes yet?</summary>
+    public static string Fix_MoveNoIssue => Get("Fix_MoveNoIssue");
+
     /// <summary>You are on {0}, not {1}, so this doesn&apos;t apply.</summary>
     public static string Fix_MoveNotOnMain => Get("Fix_MoveNotOnMain");
+
+    /// <summary>Write one on Start work</summary>
+    public static string Fix_MoveWriteIssue => Get("Fix_MoveWriteIssue");
 
     /// <summary>No uncommitted changes.</summary>
     public static string Fix_NoChanges => Get("Fix_NoChanges");
@@ -2500,7 +2506,7 @@ public static class Strings
     /// <summary>Branch</summary>
     public static string StartWork_BranchCard => Get("StartWork_BranchCard");
 
-    /// <summary>Branch names are feature/, fix/ or docs/, then the issue number and a short name, for e...</summary>
+    /// <summary>Branch names are feature/, fix/, docs/ or chore/, then the issue number and a short nam...</summary>
     public static string StartWork_BranchConvention => Get("StartWork_BranchConvention");
 
     /// <summary>Give the branch a name.</summary>
@@ -2907,6 +2913,9 @@ public static class Strings
 
     /// <summary>The description should say &quot;Closes #{0}&quot; under Issue.</summary>
     public static string Submit_BodyIssueMismatch => Get("Submit_BodyIssueMismatch");
+
+    /// <summary>{0} Guard fails a pull request from a branch named otherwise. git branch -m with a new ...</summary>
+    public static string Submit_BranchName => Get("Submit_BranchName");
 
     /// <summary>Check now</summary>
     public static string Submit_CheckNow => Get("Submit_CheckNow");
