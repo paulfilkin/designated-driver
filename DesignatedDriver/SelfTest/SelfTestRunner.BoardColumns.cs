@@ -102,6 +102,8 @@ public static partial class SelfTestRunner
         ScanFacts Facts(IReadOnlyList<string> columns, bool setUp)
         {
             var (facts, _, _) = TidyRepository();
+            // A plain github.com origin: the sample's SSH alias is GitHub only where ~/.ssh/config defines it, and the verdict depends on it.
+            facts.OriginUrl = "git@github.com:paulfilkin/example.git";
             facts.LinkedBoards = [new ScanBoard(7, "example", "https://github.com/users/paulfilkin/projects/7", columns)];
             if (!setUp) facts.Manifest = null;
             return facts;
