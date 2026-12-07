@@ -1516,6 +1516,9 @@ public static class Strings
     /// <summary>Push is off on {0}: {0} takes changes only through a pull request. Fix a problem moves ...</summary>
     public static string Save_PushOnMain => Get("Save_PushOnMain");
 
+    /// <summary>Push is off on {0}: {0} takes changes only through a pull request. Finish or abandon th...</summary>
+    public static string Save_PushOnMainMerging => Get("Save_PushOnMainMerging");
+
     /// <summary>{0} is gone from GitHub, so nothing on this branch counts as pushed. Push sends the bra...</summary>
     public static string Save_PushUpstreamGone => Get("Save_PushUpstreamGone");
 

@@ -51,5 +51,19 @@ public static partial class SelfTestRunner
         check(string.Format(Strings.Save_PushOnMain, "trunk").Contains("trunk", StringComparison.Ordinal) && Strings.Save_PushOnMain.Contains("pull request", StringComparison.Ordinal)
             && Strings.Save_PushOnMain.Contains("Fix a problem", StringComparison.Ordinal),
             "Save and share: Push's reason names the default branch, pull requests and Fix a problem");
+
+        // During a merge Fix a problem's move is off, so Push's line names the merge first (issue 178).
+        check(SaveShareRules.PushOnMain(onMain: true, aheadOfUpstream: 1, merging: false) == PushOnMainStep.Move
+            && SaveShareRules.PushOnMain(true, 1, merging: true) == PushOnMainStep.MergeFirst
+            && SaveShareRules.PushOnMain(true, aheadOfUpstream: 0, merging: true) == PushOnMainStep.None && SaveShareRules.PushOnMain(onMain: false, 3, merging: true) == PushOnMainStep.None,
+            "Save and share: Push's line on the default branch points to the move, or during a merge to the merge first, and doesn't show with no commits waiting or on another branch");
+        static bool MoveIsOff(bool merging, bool hasConflicts) => MoveFromMain.State(onMain: true, merging, hasConflicts, hasChanges: false, ahead: 1) == MoveState.Merging;
+        check(new[] { (true, true), (true, false), (false, true), (false, false) }.All(c =>
+                (SaveShareRules.PushOnMain(true, 1, SaveShareRules.ShowsCommitMerging(c.Item1, c.Item2)) == PushOnMainStep.MergeFirst) == MoveIsOff(c.Item1, c.Item2)),
+            "Save and share: Push's line names the merge first exactly when Fix a problem's move is off for a merge or a conflict");
+        check(string.Format(Strings.Save_PushOnMainMerging, "trunk").Contains("off on trunk", StringComparison.Ordinal) && Strings.Save_PushOnMainMerging.Contains("pull request", StringComparison.Ordinal)
+            && Strings.Save_PushOnMainMerging.Contains("Finish or abandon the merge in Fix a problem first", StringComparison.Ordinal)
+            && Strings.Save_PushOnMainMerging != Strings.Save_PushOnMain,
+            "Save and share: Push's reason during a merge names the default branch, pull requests, and the merge to finish or abandon in Fix a problem first");
     }
 }
