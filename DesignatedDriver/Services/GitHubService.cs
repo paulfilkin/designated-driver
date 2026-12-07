@@ -89,10 +89,15 @@ public sealed partial class GitHubService(ICommandRunner runner, Func<Repository
 
     // The REST API through gh api
 
-    /// <summary>Runs gh api and sorts the outcome, without throwing: the scan wants to know about 403 and 404.</summary>
+    /// <summary>
+    /// Runs gh api and sorts the outcome, without throwing: the scan wants to know about 403 and 404. A call GitHub
+    /// refused for a rate limit does throw, as other commands do, so the limit is said and nothing is read from the
+    /// refusal as a missing feature, file or repository (issue 152).
+    /// </summary>
     public async Task<ApiResult> ApiAsync(CancellationToken ct, params string[] args)
     {
         var r = await RunAsync(ct, ["api", .. args]).ConfigureAwait(false);
+        if (!r.Succeeded && RateLimit.Kind(r.Message) != RateLimitKind.None) throw new CommandFailedException(r);
         var status = r.ExitCode == -1 ? ApiStatus.Failed : GhApi.Classify(r.ExitCode, r.StandardError);
         return new ApiResult(status, r.StandardOutput, r.Message);
     }
