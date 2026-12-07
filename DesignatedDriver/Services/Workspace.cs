@@ -69,6 +69,13 @@ public sealed class Workspace
     /// </summary>
     public string RoleReadFor { get; private set; } = "";
 
+    /// <summary>
+    /// The repository and branch whose merge Submit's update from the default branch started and left on a conflict
+    /// (<see cref="NextStep.MergeKey"/>); empty when there is none. Fix a problem reads it when the merge is finished,
+    /// to link back to Submit (issue 173).
+    /// </summary>
+    public string MergeStartedOnSubmit { get; set; } = "";
+
     /// <summary>The last scan of each repository this session, by owner and name, for the Repositories screen.</summary>
     public Dictionary<string, (ScanReport Report, DateTime When)> LastScans { get; } = new(StringComparer.OrdinalIgnoreCase);
 

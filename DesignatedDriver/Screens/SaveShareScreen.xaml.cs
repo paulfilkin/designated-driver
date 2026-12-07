@@ -115,6 +115,11 @@ public partial class SaveShareScreen : ScreenBase
         AutomationProperties.SetHelpText(PushButton, mergedHere ? mergedText : pushOnMain ? pushOnMainText : showsPull ? behindText : Strings.Save_PushHelp);
         UpdateMessageChecks();
 
+        // With everything on GitHub, a link to Submit, the step that follows (issue 173).
+        bool done = NextStep.SaveAndShareDone(onMain, _status.HasLiveUpstream, _status.AheadOfUpstream, _status.BehindUpstream, _status.IsClean, Merging, _merged.Work != MergedWork.None);
+        var next = done ? NextStep.After(WorkflowStep.Pushed, Workspace.Role) : null;
+        ShowNextStep(NextNotice, NextText, NextLink, next, NextStep.Text(WorkflowStep.Pushed, Screen.Submit, Repo.DefaultBranch));
+
         // The navigation's badge: uncommitted files plus commits not yet pushed (issue 114), which on a branch whose
         // pull request is merged are the commits made since (issue 167).
         var ahead = await Services.AttentionCounter.AheadWithoutUpstreamAsync(Workspace.Git, _status, Repo.DefaultBranch, ct);
@@ -128,6 +133,8 @@ public partial class SaveShareScreen : ScreenBase
     private string MergedReason() => _merged.Work == MergedWork.CommitsSince
         ? string.Format(Strings.Work_MergedSince, _merged.PullRequest, _merged.Since)
         : string.Format(Strings.Work_MergedNothing, _merged.PullRequest, Repo.DefaultBranch);
+
+    private void NextLink_Click(object sender, RoutedEventArgs e) => OpenNextStep(sender);
 
     private void OpenTidyUp_Click(object sender, RoutedEventArgs e) => Shell.Navigate(Screen.TidyUp);
 

@@ -21,6 +21,14 @@
             <TextBlock x:Name="OnMainText"/>
         </Border>
 
+        <!-- The step that follows, once everything on the branch is on GitHub (issue 173). -->
+        <Border x:Name="NextNotice" Style="{StaticResource SuccessNoticeStyle}" Visibility="Collapsed">
+            <DockPanel>
+                <Button x:Name="NextLink" DockPanel.Dock="Right" Style="{StaticResource LinkButton}" Margin="12,0,0,0" VerticalAlignment="Center" Click="NextLink_Click"/>
+                <TextBlock x:Name="NextText" TextWrapping="Wrap" VerticalAlignment="Center" AutomationProperties.LiveSetting="Polite"/>
+            </DockPanel>
+        </Border>
+
         <!-- Changed files -->
         <Border Style="{StaticResource CardStyle}">
             <StackPanel>
