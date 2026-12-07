@@ -365,6 +365,11 @@ Replace them with GitHub's values? No keeps yours.</value></data>
 
 Go ahead?</value></data>
   <data name="StartWork_StillDirty" xml:space="preserve"><value>There are uncommitted changes, so nothing was started. Refresh and try again.</value></data>
+  <data name="StartWork_MainAhead" xml:space="preserve"><value>Your local {0} has {1} commit(s) that GitHub doesn't have, so new work can't start yet: the new branch would carry them.</value></data>
+  <data name="StartWork_MainAheadOnMain" xml:space="preserve"><value>Move them to a branch of their own from Fix a problem. Your {0} then matches GitHub again.</value></data>
+  <data name="StartWork_MainAheadElsewhere" xml:space="preserve"><value>You are on {0}. Switch to {1} from Tidy up, which doesn't pull while {1} has these commits, then move them to a branch of their own from Fix a problem.</value></data>
+  <data name="StartWork_GoToTidyUp" xml:space="preserve"><value>Go to Tidy up</value></data>
+  <data name="StartWork_StillAhead" xml:space="preserve"><value>Your local {0} has {1} commit(s) that GitHub doesn't have, so nothing was started. Refresh and try again.</value></data>
   <data name="StartWork_NoInProgressColumn" xml:space="preserve"><value>The board has no {0} column, so the card wasn't moved.</value></data>
   <data name="StartWork_IssueNotOnBoard" xml:space="preserve"><value>Issue #{0} isn't on the board, so there was no card to move.</value></data>
   <data name="StartWork_Done" xml:space="preserve"><value>You are on branch {0}, working on issue #{1}. Make your change, then come back to Save and share.</value></data>
@@ -433,6 +438,9 @@ Go ahead?</value></data>
   <data name="Save_CommitAllHelp" xml:space="preserve"><value>Stages every changed file and commits with this message</value></data>
   <data name="Save_CommitOnMain" xml:space="preserve"><value>Commit is off on {0}: commits go on a branch, and reach {0} through a pull request. Fix a problem moves your changes to a new branch.</value></data>
   <data name="Save_OpenFixProblem" xml:space="preserve"><value>Move them in Fix a problem</value></data>
+  <data name="Save_CommitConflicts" xml:space="preserve"><value>Commit is off while {0} file(s) are in conflict: a commit now would save the conflict markers. Resolve them in Fix a problem.</value></data>
+  <data name="Save_CommitMerging" xml:space="preserve"><value>Commit is off while a merge is in progress. Fix a problem finishes it with the merge's own message, or abandons it.</value></data>
+  <data name="Save_FinishInFixProblem" xml:space="preserve"><value>Finish it in Fix a problem</value></data>
   <data name="Save_AndMore" xml:space="preserve"><value>and {0} more</value></data>
   <data name="Save_ConfirmCommit" xml:space="preserve"><value>Commit all {0} changed file(s) with the summary "{1}"?
 
@@ -500,6 +508,11 @@ Go ahead?</value></data>
   <data name="Tidy_SwitchAndPull" xml:space="preserve"><value>Switch to main and pull</value></data>
   <data name="Tidy_SwitchAndPullHelp" xml:space="preserve"><value>Runs git switch main, then git pull</value></data>
   <data name="Tidy_SwitchedAndPulled" xml:space="preserve"><value>On {0} with the latest code.</value></data>
+  <data name="Tidy_MainAhead" xml:space="preserve"><value>Your local {0} has {1} commit(s) that GitHub doesn't have, so the pull is off: it could merge GitHub's {0} into them. Fix a problem moves them to a new branch, and {0} then matches GitHub again.</value></data>
+  <data name="Tidy_MainAheadElsewhere" xml:space="preserve"><value>You are on {0}. Your local {1} has {2} commit(s) that GitHub doesn't have, so the button only switches to {1} and doesn't pull. Once there, Fix a problem moves them to a new branch.</value></data>
+  <data name="Tidy_SwitchOnly" xml:space="preserve"><value>Switch to {0}</value></data>
+  <data name="Tidy_SwitchOnlyHelp" xml:space="preserve"><value>Runs git switch {0}, with no git pull</value></data>
+  <data name="Tidy_SwitchedOnly" xml:space="preserve"><value>On {0}, with nothing pulled: it has {1} commit(s) that GitHub doesn't have.</value></data>
   <data name="Tidy_UpdateCard" xml:space="preserve"><value>Update your other branches</value></data>
   <data name="Tidy_UpdateIntro" xml:space="preserve"><value>Your open pull requests whose branch is behind main. When one merges, the others fall behind, and where the rules need branches up to date they can't merge until each is updated. Update ticked branches merges main into each one and pushes it; it never rebases or force-pushes, and you end on main. Where main and a branch both only added lines at the same place, both are kept, main's first; any other conflict leaves the branch as it was. Other people's pull requests aren't listed.</value></data>
   <data name="Tidy_UpdateNone" xml:space="preserve"><value>None of your open pull requests is behind main.</value></data>
@@ -668,6 +681,7 @@ Then the pull request is squash merged with --admin and the branch {2} is delete
   <data name="Fix_Changes" xml:space="preserve"><value>{0} uncommitted file(s).</value></data>
   <data name="Fix_Conflicted" xml:space="preserve"><value>{0} file(s) in conflict.</value></data>
   <data name="Fix_AheadBehind" xml:space="preserve"><value>{0} commit(s) ahead of origin/{2}, {1} behind.</value></data>
+  <data name="Fix_MainAhead" xml:space="preserve"><value>{0} commit(s) on {1} that origin/{1} doesn't have.</value></data>
   <data name="Fix_HasPullRequest" xml:space="preserve"><value>Pull request #{0} is open for this branch.</value></data>
   <data name="Fix_NothingWrong" xml:space="preserve"><value>Nothing here needs fixing.</value></data>
   <data name="Fix_ConflictCard" xml:space="preserve"><value>Conflict</value></data>

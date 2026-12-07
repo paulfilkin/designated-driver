@@ -21,6 +21,8 @@ public partial class StartWorkScreen : ScreenBase
     private readonly Dictionary<string, ComboBox> _issueCombos = [];
     private readonly Dictionary<string, List<CheckBox>> _issueTicks = [];
     private bool _clean;
+    // Commits the local default branch has that origin's lacks; Start is off while there are any (issue 164).
+    private int _mainAhead;
     private bool _hasBoard;
 
     public StartWorkScreen(IShell shell) : base(shell)
@@ -35,6 +37,7 @@ public partial class StartWorkScreen : ScreenBase
     private void ShowAll_Changed(object sender, RoutedEventArgs e) { if (IsLoaded) ShowIssues(); }
     private void GoToSave_Click(object sender, RoutedEventArgs e) => Shell.Navigate(Screen.SaveAndShare);
     private void GoToFix_Click(object sender, RoutedEventArgs e) => Shell.Navigate(Screen.FixProblem);
+    private void GoToTidy_Click(object sender, RoutedEventArgs e) => Shell.Navigate(Screen.TidyUp);
 
     protected override async Task LoadAsync(CancellationToken ct)
     {
@@ -43,6 +46,18 @@ public partial class StartWorkScreen : ScreenBase
         _clean = status.IsClean;
         DirtyNotice.Visibility = _clean ? Visibility.Collapsed : Visibility.Visible;
         DirtyText.Text = string.Format(Strings.StartWork_Dirty, status.Changes.Count, status.Branch);
+
+        // Stop too if the local default branch has commits GitHub lacks: the new branch would be built on them
+        // (issue 164). Fix a problem moves them from the default branch; from another branch Tidy up goes there first.
+        _mainAhead = await Workspace.Git.DefaultBranchAheadAsync(Repo.DefaultBranch, ct);
+        bool onMain = status.Branch == Repo.DefaultBranch;
+        MainAheadNotice.Visibility = LocalMain.HoldsStart(_mainAhead) ? Visibility.Visible : Visibility.Collapsed;
+        MainAheadText.Text = string.Format(Strings.StartWork_MainAhead, Repo.DefaultBranch, _mainAhead);
+        MainAheadOptions.Text = onMain
+            ? string.Format(Strings.StartWork_MainAheadOnMain, Repo.DefaultBranch)
+            : string.Format(Strings.StartWork_MainAheadElsewhere, status.Branch, Repo.DefaultBranch);
+        MainAheadFixButton.Visibility = onMain ? Visibility.Visible : Visibility.Collapsed;
+        MainAheadTidyButton.Visibility = onMain ? Visibility.Collapsed : Visibility.Visible;
 
         // 2. Issues: the open ones from the repository (for labels and colours) joined with the board for the column.
         var issues = await Workspace.GitHub.OpenIssuesAsync(ct);
@@ -214,7 +229,7 @@ public partial class StartWorkScreen : ScreenBase
         BranchNote.Text = note;
         BranchNote.Foreground = UiHelpers.Brush(note.Length == 0 ? "TextTertiaryBrush" : "WarningBrush");
         // Held only while an action runs: a load or the comments read gives way to the click (issue 141).
-        StartButton.IsEnabled = row is not null && _clean && branch.Length > 0 && !Shell.IsActionRunning;
+        StartButton.IsEnabled = row is not null && _clean && !LocalMain.HoldsStart(_mainAhead) && branch.Length > 0 && !Shell.IsActionRunning;
     }
 
     /// <summary>Start and Create issue were worked out while work ran; work them out again now it has ended (issue 141).</summary>
@@ -472,6 +487,10 @@ public partial class StartWorkScreen : ScreenBase
 
             var status = await git.StatusAsync(ct);
             if (!status.IsClean) throw new InvalidOperationException(Strings.StartWork_StillDirty);
+            // Counted again before the switch, as the changes are: a commit may have been made on the default branch
+            // since the screen loaded (issue 164).
+            int ahead = await git.DefaultBranchAheadAsync(Repo.DefaultBranch, ct);
+            if (LocalMain.HoldsStart(ahead)) throw new InvalidOperationException(string.Format(Strings.StartWork_StillAhead, Repo.DefaultBranch, ahead));
 
             await git.SwitchAsync(Repo.DefaultBranch, ct);
             await git.PullAsync(ct);

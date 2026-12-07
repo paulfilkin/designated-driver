@@ -23,6 +23,9 @@
                 <TextBlock x:Name="MainStatusText" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,10"/>
                 <Button x:Name="SwitchButton" Content="{x:Static res:Strings.Tidy_SwitchAndPull}" Style="{StaticResource ModernButton}" HorizontalAlignment="Left" Click="SwitchAndPull_Click"
                         AutomationProperties.Name="{x:Static res:Strings.Tidy_SwitchAndPull}" AutomationProperties.HelpText="{x:Static res:Strings.Tidy_SwitchAndPullHelp}"/>
+                <!-- On the default branch with commits GitHub lacks the pull is off; Fix a problem moves them to a new branch (issue 164). -->
+                <Button x:Name="MainAheadLink" Content="{x:Static res:Strings.Save_OpenFixProblem}" Style="{StaticResource LinkButton}" HorizontalAlignment="Left" Margin="0,6,0,0" Visibility="Collapsed" Click="OpenFixProblem_Click"
+                        AutomationProperties.Name="{x:Static res:Strings.Save_OpenFixProblem}"/>
             </StackPanel>
         </Border>
 
