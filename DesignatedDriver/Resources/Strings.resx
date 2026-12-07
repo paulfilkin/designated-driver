@@ -519,6 +519,14 @@ Go ahead?</value></data>
   <data name="Submit_NoChecksYet" xml:space="preserve"><value>No checks have started yet. GitHub usually starts them within a minute; this screen looks again every 15 seconds.</value></data>
   <data name="Submit_ChecksRunning" xml:space="preserve"><value>Submit looks again every 15 seconds.</value></data>
   <data name="Submit_ChecksPassed" xml:space="preserve"><value>All checks passed.</value></data>
+  <data name="Next_GoTo" xml:space="preserve"><value>Go to {0}</value></data>
+  <data name="Next_Pushed" xml:space="preserve"><value>Everything on this branch is on GitHub. Submit opens its pull request, or shows the checks of the one it has.</value></data>
+  <data name="Next_ChecksPassed" xml:space="preserve"><value>The checks have passed. Review is where the pull request is approved and merged.</value></data>
+  <data name="Next_Merged" xml:space="preserve"><value>Pull request #{0} is merged. Tidy up goes back to {1}, pulls it and deletes the merged branch.</value></data>
+  <data name="Next_TidiedUp" xml:space="preserve"><value>You are on {0}, it is up to date, and there is nothing to delete or update. Start work picks the next issue.</value></data>
+  <data name="Next_Moved" xml:space="preserve"><value>The work is on its own branch. Save and share commits and pushes it.</value></data>
+  <data name="Next_MergeFinishedSubmit" xml:space="preserve"><value>The merge is finished and pushed. Submit opens the pull request.</value></data>
+  <data name="Next_MergeFinished" xml:space="preserve"><value>The merge is finished and pushed. Save and share shows what is left to commit or push.</value></data>
   <data name="Submit_Waiting" xml:space="preserve"><value>What the pull request is waiting for</value></data>
   <data name="Submit_WaitChangesRequested" xml:space="preserve"><value>A reviewer asked for changes. Make them on this branch, then commit and push.</value></data>
   <data name="Submit_WaitConflict" xml:space="preserve"><value>The branch conflicts with {0}, so the pull request can't be merged. Update the branch and resolve the conflicts in Fix a problem.</value></data>

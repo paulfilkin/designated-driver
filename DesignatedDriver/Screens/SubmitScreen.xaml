@@ -34,6 +34,14 @@
             <StackPanel x:Name="WaitingPanel" AutomationProperties.Name="{x:Static res:Strings.Submit_Waiting}"/>
         </Border>
 
+        <!-- The step that follows, once the checks have passed, for a role that sees Review (issue 173). -->
+        <Border x:Name="NextNotice" Style="{StaticResource SuccessNoticeStyle}" Visibility="Collapsed">
+            <DockPanel>
+                <Button x:Name="NextLink" DockPanel.Dock="Right" Style="{StaticResource LinkButton}" Margin="12,0,0,0" VerticalAlignment="Center" Click="NextLink_Click"/>
+                <TextBlock x:Name="NextText" TextWrapping="Wrap" VerticalAlignment="Center" AutomationProperties.LiveSetting="Polite"/>
+            </DockPanel>
+        </Border>
+
         <!-- The branch's pull request is merged and the branch still stands on it: no second pull request (issue 167). -->
         <Border x:Name="MergedNotice" Style="{StaticResource WarningNoticeStyle}" Visibility="Collapsed">
             <StackPanel>

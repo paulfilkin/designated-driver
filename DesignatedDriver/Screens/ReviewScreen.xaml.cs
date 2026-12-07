@@ -28,6 +28,8 @@ public partial class ReviewScreen : ScreenBase
     // The user's other open pull requests named after a merge here, until they are updated, another merge, or Review is left (issue 133).
     private List<AfterMergeRow>? _afterMerge;
     private int _mergedNumber;
+    // The pull request merged here, for the link to Tidy up, until another merge or Review is left (issue 173).
+    private int? _justMerged;
 
     public ReviewScreen(IShell shell) : base(shell)
     {
@@ -38,9 +40,12 @@ public partial class ReviewScreen : ScreenBase
         {
             StopWatching();
             _afterMerge = null;
+            _justMerged = null;
             ShowAfterMerge();
         };
     }
+
+    private void NextLink_Click(object sender, RoutedEventArgs e) => OpenNextStep(sender);
 
     // Running checks (issue 117): the banner, and the picked pull request read again every 20 seconds until they finish.
 
@@ -224,6 +229,7 @@ public partial class ReviewScreen : ScreenBase
     {
         _selected = null;
         _afterMerge = null;
+        _justMerged = merged.Number;
         IReadOnlyCollection<string> mergedFiles = knownFiles ?? [];
         if (knownFiles is null)
         {
@@ -252,6 +258,10 @@ public partial class ReviewScreen : ScreenBase
     /// <summary>The line after a merge: one row per pull request, with the files it shares and why it can't be updated here; hidden when there are none.</summary>
     private void ShowAfterMerge()
     {
+        // After a merge here, a link to Tidy up, the step that follows, for a repository with a folder (issue 173).
+        var next = _justMerged is null ? null : NextStep.After(WorkflowStep.Merged, Workspace.Role, Repo.HasFolder);
+        ShowNextStep(NextNotice, NextText, NextLink, next, NextStep.Text(WorkflowStep.Merged, Screen.TidyUp, Repo.DefaultBranch, _justMerged ?? 0));
+
         var rows = _afterMerge ?? [];
         AfterMergeNotice.Visibility = rows.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
         AfterMergeRows.Children.Clear();

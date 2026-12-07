@@ -60,7 +60,23 @@ public partial class FixProblemScreen : ScreenBase
         ShowUndo(lastCommit, lastIsMerge);
         ShowBehind();
         ShowBoardSetup();
+        ShowNext();
     }
+
+    // The step just done here, a move or a finished merge, and whether Submit started that merge. The reload an
+    // action ends with shows the link to the screen that follows; the next reload hides it (issue 173).
+    private WorkflowStep? _doneStep;
+    private bool _doneFromSubmit;
+
+    private void ShowNext()
+    {
+        var step = _doneStep;
+        _doneStep = null;
+        var next = step is { } done ? NextStep.After(done, Workspace.Role, mergeStartedOnSubmit: _doneFromSubmit) : null;
+        ShowNextStep(NextNotice, NextText, NextLink, next, step is { } said && next is { } target ? NextStep.Text(said, target, Repo.DefaultBranch) : "");
+    }
+
+    private void NextLink_Click(object sender, RoutedEventArgs e) => OpenNextStep(sender);
 
     // 6. The board's columns and workflows (issue 100)
 
@@ -182,6 +198,10 @@ public partial class FixProblemScreen : ScreenBase
             if (merge) await Workspace.Git.CommitMergeAsync(ct);
             else await Workspace.Git.CommitAsync(Strings.Fix_ResolveCommitMessage + "\n", ct);
             await Workspace.Git.PushAsync(branch, first, ct);
+            // The link that follows goes back to Submit when its update started this merge (issue 173).
+            _doneFromSubmit = NextStep.StartedOnSubmit(Workspace.MergeStartedOnSubmit, Repo.OwnerAndName, branch);
+            Workspace.MergeStartedOnSubmit = "";
+            _doneStep = WorkflowStep.MergeFinished;
             Shell.Announce(Strings.Fix_DidFinish);
             await RefreshAsync(ct);
         });
@@ -193,6 +213,7 @@ public partial class FixProblemScreen : ScreenBase
         _ = Shell.RunAsync(async ct =>
         {
             await Workspace.Git.AbortMergeAsync(ct);
+            Workspace.MergeStartedOnSubmit = "";
             Shell.Announce(Strings.Fix_DidAbort);
             await RefreshAsync(ct);
         });
@@ -244,6 +265,7 @@ public partial class FixProblemScreen : ScreenBase
             if (await Workspace.Git.LocalBranchExistsAsync(branch, ct)) throw new InvalidOperationException(string.Format(Strings.StartWork_BranchExists, branch));
             await Workspace.Git.MoveToNewBranchAsync(branch, main, MoveFromMain.ResetsMain(commits.Count), ct);
             BranchNameBox.Clear();
+            _doneStep = WorkflowStep.MovedFromMain;
             Shell.Announce(MoveFromMain.Done(branch, commits.Count, main));
             await RefreshAsync(ct);
         });

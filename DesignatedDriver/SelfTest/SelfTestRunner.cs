@@ -49,6 +49,7 @@ public static partial class SelfTestRunner
             StartNotesChecks(Check);
         SubmitWaitingChecks(Check);
         UndoCommitChecks(Check);
+        NextStepChecks(Check);
             BranchUpdateChecks(Check);
             KeepBothChecks(Check);
             AfterMergeChecks(Check);

@@ -877,6 +877,30 @@ public static class Strings
     /// <summary>Title</summary>
     public static string NewIssue_TitleLabel => Get("NewIssue_TitleLabel");
 
+    /// <summary>The checks have passed. Review is where the pull request is approved and merged.</summary>
+    public static string Next_ChecksPassed => Get("Next_ChecksPassed");
+
+    /// <summary>Go to {0}</summary>
+    public static string Next_GoTo => Get("Next_GoTo");
+
+    /// <summary>Pull request #{0} is merged. Tidy up goes back to {1}, pulls it and deletes the merged ...</summary>
+    public static string Next_Merged => Get("Next_Merged");
+
+    /// <summary>The merge is finished and pushed. Save and share shows what is left to commit or push.</summary>
+    public static string Next_MergeFinished => Get("Next_MergeFinished");
+
+    /// <summary>The merge is finished and pushed. Submit opens the pull request.</summary>
+    public static string Next_MergeFinishedSubmit => Get("Next_MergeFinishedSubmit");
+
+    /// <summary>The work is on its own branch. Save and share commits and pushes it.</summary>
+    public static string Next_Moved => Get("Next_Moved");
+
+    /// <summary>Everything on this branch is on GitHub. Submit opens its pull request, or shows the che...</summary>
+    public static string Next_Pushed => Get("Next_Pushed");
+
+    /// <summary>You are on {0}, it is up to date, and there is nothing to delete or update. Start work ...</summary>
+    public static string Next_TidiedUp => Get("Next_TidiedUp");
+
     /// <summary>Free</summary>
     public static string Plan_Free => Get("Plan_Free");
 

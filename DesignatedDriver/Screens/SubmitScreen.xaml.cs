@@ -47,6 +47,7 @@ public partial class SubmitScreen : ScreenBase
     }
 
     private void Refresh_Click(object sender, RoutedEventArgs e) => _ = Shell.RunRefreshAsync(RefreshAsync);
+    private void NextLink_Click(object sender, RoutedEventArgs e) => OpenNextStep(sender, _existing?.Number);
     private void OpenTidyUp_Click(object sender, RoutedEventArgs e) => Shell.Navigate(Screen.TidyUp);
     private void OpenStartWork_Click(object sender, RoutedEventArgs e) => Shell.Navigate(Screen.StartWork);
     private void OpenExisting_Click(object sender, RoutedEventArgs e) { if (_existing is not null) Shell.OpenUrl(_existing.Url); }
@@ -67,6 +68,8 @@ public partial class SubmitScreen : ScreenBase
         var latest = onMain ? null : await Workspace.GitHub.LatestPullRequestForBranchAsync(_status.Branch, ct);
         _existing = latest is not null && latest.State.Equals("OPEN", StringComparison.OrdinalIgnoreCase) ? latest : null;
         ShowWaiting(_existing);
+        // Shown again by the checks, once they have passed (issue 173).
+        ShowNextStep(NextNotice, NextText, NextLink, null, "");
         var merged = _existing is null ? await MergedBranchReader.WorkAsync(Workspace.Git, latest, ct) : MergedWorkInfo.None;
         bool mergedHere = MergedBranch.HoldsCreate(merged.Work);
         MergedNotice.Visibility = mergedHere ? Visibility.Visible : Visibility.Collapsed;
@@ -184,6 +187,8 @@ public partial class SubmitScreen : ScreenBase
             catch (CommandFailedException)
             {
                 if (!await Workspace.Git.IsMergeInProgressAsync(ct)) throw;
+                // Fix a problem links back here once the merge is finished (issue 173).
+                Workspace.MergeStartedOnSubmit = NextStep.MergeKey(Repo.OwnerAndName, _status.Branch);
                 Shell.ShowError(string.Format(Strings.Submit_UpdateConflicts, Repo.DefaultBranch));
                 Shell.Navigate(Screen.FixProblem);
                 return;
@@ -342,6 +347,10 @@ public partial class SubmitScreen : ScreenBase
         var say = _banner.Update(number, state, names, Strings.Submit_ChecksRunning);
         if (state != ChecksBannerState.Hidden && say.Length > 0) Shell.Announce(say);
         ChecksStatusText.Visibility = overall == "pending" || state != ChecksBannerState.Hidden ? Visibility.Collapsed : Visibility.Visible;
+
+        // With the checks passed, a link to Review, the step that follows, for a role that sees it (issue 173).
+        var next = NextStep.SubmitDone(finished, overall) ? NextStep.After(WorkflowStep.ChecksPassed, Workspace.Role) : null;
+        ShowNextStep(NextNotice, NextText, NextLink, next, NextStep.Text(WorkflowStep.ChecksPassed, Screen.Review, Repo.DefaultBranch));
 
         if (finished) Shell.Announce(ChecksStatusText.Text);
         return finished;

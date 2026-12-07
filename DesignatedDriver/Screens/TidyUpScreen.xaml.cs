@@ -25,6 +25,7 @@ public partial class TidyUpScreen : ScreenBase
     }
 
     private void Refresh_Click(object sender, RoutedEventArgs e) => _ = Shell.RunRefreshAsync(RefreshAsync);
+    private void NextLink_Click(object sender, RoutedEventArgs e) => OpenNextStep(sender);
 
     protected override async Task LoadAsync(CancellationToken ct)
     {
@@ -65,7 +66,11 @@ public partial class TidyUpScreen : ScreenBase
         var elsewhere = BranchUpdate.OtherWorktreeBranches(await Workspace.Git.WorktreeListAsync(ct), Repo.Folder);
         var behindRows = await ShowBranchUpdatesAsync(mine, local, elsewhere, ct);
         // The navigation's badge: merged branches to delete plus branches behind main (issue 114).
-        Shell.ShowCount(Screen.TidyUp, Attention.TidyUp(local, merged, _status.Branch, Repo.DefaultBranch, behindRows));
+        int toTidy = Attention.TidyUp(local, merged, _status.Branch, Repo.DefaultBranch, behindRows);
+        Shell.ShowCount(Screen.TidyUp, toTidy);
+        // On main, pulled, with nothing to delete or update: a link to Start work, the step that follows (issue 173).
+        var next = NextStep.TidyUpDone(onMain, _status.BehindUpstream, mainAhead, _status.IsClean, toTidy) ? NextStep.After(WorkflowStep.TidiedUp, Workspace.Role) : null;
+        ShowNextStep(NextNotice, NextText, NextLink, next, NextStep.Text(WorkflowStep.TidiedUp, Screen.StartWork, Repo.DefaultBranch));
 
         BranchesPanel.Children.Clear();
         _branchBoxes.Clear();

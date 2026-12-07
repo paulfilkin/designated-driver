@@ -25,6 +25,14 @@
             </StackPanel>
         </Border>
 
+        <!-- After a move or a finished merge here: the step that follows (issue 173). -->
+        <Border x:Name="NextNotice" Style="{StaticResource SuccessNoticeStyle}" Visibility="Collapsed">
+            <DockPanel>
+                <Button x:Name="NextLink" DockPanel.Dock="Right" Style="{StaticResource LinkButton}" Margin="12,0,0,0" VerticalAlignment="Center" Click="NextLink_Click"/>
+                <TextBlock x:Name="NextText" TextWrapping="Wrap" VerticalAlignment="Center" AutomationProperties.LiveSetting="Polite"/>
+            </DockPanel>
+        </Border>
+
         <!-- 5. Conflict: first when it applies, because nothing else works until it is resolved -->
         <Border x:Name="ConflictCard" Style="{StaticResource CardStyle}" Visibility="Collapsed">
             <StackPanel>

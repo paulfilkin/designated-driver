@@ -1,4 +1,7 @@
+using System.Windows;
+using System.Windows.Automation;
 using System.Windows.Controls;
+using DesignatedDriver.Core;
 using DesignatedDriver.Helpers;
 using DesignatedDriver.Services;
 
@@ -46,6 +49,27 @@ public abstract class ScreenBase : UserControl
     }
 
     protected abstract Task LoadAsync(CancellationToken ct);
+
+    /// <summary>
+    /// Shows or hides a screen's link to the step that follows its own (issue 173): a sentence and a link named for
+    /// the screen it opens, kept on the link for <see cref="OpenNextStep"/>. With no target the notice is hidden.
+    /// </summary>
+    protected static void ShowNextStep(Border notice, TextBlock text, Button link, Screen? target, string sentence)
+    {
+        notice.Visibility = target is null ? Visibility.Collapsed : Visibility.Visible;
+        if (target is not { } screen) return;
+        text.Text = sentence;
+        var label = NextStep.Label(screen);
+        link.Content = label;
+        AutomationProperties.SetName(link, label);
+        link.Tag = screen;
+    }
+
+    /// <summary>Opens the screen a next-step link was last shown for; with a number, Review picks that pull request.</summary>
+    protected void OpenNextStep(object sender, int? pullRequest = null)
+    {
+        if ((sender as Button)?.Tag is Screen screen) Shell.Navigate(screen, pullRequest);
+    }
 
     /// <summary>
     /// Called on the shown screen when work in the busy strip ends, so buttons worked out while it ran are worked out
