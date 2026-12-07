@@ -51,6 +51,18 @@ public static partial class SelfTestRunner
             && recorder.Calls[1].Arguments.SequenceEqual(["switch", "-c", "docs/9-guide", "--track", "origin/docs/9-guide"]),
             "Branch switch: Switch is git switch, and Fetch and switch makes the branch from origin's copy with --track");
 
+        // Tidy up's first read (issue 175): the fetch, then the status; a failed fetch still gives the status.
+        const string behindOne = "# branch.head main\n# branch.upstream origin/main\n# branch.ab +0 -1\n";
+        var ordered = new RecordingRunner { Respond = (exe, a) => a is ["status", ..] ? RecordingRunner.Ok(exe, a, behindOne) : null };
+        var (afterFetch, noError) = new GitService(ordered, () => Path.GetTempPath()).StatusAfterFetchAsync(CancellationToken.None).GetAwaiter().GetResult();
+        check(ordered.Calls.Count == 2 && ordered.Calls[0].Arguments.SequenceEqual(["fetch"]) && ordered.Calls[1].Is("status") && afterFetch.BehindUpstream == 1 && noError.Length == 0,
+            "Status after a fetch: git fetch runs first and git status second, so the count behind is read after the fetch");
+        var offline = new RecordingRunner { Respond = (exe, a) => a is ["fetch"] ? RecordingRunner.Fail(exe, a, "fatal: unable to access the remote") : a is ["status", ..] ? RecordingRunner.Ok(exe, a, behindOne) : null };
+        var (stillRead, error) = new GitService(offline, () => Path.GetTempPath()).StatusAfterFetchAsync(CancellationToken.None).GetAwaiter().GetResult();
+        check(offline.Calls.Count == 2 && stillRead.Branch == "main" && stillRead.BehindUpstream == 1 && error.Contains("unable to access the remote", StringComparison.Ordinal)
+            && string.Format(Strings.Tidy_UpdateFetchFailed, error).StartsWith("Couldn't fetch", StringComparison.Ordinal),
+            "Status after a fetch: a fetch that fails gives its message for the activity panel, and the status is still read");
+
         var conflict = string.Format(Strings.Tidy_UpdateConflict, "fix/7-dates", "main");
         check(conflict.Contains("fix/7-dates", StringComparison.Ordinal) && conflict.Contains(Strings.Tidy_BranchesCard, StringComparison.Ordinal) && conflict.Contains(Strings.Tidy_Title, StringComparison.Ordinal)
             && conflict.Contains(Strings.Fix_UpdateWithPr, StringComparison.Ordinal) && conflict.Contains(Strings.Fix_Title, StringComparison.Ordinal) && !conflict.Contains("Submit", StringComparison.Ordinal),
@@ -150,6 +162,15 @@ public static partial class SelfTestRunner
             check(elsewhere.Contains("feature/1-here") && !elsewhere.Contains("feature/2-elsewhere") && refused && Status().Branch == "feature/2-elsewhere"
                 && BranchSwitch.Block(isCurrent: false, clean: true, inOtherWorktree: elsewhere.Contains("feature/1-here")) == BranchSwitchBlock.InOtherWorktree,
                 "Branch switch, with real Git: Git refuses a switch to a branch checked out in another worktree, and the rule turns that row's Switch off");
+
+            // Tidy up's read (issue 175): a status alone counts against the last fetch, and with the fetch first it
+            // counts origin's copy as it is now.
+            Write(other, "two.md", "Work elsewhere.\n\nMore.\n\nAnd more.\n");
+            Must(other, "commit", "--quiet", "-am", "Still more in two.md"); Must(other, "push", "--quiet", "origin", "feature/2-elsewhere");
+            int stale = Status().BehindUpstream;
+            var (fresh, fetchError) = git.StatusAfterFetchAsync(CancellationToken.None).GetAwaiter().GetResult();
+            check(stale == 1 && fresh.BehindUpstream == 2 && fresh.Branch == "feature/2-elsewhere" && fetchError.Length == 0,
+                "Status after a fetch, with real Git: a commit pushed since the last fetch isn't counted by a status alone, and is with the fetch first");
         }
         finally
         {

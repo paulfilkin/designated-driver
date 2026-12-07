@@ -49,6 +49,18 @@ public sealed partial class GitService(ICommandRunner runner, Func<string> repos
 
     public Task FetchAsync(CancellationToken ct) => MustAsync(ct, "fetch");
 
+    /// <summary>
+    /// Fetches, then reads the status, so its counts against the upstream are of GitHub's copy as it is now (issue
+    /// 175). A fetch that fails is returned as its message, and the status is still read from what the clone has.
+    /// </summary>
+    public async Task<(GitStatus Status, string FetchError)> StatusAfterFetchAsync(CancellationToken ct)
+    {
+        string error = "";
+        try { await FetchAsync(ct).ConfigureAwait(false); }
+        catch (CommandFailedException ex) { error = ex.Message; }
+        return (await StatusAsync(ct).ConfigureAwait(false), error);
+    }
+
     public Task PruneAsync(CancellationToken ct) => MustAsync(ct, "fetch", "--prune");
 
     /// <summary>Commits on HEAD that origin/main lacks, and the other way round. Call FetchAsync first.</summary>
