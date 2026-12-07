@@ -29,7 +29,12 @@ public partial class TidyUpScreen : ScreenBase
 
     protected override async Task LoadAsync(CancellationToken ct)
     {
-        _status = await Workspace.Git.StatusAsync(ct);
+        // The fetch comes first, so the count behind GitHub is of GitHub's copy as it is now: straight after a merge
+        // on Review, which doesn't fetch, the status alone said 0 (issue 175). A failure is noted and the screen
+        // still loads.
+        var (status, fetchError) = await Workspace.Git.StatusAfterFetchAsync(ct);
+        _status = status;
+        if (fetchError.Length > 0) Workspace.Runner.Note(string.Format(Strings.Tidy_UpdateFetchFailed, fetchError));
         bool onMain = _status.Branch == Repo.DefaultBranch;
         // Commits the local default branch has that GitHub lacks: a pull could merge GitHub's into them, so there is
         // none. On the default branch the button is off and Fix a problem moves them; from another branch it only
@@ -210,13 +215,11 @@ public partial class TidyUpScreen : ScreenBase
 
     /// <summary>
     /// Your open pull requests whose branch is behind origin/main, ticked unless they can't be updated here, with how
-    /// far behind each is, and a note where the push may dismiss an approval under the default branch's rules.
+    /// far behind each is, and a note where the push may dismiss an approval under the default branch's rules. The
+    /// load has fetched already (issue 175).
     /// </summary>
     private async Task<List<BranchUpdateRow>> ShowBranchUpdatesAsync(List<GhPullRequest> mine, List<string> local, HashSet<string> elsewhere, CancellationToken ct)
     {
-        try { await Workspace.Git.FetchAsync(ct); }
-        catch (CommandFailedException ex) { Workspace.Runner.Note(string.Format(Strings.Tidy_UpdateFetchFailed, ex.Message)); }
-
         var localSet = local.ToHashSet(StringComparer.Ordinal);
         var behind = new Dictionary<string, int>(StringComparer.Ordinal);
         foreach (var pr in mine.Where(p => localSet.Contains(p.HeadRefName)))
