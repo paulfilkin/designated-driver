@@ -100,10 +100,17 @@ public partial class SaveShareScreen : ScreenBase
             PushStatusText.Text = string.Format(Strings.Save_PushUpToDate, _status.Upstream);
         PushButton.IsEnabled = SaveShareRules.CanPush(onMain, _status.HasUpstream, _status.UpstreamGone, _status.AheadOfUpstream, _status.BehindUpstream, _merged.Work);
         // On the default branch the card and the disabled button's help text both say why Push is off (issue 156).
-        bool pushOnMain = SaveShareRules.ShowsPushOnMain(onMain, _status.AheadOfUpstream);
-        var pushOnMainText = string.Format(Strings.Save_PushOnMain, Repo.DefaultBranch);
+        // During a merge or with a file in conflict Fix a problem's move is off, so the line and its link name the
+        // merge to finish or abandon first (issue 178).
+        var pushOnMainStep = SaveShareRules.PushOnMain(onMain, _status.AheadOfUpstream, Merging);
+        bool pushOnMain = pushOnMainStep != PushOnMainStep.None;
+        bool mergeFirst = pushOnMainStep == PushOnMainStep.MergeFirst;
+        var pushOnMainText = string.Format(mergeFirst ? Strings.Save_PushOnMainMerging : Strings.Save_PushOnMain, Repo.DefaultBranch);
         PushOnMainPanel.Visibility = pushOnMain ? Visibility.Visible : Visibility.Collapsed;
         PushOnMainText.Text = pushOnMainText;
+        var pushOnMainLink = mergeFirst ? Strings.Save_FinishInFixProblem : Strings.Save_OpenFixProblem;
+        PushOnMainLink.Content = pushOnMainLink;
+        AutomationProperties.SetName(PushOnMainLink, pushOnMainLink);
         // GitHub's copy of the branch has commits it lacks: the card counts them, Push is off with the reason, and
         // Pull from GitHub merges them in, off itself with uncommitted changes or during a merge (issue 165).
         bool showsPull = SaveShareRules.ShowsPull(onMain, _status.HasUpstream, _status.BehindUpstream);

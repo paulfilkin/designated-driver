@@ -61,4 +61,15 @@ public static class SaveShareRules
     /// that can't be pushed (issue 156); the disabled button's help text then carries the same reason.
     /// </summary>
     public static bool ShowsPushOnMain(bool onMain, int aheadOfUpstream) => onMain && aheadOfUpstream > 0;
+
+    /// <summary>
+    /// What Push's line on the default branch sends the user to do (issue 178): Fix a problem's move, or, during a
+    /// merge or with a file in conflict (merging, from ShowsCommitMerging), the merge first, since the move is off
+    /// until it is finished or abandoned. Nothing when the line doesn't show.
+    /// </summary>
+    public static PushOnMainStep PushOnMain(bool onMain, int aheadOfUpstream, bool merging)
+        => !ShowsPushOnMain(onMain, aheadOfUpstream) ? PushOnMainStep.None : merging ? PushOnMainStep.MergeFirst : PushOnMainStep.Move;
 }
+
+/// <summary>The step Push's line on the default branch names: none, Fix a problem's move, or the merge to finish or abandon first.</summary>
+public enum PushOnMainStep { None, Move, MergeFirst }
