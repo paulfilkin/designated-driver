@@ -222,7 +222,8 @@ The capital `-D` is needed because squash merging makes Git think the branch was
 | The `pre-push` hook refuses your push | You are on `{{defaultBranch}}`.  Make a branch (first row) and push that. |
 | The `commit-msg` hook refuses your message | It says which rule was broken.  `git commit` again with a better message. |
 | A push is refused about `workflow` scope | You changed `.github\workflows`.  Run the `gh auth refresh` command from section 2. |
-| You work on two PCs | Push your branch before you leave one.  On the other: `git fetch`, `git switch feature/name`, `git pull`. |
+| You work on two PCs | Push your branch before you leave one.  On the other: `git fetch`, `git switch feature/name`, `git pull`.  Designated Driver's Tidy up has **Fetch and switch** for the branch of an open pull request that isn't on this PC yet. |
+| You want to go back to a branch you already have | `git switch feature/name`, with your changes committed first.  Designated Driver's Tidy up has **Switch** on each local branch. |
 | You want to try someone else's pull request | `gh pr list`, then `gh pr checkout <number>`.  Go back with `git switch {{defaultBranch}}`. |
 | One of several open pull requests has been merged | Bring `{{defaultBranch}}` into the others before you merge the next; see section 9. |
 
@@ -242,7 +243,7 @@ If your issue needs files an open pull request changes, merge that one first, or
 
 **Merge one at a time,** in number order unless one depends on another; then merge that other one first.
 
-**After each merge, bring `{{defaultBranch}}` into the rest,** and let their checks pass before you merge the next.  Any conflict then comes up against what is already merged, one at a time.  Designated Driver's Tidy up screen has a card that does this for all your branches, and after a merge on Review a line names them with a button that does the same.  From PowerShell, for each branch:
+**After each merge, bring `{{defaultBranch}}` into the rest,** and let their checks pass before you merge the next.  Any conflict then comes up against what is already merged, one at a time.  Designated Driver's Tidy up screen has a card that does this for all your branches, and after a merge on Review a line names them with a button that does the same.  Both leave you on `{{defaultBranch}}`; Tidy up's **Switch** takes you back to a branch.  From PowerShell, for each branch:
 
 ```powershell
 git fetch

@@ -73,7 +73,7 @@ A manifest in `.github` records what was set up, so Check knows what to compare,
 | Save and share | Commit with the message checks, and push |
 | Submit | Bring the branch up to date, open the pull request, move the card to In review, watch the checks |
 | Review | Approve, request changes, merge |
-| Tidy up | Back to `main`, pull, bring `main` into your other branches, delete merged branches |
+| Tidy up | Back to `main`, pull, bring `main` into your other branches, switch to another branch, delete merged branches |
 | Fix a problem | The common situations, each with its commands |
 
 Nothing loads until you press **Load** for a repository.  From then on, the badges in the navigation count what needs attention on Triage, Save and share, Review and Tidy up.
