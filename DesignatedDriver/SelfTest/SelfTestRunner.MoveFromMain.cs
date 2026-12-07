@@ -99,6 +99,15 @@ public static partial class SelfTestRunner
                 && MoveFromMain.State(status.Branch == "main", false, status.HasConflicts, !status.IsClean, ahead.Ahead) == MoveState.Applies,
                 "Move from main, with real Git: a commit on main that origin/main lacks is found and the card applies");
 
+            // The count Start work and Tidy up stop on (issue 164): the same from main and from another branch.
+            int own = git.DefaultBranchAheadAsync("main", CancellationToken.None).GetAwaiter().GetResult();
+            Must(work, "switch", "--quiet", "--no-track", "-c", "side", "origin/main");
+            int fromSide = git.DefaultBranchAheadAsync("main", CancellationToken.None).GetAwaiter().GetResult();
+            Must(work, "switch", "--quiet", "main");
+            Must(work, "branch", "--quiet", "-D", "side");
+            check(own == 1 && fromSide == 1 && LocalMain.HoldsStart(own) && LocalMain.TidyAction(onMain: true, own) == TidyMainAction.Off,
+                "Local main, with real Git: a commit on local main that origin/main lacks is counted from main and from another branch");
+
             var moved = Rev("HEAD");
             git.MoveToNewBranchAsync("fix/9-moved", "main", MoveFromMain.ResetsMain(commits.Count), CancellationToken.None).GetAwaiter().GetResult();
             var after = git.StatusAsync(CancellationToken.None).GetAwaiter().GetResult();
@@ -107,6 +116,8 @@ public static partial class SelfTestRunner
                 "Move from main, with real Git: the new branch has the commit and the uncommitted change comes along");
             check(Rev("refs/heads/main") == Rev("origin/main") && Rev("refs/heads/main") != moved,
                 "Move from main, with real Git: local main is put back to match origin/main");
+            check(git.DefaultBranchAheadAsync("main", CancellationToken.None).GetAwaiter().GetResult() == 0,
+                "Local main, with real Git: after the move local main has no commits of its own, so Start work is no longer held");
         }
         finally
         {

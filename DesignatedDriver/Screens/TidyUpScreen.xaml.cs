@@ -30,11 +30,28 @@ public partial class TidyUpScreen : ScreenBase
     {
         _status = await Workspace.Git.StatusAsync(ct);
         bool onMain = _status.Branch == Repo.DefaultBranch;
-        MainStatusText.Text = onMain
-            ? string.Format(Strings.Tidy_OnMain, Repo.DefaultBranch, _status.BehindUpstream)
+        // Commits the local default branch has that GitHub lacks: a pull could merge GitHub's into them, so there is
+        // none. On the default branch the button is off and Fix a problem moves them; from another branch it only
+        // switches there (issue 164).
+        int mainAhead = await Workspace.Git.DefaultBranchAheadAsync(Repo.DefaultBranch, ct);
+        var action = LocalMain.TidyAction(onMain, mainAhead);
+        var aheadText = string.Format(Strings.Tidy_MainAhead, Repo.DefaultBranch, mainAhead);
+        MainStatusText.Text = action == TidyMainAction.SwitchOnly ? string.Format(Strings.Tidy_MainAheadElsewhere, _status.Branch, Repo.DefaultBranch, mainAhead)
+            : onMain ? string.Format(Strings.Tidy_OnMain, Repo.DefaultBranch, _status.BehindUpstream)
             : string.Format(Strings.Tidy_OnBranch, _status.Branch, Repo.DefaultBranch);
+        if (action == TidyMainAction.Off) MainStatusText.Text += "\n" + aheadText;
         if (!_status.IsClean) MainStatusText.Text += "\n" + string.Format(Strings.Tidy_Uncommitted, _status.Changes.Count);
-        SwitchButton.IsEnabled = _status.IsClean;
+        MainAheadLink.Visibility = LocalMain.TidyLinksToFix(onMain, mainAhead) ? Visibility.Visible : Visibility.Collapsed;
+        var label = action == TidyMainAction.SwitchOnly ? string.Format(Strings.Tidy_SwitchOnly, Repo.DefaultBranch) : Strings.Tidy_SwitchAndPull;
+        SwitchButton.Content = label;
+        AutomationProperties.SetName(SwitchButton, label);
+        AutomationProperties.SetHelpText(SwitchButton, action switch
+        {
+            TidyMainAction.SwitchOnly => string.Format(Strings.Tidy_SwitchOnlyHelp, Repo.DefaultBranch),
+            TidyMainAction.Off => aheadText,
+            _ => Strings.Tidy_SwitchAndPullHelp,
+        });
+        SwitchButton.IsEnabled = _status.IsClean && action != TidyMainAction.Off;
 
         var local = (await Workspace.Git.LocalBranchesAsync(ct)).Where(b => b != Repo.DefaultBranch).ToList();
         var merged = new HashSet<string>(await Workspace.GitHub.MergedBranchesAsync(ct), StringComparer.Ordinal);
@@ -164,12 +181,32 @@ public partial class TidyUpScreen : ScreenBase
     {
         _ = Shell.RunAsync(async ct =>
         {
-            if (_status.Branch != Repo.DefaultBranch) await Workspace.Git.SwitchAsync(Repo.DefaultBranch, ct);
-            await Workspace.Git.PullAsync(ct);
-            Shell.Announce(string.Format(Strings.Tidy_SwitchedAndPulled, Repo.DefaultBranch));
+            // Counted again before anything runs: a commit may have been made on the default branch since the screen
+            // loaded (issue 164).
+            bool onMain = _status.Branch == Repo.DefaultBranch;
+            int ahead = await Workspace.Git.DefaultBranchAheadAsync(Repo.DefaultBranch, ct);
+            var action = LocalMain.TidyAction(onMain, ahead);
+            if (action == TidyMainAction.Off)
+            {
+                await RefreshAsync(ct);
+                throw new InvalidOperationException(string.Format(Strings.Tidy_MainAhead, Repo.DefaultBranch, ahead));
+            }
+
+            if (!onMain) await Workspace.Git.SwitchAsync(Repo.DefaultBranch, ct);
+            if (action == TidyMainAction.SwitchOnly)
+            {
+                Shell.Announce(string.Format(Strings.Tidy_SwitchedOnly, Repo.DefaultBranch, ahead));
+            }
+            else
+            {
+                await Workspace.Git.PullAsync(ct);
+                Shell.Announce(string.Format(Strings.Tidy_SwitchedAndPulled, Repo.DefaultBranch));
+            }
             await RefreshAsync(ct);
         });
     }
+
+    private void OpenFixProblem_Click(object sender, RoutedEventArgs e) => Shell.Navigate(Screen.FixProblem);
 
     private void Delete_Click(object sender, RoutedEventArgs e)
     {

@@ -526,7 +526,7 @@ public static class Strings
     /// <summary>Create branch {0} and move the {1} changed file(s) to it?</summary>
     public static string Fix_ConfirmMove => Get("Fix_ConfirmMove");
 
-    /// <summary>Create branch {0} and move these {1} commit(s) to it? {2} Your local {3} is then put back to m...</summary>
+    /// <summary>Create branch {0} and move these {1} commit(s) to it? {2} Your local {3} is then put ba...</summary>
     public static string Fix_ConfirmMoveCommits => Get("Fix_ConfirmMoveCommits");
 
     /// <summary>The {0} changed file(s) move too.</summary>
@@ -565,7 +565,7 @@ public static class Strings
     /// <summary>Changes are now on {0}. Commit them on Save and share.</summary>
     public static string Fix_DidMove => Get("Fix_DidMove");
 
-    /// <summary>Your commits are now on {0}, and {1} matches origin/{1} again. Carry on from Save and share.</summary>
+    /// <summary>Your commits are now on {0}, and {1} matches origin/{1} again. Carry on from Save and s...</summary>
     public static string Fix_DidMoveCommits => Get("Fix_DidMoveCommits");
 
     /// <summary>Undid the last commit; its changes are uncommitted again.</summary>
@@ -610,6 +610,9 @@ public static class Strings
     /// <summary>Keep both sides of {0}, {1}&apos;s first</summary>
     public static string Fix_KeepBothFor => Get("Fix_KeepBothFor");
 
+    /// <summary>{0} commit(s) on {1} that origin/{1} doesn&apos;t have.</summary>
+    public static string Fix_MainAhead => Get("Fix_MainAhead");
+
     /// <summary>{0} still has conflict markers at line(s) {1}. Resolve them and save the file first.</summary>
     public static string Fix_MarkersRemain => Get("Fix_MarkersRemain");
 
@@ -619,7 +622,7 @@ public static class Strings
     /// <summary>Changes made on main</summary>
     public static string Fix_MoveCard => Get("Fix_MoveCard");
 
-    /// <summary>{0} commit(s) that origin/{1} doesn&apos;t have move to the new branch, and your {1} goes back t...</summary>
+    /// <summary>{0} commit(s) that origin/{1} doesn&apos;t have move to the new branch, and your {1} goes ba...</summary>
     public static string Fix_MoveCommits => Get("Fix_MoveCommits");
 
     /// <summary>{0} changed file(s) move to the new branch.</summary>
@@ -634,7 +637,7 @@ public static class Strings
     /// <summary>A merge or a conflict is under way. Finish or abandon it on the Conflict card first.</summary>
     public static string Fix_MoveMerging => Get("Fix_MoveMerging");
 
-    /// <summary>You are on {0} with no changes and no commits that GitHub doesn&apos;t have, so there is n...</summary>
+    /// <summary>You are on {0} with no changes and no commits that GitHub doesn&apos;t have, so there is not...</summary>
     public static string Fix_MoveNoChanges => Get("Fix_MoveNoChanges");
 
     /// <summary>You are on {0}, not {1}, so this doesn&apos;t apply.</summary>
@@ -1324,7 +1327,7 @@ public static class Strings
     /// <summary>A short summary in the imperative (&quot;Add&quot;, &quot;Fix&quot;, &quot;Update&quot;), then detail if it helps. Br...</summary>
     public static string Save_CommitIntro => Get("Save_CommitIntro");
 
-    /// <summary>Commit is off on {0}: commits go on a branch, and reach {0} through a pull request. Fix a p...</summary>
+    /// <summary>Commit is off on {0}: commits go on a branch, and reach {0} through a pull request. Fix...</summary>
     public static string Save_CommitOnMain => Get("Save_CommitOnMain");
 
     /// <summary>Committed: {0}</summary>
@@ -1420,7 +1423,7 @@ public static class Strings
     /// <summary>Sends your commits to GitHub</summary>
     public static string Save_PushHelp => Get("Save_PushHelp");
 
-    /// <summary>Push is off on {0}: {0} takes changes only through a pull request. Fix a problem moves t...</summary>
+    /// <summary>Push is off on {0}: {0} takes changes only through a pull request. Fix a problem moves ...</summary>
     public static string Save_PushOnMain => Get("Save_PushOnMain");
 
     /// <summary>Everything is pushed; {0} is up to date.</summary>
@@ -2476,6 +2479,9 @@ public static class Strings
     /// <summary>Go to Save and share</summary>
     public static string StartWork_GoToSaveAndShare => Get("StartWork_GoToSaveAndShare");
 
+    /// <summary>Go to Tidy up</summary>
+    public static string StartWork_GoToTidyUp => Get("StartWork_GoToTidyUp");
+
     /// <summary>Pick an issue from the board&apos;s Todo column. The tool gets the latest main, assigns the ...</summary>
     public static string StartWork_Intro => Get("StartWork_Intro");
 
@@ -2487,6 +2493,15 @@ public static class Strings
 
     /// <summary>Issue #{0} isn&apos;t on the board, so there was no card to move.</summary>
     public static string StartWork_IssueNotOnBoard => Get("StartWork_IssueNotOnBoard");
+
+    /// <summary>Your local {0} has {1} commit(s) that GitHub doesn&apos;t have, so new work can&apos;t start yet:...</summary>
+    public static string StartWork_MainAhead => Get("StartWork_MainAhead");
+
+    /// <summary>You are on {0}. Switch to {1} from Tidy up, which doesn&apos;t pull while {1} has these comm...</summary>
+    public static string StartWork_MainAheadElsewhere => Get("StartWork_MainAheadElsewhere");
+
+    /// <summary>Move them to a branch of their own from Fix a problem. Your {0} then matches GitHub again.</summary>
+    public static string StartWork_MainAheadOnMain => Get("StartWork_MainAheadOnMain");
 
     /// <summary>No board is known for this repository, so all open issues are shown. Set-up creates one...</summary>
     public static string StartWork_NoBoard => Get("StartWork_NoBoard");
@@ -2532,6 +2547,9 @@ public static class Strings
 
     /// <summary>Start work on this issue</summary>
     public static string StartWork_Start => Get("StartWork_Start");
+
+    /// <summary>Your local {0} has {1} commit(s) that GitHub doesn&apos;t have, so nothing was started. Refr...</summary>
+    public static string StartWork_StillAhead => Get("StartWork_StillAhead");
 
     /// <summary>There are uncommitted changes, so nothing was started. Refresh and try again.</summary>
     public static string StartWork_StillDirty => Get("StartWork_StillDirty");
@@ -2962,6 +2980,12 @@ public static class Strings
     /// <summary>After a merge: back to main, pull the merged result, bring main into your other open br...</summary>
     public static string Tidy_Intro => Get("Tidy_Intro");
 
+    /// <summary>Your local {0} has {1} commit(s) that GitHub doesn&apos;t have, so the pull is off: it could...</summary>
+    public static string Tidy_MainAhead => Get("Tidy_MainAhead");
+
+    /// <summary>You are on {0}. Your local {1} has {2} commit(s) that GitHub doesn&apos;t have, so the butto...</summary>
+    public static string Tidy_MainAheadElsewhere => Get("Tidy_MainAheadElsewhere");
+
     /// <summary>Back to main</summary>
     public static string Tidy_MainCard => Get("Tidy_MainCard");
 
@@ -3003,6 +3027,15 @@ public static class Strings
 
     /// <summary>On {0} with the latest code.</summary>
     public static string Tidy_SwitchedAndPulled => Get("Tidy_SwitchedAndPulled");
+
+    /// <summary>On {0}, with nothing pulled: it has {1} commit(s) that GitHub doesn&apos;t have.</summary>
+    public static string Tidy_SwitchedOnly => Get("Tidy_SwitchedOnly");
+
+    /// <summary>Switch to {0}</summary>
+    public static string Tidy_SwitchOnly => Get("Tidy_SwitchOnly");
+
+    /// <summary>Runs git switch {0}, with no git pull</summary>
+    public static string Tidy_SwitchOnlyHelp => Get("Tidy_SwitchOnlyHelp");
 
     /// <summary>Tidy up</summary>
     public static string Tidy_Title => Get("Tidy_Title");
