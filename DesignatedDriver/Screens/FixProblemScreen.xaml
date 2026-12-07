@@ -56,6 +56,15 @@
                     <TextBox x:Name="BranchNameBox" Style="{StaticResource ModernTextBox}" MaxWidth="480" HorizontalAlignment="Left" MinWidth="360" TextChanged="BranchNameBox_TextChanged"
                              AutomationProperties.Name="{x:Static res:Strings.Fix_BranchNameLabel}" AutomationProperties.HelpText="{x:Static res:Strings.Fix_BranchNameHint}"/>
                     <TextBlock Text="{x:Static res:Strings.Fix_BranchNameHint}" Style="{StaticResource HelperText}"/>
+                    <!-- The name won't pass Guard: a warning in Start work's words, and the move stays on (issue 168). -->
+                    <TextBlock x:Name="BranchNameNote" Style="{StaticResource HelperText}" Foreground="{StaticResource WarningBrush}" TextWrapping="Wrap" Visibility="Collapsed"
+                               AutomationProperties.LiveSetting="Polite"/>
+                    <!-- Changes made on main often have no issue yet, so no number to type: Start work writes one (issue 168). -->
+                    <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                        <TextBlock Text="{x:Static res:Strings.Fix_MoveNoIssue}" Style="{StaticResource HelperText}" VerticalAlignment="Center"/>
+                        <Button Content="{x:Static res:Strings.Fix_MoveWriteIssue}" Style="{StaticResource LinkButton}" Margin="6,0,0,0" Click="WriteIssue_Click" VerticalAlignment="Center"
+                                AutomationProperties.Name="{x:Static res:Strings.Fix_MoveWriteIssue}"/>
+                    </StackPanel>
                     <Button x:Name="MoveButton" Content="{x:Static res:Strings.Fix_Move}" Style="{StaticResource ModernButton}" HorizontalAlignment="Left" Margin="0,10,0,0" IsEnabled="False" Click="Move_Click"
                             AutomationProperties.Name="{x:Static res:Strings.Fix_Move}" AutomationProperties.HelpText="{x:Static res:Strings.Fix_MoveHelp}"/>
                 </StackPanel>

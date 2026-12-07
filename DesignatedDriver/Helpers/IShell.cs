@@ -33,6 +33,8 @@ public interface IShell
 
     /// <summary>Shows a screen and reloads it. With a pull request number, the Review screen selects that pull request.</summary>
     void Navigate(Screen screen, int? pullRequest = null);
+    /// <summary>Shows Start work with its New issue card open (issue 168).</summary>
+    void NavigateToNewIssue();
     /// <summary>Shows the Scan screen with a folder or an owner/name already chosen.</summary>
     void NavigateToScan(string? folder, string ownerAndName);
     /// <summary>

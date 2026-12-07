@@ -33,6 +33,13 @@ public static class OwnConventions
          : manifest is not null ? string.Format(Strings.Repos_Convention, manifest.ConventionVersion)
          : Strings.Repos_NotSetUp;
 
+    /// <summary>
+    /// Whether Guard holds this repository's branch names to the convention (issue 168): it has the convention's
+    /// manifest, and isn't marked as keeping its own conventions. A repository that isn't set up has no Guard.
+    /// </summary>
+    public static bool HoldsBranchNames(Manifest? manifest, RepositorySettings repository)
+        => manifest is not null && !repository.KeepsOwnConventions;
+
     /// <summary>What Check says instead of a drift report, or null when it checks as usual.</summary>
     public static string? CheckNotice(RepositorySettings? repository)
         => repository is { KeepsOwnConventions: true } ? string.Format(Strings.Check_KeepsOwn, repository.OwnerAndName) : null;

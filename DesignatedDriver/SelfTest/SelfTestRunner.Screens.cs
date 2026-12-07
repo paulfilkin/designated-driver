@@ -25,6 +25,7 @@ public static partial class SelfTestRunner
         public Task RunRefreshAsync(Func<CancellationToken, Task> work) => Task.CompletedTask;
         public Task RunPickAsync(Func<CancellationToken, Task> work) => Task.CompletedTask;
         public void Navigate(Screen screen, int? pullRequest = null) { }
+        public void NavigateToNewIssue() { }
         public void NavigateToScan(string? folder, string ownerAndName) { }
         public void NavigateToClone(string ownerAndName, bool keepsOwnConventions = false) { }
         public void NavigateToSetup(string? folder, string ownerAndName, ScanFacts? facts = null) { }

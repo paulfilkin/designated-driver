@@ -132,6 +132,25 @@ public static partial class SelfTestRunner
         check(BranchNames.IssueNumber("fix/7-login-fails") == 7 && BranchNames.IssueNumber("chore/11-tidy") == 11, "Issue number read from fix/ and chore/ branch names");
         check(BranchNames.IssueNumber("main") is null && BranchNames.IssueNumber("feature/no-number") is null, "No issue number from main or an unconventional branch");
         check(BranchNames.FollowsConvention("docs/32-updated-documentation") && BranchNames.FollowsConvention("chore/1") && !BranchNames.FollowsConvention("paul/test"), "Branch convention recognised, chore/ included");
+
+        // The note on Fix a problem's move card and on Submit, before Guard fails the pull request (issue 168).
+        check(BranchNames.ShowsConventionNote("my-work", true) && BranchNames.ShowsConventionNote("feature/no-number", true) && BranchNames.ShowsConventionNote("bugfix/7-login", true),
+            "Branch name note: shown for a name without a known prefix or an issue number");
+        check(!BranchNames.ShowsConventionNote("fix/7-login-fails", true) && !BranchNames.ShowsConventionNote("chore/11", true),
+            "Branch name note: not shown for a name that follows the convention");
+        check(!BranchNames.ShowsConventionNote("", true) && !BranchNames.ShowsConventionNote("feature/", true),
+            "Branch name note: not shown for a name still being typed, empty or ending in a slash");
+        check(!BranchNames.ShowsConventionNote("my-work", false), "Branch name note: not shown in a repository that isn't held to the convention");
+        var setUp = SampleRepository("example-org", "example-app");
+        var keepsOwn = SampleRepository("example-org", "example-own");
+        keepsOwn.KeepsOwnConventions = true;
+        check(OwnConventions.HoldsBranchNames(new Manifest(), setUp) && !OwnConventions.HoldsBranchNames(null, setUp)
+            && !OwnConventions.HoldsBranchNames(new Manifest(), keepsOwn) && !OwnConventions.HoldsBranchNames(null, keepsOwn),
+            "Branch name note: a repository is held to the convention when it has the manifest and doesn't keep its own conventions");
+        check(Resources.Strings.StartWork_BranchConvention.Contains("chore/", StringComparison.Ordinal) && Resources.Strings.Fix_BranchNameHint.Contains("chore/", StringComparison.Ordinal)
+            && string.Format(Resources.Strings.Submit_BranchName, Resources.Strings.StartWork_BranchConvention).Contains("Guard", StringComparison.Ordinal)
+            && Resources.Strings.Fix_MoveNoIssue.Length > 0 && Resources.Strings.Fix_MoveWriteIssue.Contains("Start work", StringComparison.Ordinal),
+            "Branch name note: the wording names all four prefixes, Submit's names Guard, and the move card links to Start work");
     }
 
     // 2. Commit message checks

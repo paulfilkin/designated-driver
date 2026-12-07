@@ -59,6 +59,14 @@ public static partial class BranchNames
 
     public static bool FollowsConvention(string branch) => IssueBranch().IsMatch(branch);
 
+    /// <summary>
+    /// Whether Fix a problem's move card and Submit warn that a branch name won't pass Guard (issue 168): the name
+    /// doesn't follow the convention, in a repository held to it (OwnConventions.HoldsBranchNames). A name still being
+    /// typed, empty or ending in a slash, gets no note. The note warns; it stops nothing.
+    /// </summary>
+    public static bool ShowsConventionNote(string branch, bool heldToConvention)
+        => heldToConvention && branch.Length > 0 && !branch.EndsWith('/') && !FollowsConvention(branch);
+
     [GeneratedRegex("-{2,}")]
     private static partial Regex HyphenRuns();
 

@@ -241,9 +241,13 @@ public partial class StartWorkScreen : ScreenBase
 
     // New issue
 
-    private void NewIssueToggle_Click(object sender, RoutedEventArgs e)
+    private void NewIssueToggle_Click(object sender, RoutedEventArgs e) => ShowNewIssue(NewIssuePanel.Visibility != Visibility.Visible);
+
+    /// <summary>Opens the New issue card, for a screen that links here to write one (issue 168).</summary>
+    public void OpenNewIssue() => ShowNewIssue(true);
+
+    private void ShowNewIssue(bool open)
     {
-        bool open = NewIssuePanel.Visibility != Visibility.Visible;
         NewIssuePanel.Visibility = open ? Visibility.Visible : Visibility.Collapsed;
         NewIssueToggle.Content = open ? Strings.NewIssue_Hide : Strings.NewIssue_Show;
         AutomationProperties.SetName(NewIssueToggle, open ? Strings.NewIssue_Hide : Strings.NewIssue_Show);
