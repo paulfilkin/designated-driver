@@ -38,7 +38,7 @@ public static partial class SelfTestRunner
             Files = [.. actual.Keys, "app/Example.csproj", ConventionContent.ManifestPath],
             RemoteLookedUp = true, Details = GhJson.ParseRest<GhRepositoryDetails>(Sample("repo-details-private.json").Replace("paulfilkin/tidy", "paulfilkin/example")),
             Labels = ConventionLabels.All.Select(l => new GhLabel { Name = l.Name, Color = l.Color, Description = l.Description }).ToList(),
-            LinkedBoards = [new ScanBoard(7, "example", "https://github.com/users/paulfilkin/projects/7", ["Todo", "In Progress", "Done"])],
+            LinkedBoards = [new ScanBoard(7, "example", "https://github.com/users/paulfilkin/projects/7", ["Backlog", "Todo", "In Progress", "In review", "Done"])],
             BranchRulesStatus = ApiStatus.NotAvailable, VulnerabilityAlerts = true, SecurityUpdates = true, Manifest = TidyManifest(),
         };
         return (facts, expected, actual);

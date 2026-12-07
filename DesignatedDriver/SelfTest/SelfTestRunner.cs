@@ -97,6 +97,7 @@ public static partial class SelfTestRunner
             OwnConventionsChecks(Check);
             OwnConventionsTagChecks(Check);
             ScanBoardLineChecks(Check);
+            BoardColumnsChecks(Check);
             BoardFeedChecks(Check);
             NearbyCloneChecks(Check);
             StatusReadChecks(Check);
@@ -861,7 +862,7 @@ public static partial class SelfTestRunner
             Files = AllConventionFiles(),
             RemoteLookedUp = true, Details = Tidy(), View = GhJson.Parse<GhRepository>(Sample("repo-view-scan.json")),
             Labels = AllConventionLabels(),
-            LinkedBoards = [new ScanBoard(4, "tidy", "https://github.com/users/paulfilkin/projects/4", ["Backlog", "Ready", "In progress", "Done"])],
+            LinkedBoards = [new ScanBoard(4, "tidy", "https://github.com/users/paulfilkin/projects/4", ["Backlog", "Ready", "In progress", "In review", "Done"])],
             BranchRulesStatus = ApiStatus.NotAvailable, VulnerabilityAlerts = true,
             Workflows = [new GhWorkflow { Name = "Build and test", Path = ".github/workflows/ci.yml" }, new GhWorkflow { Name = "Guard", Path = ".github/workflows/guard.yml" }, new GhWorkflow { Name = "Board", Path = ".github/workflows/board.yml" }],
             Manifest = Manifest.Parse(Sample("manifest.json")),

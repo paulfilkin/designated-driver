@@ -19,7 +19,7 @@ public enum ScanCode
     OrganisationSecurity, BoardNotFed,
     // Changes
     InitGit, CreateRepository, MergeSettings, Features, CreateLabels, RecolourLabels, RenameLabels, CreateBoard, WriteFiles, PointHooks,
-    DependabotAlerts, DependabotUpdates, SecretScanning, CreateRuleset, UpdateConvention, AppendWorkflowSection,
+    DependabotAlerts, DependabotUpdates, SecretScanning, CreateRuleset, UpdateConvention, AppendWorkflowSection, AddBoardColumns,
     // Not available on this plan
     RulesetsUnavailable, CodeOwnersUnavailable, PushProtectionUnavailable, CodeScanningUnavailable,
     // Already in place, or information
@@ -271,9 +271,10 @@ public static class ScanRules
 
         var ordered = findings.OrderBy(x => x.Severity).ToList();
         // A repository that keeps its own conventions is never offered for conversion; the findings stay, for information.
+        // Adding columns to a board in use is offered, not needed, so it doesn't stop a repository being already set up.
         var verdict = f.KeepsOwnConventions ? ScanVerdict.KeepsOwnConventions
             : ordered.Any(x => x.Severity == ScanSeverity.Blocker) ? ScanVerdict.NotConvertible
-            : f.Manifest is { } current && current.ConventionVersion >= Manifest.CurrentConventionVersion && ordered.All(x => x.Severity != ScanSeverity.Change) ? ScanVerdict.AlreadySetUp
+            : f.Manifest is { } current && current.ConventionVersion >= Manifest.CurrentConventionVersion && ordered.All(x => x.Severity != ScanSeverity.Change || x.Code == ScanCode.AddBoardColumns) ? ScanVerdict.AlreadySetUp
             : ScanVerdict.Convertible;
         return new ScanReport(verdict, ordered);
     }
@@ -349,6 +350,9 @@ public static class ScanRules
             var columns = BoardColumns.Match(usable.StatusOptions);
             Add(ScanSeverity.Ok, ScanCode.BoardUsable, SetupStep.Board,
                 string.Format(Strings.Scan_BoardUsable, usable.Number, usable.Title, TextList.And(usable.StatusOptions), columns.Ready, columns.InProgress));
+            // Backlog or In review is missing (issue 154): offered, and left alone unless it is ticked, since the board is in use.
+            if (ConventionBoard.ColumnsToAdd(usable.StatusOptions) is { Count: > 0 } toAdd)
+                Add(ScanSeverity.Change, ScanCode.AddBoardColumns, SetupStep.Board, string.Format(Strings.Board_AddColumns, TextList.And(toAdd), usable.Number));
             // What puts new issues and pull requests on it (issue 67); the Workflows page is where Auto-add is turned on.
             if (BoardFeed.IsFed(f.BoardFeed))
                 Add(ScanSeverity.Ok, ScanCode.BoardFed, SetupStep.BoardToken, BoardFeed.Text(f.BoardFeed));

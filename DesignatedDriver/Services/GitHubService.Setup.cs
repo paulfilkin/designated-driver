@@ -2,6 +2,7 @@ using System.IO;
 using System.Text.RegularExpressions;
 using DesignatedDriver.Core;
 using DesignatedDriver.Models;
+using DesignatedDriver.Resources;
 
 namespace DesignatedDriver.Services;
 
@@ -112,6 +113,65 @@ public sealed partial class GitHubService
         await MustInFolderAsync(null, ct, "project", "item-edit", "--project-id", project.Id, "--id", itemId,
             "--field-id", status.Id, "--single-select-option-id", option.Id).ConfigureAwait(false);
         return true;
+    }
+
+    /// <summary>
+    /// A board's Status field through GraphQL, for a user's board or an organisation's: its id, and each option's id,
+    /// name, colour and description, which gh project field-list doesn't give. Null when the board has no such field.
+    /// </summary>
+    public async Task<(string FieldId, List<StatusOption> Options)?> StatusFieldAsync(BoardReference board, CancellationToken ct)
+    {
+        const string field = "field(name: $field) { ... on ProjectV2SingleSelectField { id options { id name color description } } }";
+        const string query = "query($owner: String!, $number: Int!, $field: String!) { repositoryOwner(login: $owner) { "
+            + "... on User { projectV2(number: $number) { " + field + " } } "
+            + "... on Organization { projectV2(number: $number) { " + field + " } } } }";
+        var r = await MustInFolderAsync(null, ct, "api", "graphql", "-f", "query=" + query, "-f", "owner=" + board.Owner, "-F", "number=" + board.Number,
+            "-f", "field=Status", "--jq", ".data.repositoryOwner.projectV2.field").ConfigureAwait(false);
+        if (!r.StandardOutput.TrimStart().StartsWith('{')) return null;
+        var status = GhJson.Parse<GhProjectField>(r.StandardOutput);
+        if (status.Id.Length == 0) return null;
+        return (status.Id, status.Options.Select(o => new StatusOption(o.Id, o.Name, o.Color, o.Description)).ToList());
+    }
+
+    /// <summary>
+    /// Adds the convention's missing columns, of Backlog and In review, to a board's Status field (issue 154), and
+    /// returns the field's option names afterwards. Every option the field has is sent back with its id, which keeps
+    /// it, so GitHub's built-in automations stay on; only the new ones get new ids. The query and its variables go in
+    /// on standard input. Nothing is written when no column is missing.
+    /// </summary>
+    public async Task<List<string>> AddBoardColumnsAsync(BoardReference board, CancellationToken ct)
+    {
+        var status = await StatusFieldAsync(board, ct).ConfigureAwait(false)
+            ?? throw new InvalidOperationException(string.Format(Strings.Setup_BoardNoStatus, board.Number));
+        var wanted = ConventionBoard.WithAddedColumns(status.Options);
+        if (wanted.Count == status.Options.Count) return [.. status.Options.Select(o => o.Name)];
+
+        var r = await MustInFolderAsync(null, BoardColumnsRequest(status.FieldId, wanted), ct, "api", "graphql", "--input", "-",
+            "--jq", ".data.updateProjectV2Field.projectV2Field.options").ConfigureAwait(false);
+        var after = r.StandardOutput.TrimStart().StartsWith('[') ? GhJson.ParseList<GhProjectFieldOption>(r.StandardOutput) : [];
+        // An option that came back under another id has lost its place in the board's workflows.
+        var changed = status.Options.Where(o => !after.Any(x => x.Id == o.Id)).Select(o => o.Name).ToList();
+        if (changed.Count > 0) throw new InvalidOperationException(string.Format(Strings.Setup_BoardIdsChanged, board.Number, TextList.And(changed)));
+        return [.. after.Select(o => o.Name)];
+    }
+
+    /// <summary>The body of the updateProjectV2Field request: the query, and the field's id with every option as variables.</summary>
+    internal static string BoardColumnsRequest(string fieldId, IReadOnlyList<StatusOption> options)
+    {
+        const string query = "mutation($input: UpdateProjectV2FieldInput!) { updateProjectV2Field(input: $input) { projectV2Field { "
+            + "... on ProjectV2SingleSelectField { options { id name } } } } }";
+        var list = options.Select(o =>
+        {
+            // An option sent with its id keeps it; one without is new.
+            var option = new Dictionary<string, string>();
+            if (o.Id.Length > 0) option["id"] = o.Id;
+            option["name"] = o.Name;
+            option["color"] = o.Color;
+            option["description"] = o.Description;
+            return option;
+        }).ToList();
+        var input = new Dictionary<string, object> { ["fieldId"] = fieldId, ["singleSelectOptions"] = list };
+        return System.Text.Json.JsonSerializer.Serialize(new Dictionary<string, object> { ["query"] = query, ["variables"] = new Dictionary<string, object> { ["input"] = input } });
     }
 
     // Secrets

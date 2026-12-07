@@ -49,6 +49,11 @@ public sealed class SetupAnswers
     public List<string> AllowedSecretFiles { get; set; } = [];
     /// <summary>Workflows other than the convention's to remove in the set-up pull request, ticked in the wizard; a one-off, not kept in the manifest.</summary>
     public List<string> RemoveWorkflows { get; set; } = [];
+    /// <summary>
+    /// Add Backlog and In review to a board the repository already uses, ticked in the wizard (issue 154); a one-off,
+    /// not kept in the manifest. A board set-up makes gets the columns whatever this says.
+    /// </summary>
+    public bool AddBoardColumns { get; set; }
     /// <summary>True when a board token was given, so the plan includes the secret step.</summary>
     public bool HasBoardToken { get; set; }
     /// <summary>https or ssh for the clone and the pushes; empty means the tool-wide setting.</summary>

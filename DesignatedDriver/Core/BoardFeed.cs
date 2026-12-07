@@ -53,10 +53,6 @@ public static class BoardFeed
     public static string WorkflowsUrl(BoardReference board, bool organisation)
         => $"https://github.com/{(organisation ? "orgs" : "users")}/{board.Owner}/projects/{board.Number}/workflows";
 
-    /// <summary>The board's settings page, where a column is added to its Status field by hand (issue 100).</summary>
-    public static string SettingsUrl(BoardReference board, bool organisation)
-        => $"https://github.com/{(organisation ? "orgs" : "users")}/{board.Owner}/projects/{board.Number}/settings";
-
     /// <summary>One line saying what feeds the board, or that nothing does and how to fix it.</summary>
     public static string Text(BoardFeedKind kind) => kind switch
     {

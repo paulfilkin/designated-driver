@@ -141,6 +141,11 @@
                     <TextBlock Text="{x:Static res:Strings.Setup_RemoveWorkflowsHelp}" Style="{StaticResource HelperText}" TextWrapping="Wrap" Margin="0,0,0,4"/>
                     <StackPanel x:Name="RemoveWorkflowsPanel" Margin="0,2,0,8" AutomationProperties.Name="{x:Static res:Strings.Setup_RemoveWorkflowsTitle}"/>
                 </StackPanel>
+                <!-- Backlog and In review for a board the repository already uses: offered, unticked (issue 154) -->
+                <StackPanel x:Name="BoardColumnsSection" Visibility="Collapsed">
+                    <CheckBox x:Name="BoardColumnsBox" Margin="0,2,0,2" AutomationProperties.HelpText="{x:Static res:Strings.Setup_AddBoardColumnsHelp}"/>
+                    <TextBlock Text="{x:Static res:Strings.Setup_AddBoardColumnsHelp}" Style="{StaticResource HelperText}" TextWrapping="Wrap" Margin="24,0,0,8"/>
+                </StackPanel>
 
                 <TextBlock Text="{x:Static res:Strings.Setup_BehindLimit}" Style="{StaticResource LabelText}"/>
                 <TextBox x:Name="BehindBox" Style="{StaticResource ModernTextBox}" Width="80" HorizontalAlignment="Left" Text="10" AutomationProperties.Name="{x:Static res:Strings.Setup_BehindLimit}" AutomationProperties.HelpText="{x:Static res:Strings.Setup_BehindLimitHelp}"/>

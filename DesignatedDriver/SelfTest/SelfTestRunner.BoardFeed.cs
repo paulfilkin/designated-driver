@@ -36,9 +36,6 @@ public static partial class SelfTestRunner
         check(BoardFeed.WorkflowsUrl(new BoardReference("paulfilkin", 9), false) == "https://github.com/users/paulfilkin/projects/9/workflows"
             && BoardFeed.WorkflowsUrl(new BoardReference("example-org", 3), true) == "https://github.com/orgs/example-org/projects/3/workflows",
             "Board feed: the Workflows page is under users/ for a user's board and orgs/ for an organisation's");
-        check(BoardFeed.SettingsUrl(new BoardReference("paulfilkin", 9), false) == "https://github.com/users/paulfilkin/projects/9/settings"
-            && BoardFeed.SettingsUrl(new BoardReference("example-org", 3), true) == "https://github.com/orgs/example-org/projects/3/settings",
-            "Board feed: the board's settings page, where columns are added by hand, is under users/ or orgs/ likewise");
         check(BoardFeed.Text(BoardFeedKind.None).Contains(BoardFeed.AutoAddFilter, StringComparison.Ordinal),
             "Board feed: the not-fed text gives the Auto-add filter");
 

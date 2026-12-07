@@ -49,6 +49,8 @@ public sealed partial class SetupService(Workspace workspace)
         _a = answers;
         _facts = facts;
         _board = null;
+        _linkedBoard = null;
+        _boardColumns = [];
         _update = false;
         _existingManifest = null;
         _selectedFiles.Clear();
@@ -65,7 +67,7 @@ public sealed partial class SetupService(Workspace workspace)
             SetupStep.CreateRepository => Step(kind, CreateDetail(), CheckRepositoryAsync, CreateRepositoryAsync),
             SetupStep.Settings => Step(kind, Strings.Setup_Detail_Settings, CheckSettingsAsync, ApplySettingsAsync),
             SetupStep.Labels => Step(kind, string.Format(Strings.Setup_Detail_Labels, ConventionLabels.All.Count), CheckLabelsAsync, ApplyLabelsAsync),
-            SetupStep.Board => Step(kind, Strings.Setup_Detail_Board, CheckBoardAsync, ApplyBoardAsync),
+            SetupStep.Board => Step(kind, BoardDetail(), CheckBoardAsync, ApplyBoardAsync),
             SetupStep.BoardToken => Step(kind, Strings.Setup_Detail_BoardToken, CheckTokenAsync, ApplyTokenAsync),
             SetupStep.Files => Step(kind, FilesDetail(), CheckFilesAsync, ApplyFilesAsync),
             SetupStep.Hooks => Step(kind, Strings.Setup_Detail_Hooks, CheckHooksAsync, ApplyHooksAsync),
@@ -279,8 +281,30 @@ public sealed partial class SetupService(Workspace workspace)
 
     // 4. Board
 
+    // The usable board the check found linked, and its columns as it spells them; the last step fills the settings from them.
+    private BoardReference? _linkedBoard;
+    private IReadOnlyList<string> _boardColumns = [];
+
+    /// <summary>
+    /// Whether this run adds Backlog and In review (issue 154). A board set-up makes always gets them; one the
+    /// repository already used gets them only when that was ticked, in the wizard or on Check.
+    /// </summary>
+    private bool AddsBoardColumns => _update
+        ? _addBoardColumns
+        : _a.AddBoardColumns || !(_facts?.LinkedBoards.Any(b => ConventionBoard.HasRequiredColumns(b.StatusOptions)) ?? false);
+
+    /// <summary>What the board step will do: add columns to the board in use when that was ticked, else make a board with them.</summary>
+    private string BoardDetail()
+    {
+        var inUse = _facts?.LinkedBoards.FirstOrDefault(b => ConventionBoard.HasRequiredColumns(b.StatusOptions));
+        return inUse is not null && AddsBoardColumns && ConventionBoard.ColumnsToAdd(inUse.StatusOptions) is { Count: > 0 } columns
+            ? string.Format(Strings.Setup_Detail_BoardColumns, TextList.And(columns), inUse.Number)
+            : Strings.Setup_Detail_Board;
+    }
+
     private async Task<bool> CheckBoardAsync(CancellationToken ct)
     {
+        _linkedBoard = null;
         GhRepository view;
         try { view = await GitHub.RepositoryAsync(Name, GhRepository.ScanFields, ct).ConfigureAwait(false); }
         catch (CommandFailedException) { return false; }
@@ -293,6 +317,10 @@ public sealed partial class SetupService(Workspace workspace)
                 if (ConventionBoard.HasRequiredColumns(fields.StatusOptions))
                 {
                     _board = board;
+                    _linkedBoard = board;
+                    _boardColumns = fields.StatusOptions;
+                    // Linked and usable, but the columns this run adds aren't all there yet.
+                    if (AddsBoardColumns && ConventionBoard.ColumnsToAdd(fields.StatusOptions).Count > 0) return false;
                     // The board's own columns, as it spells them, and which of them the workflow screens use.
                     var columns = BoardColumns.Match(fields.StatusOptions);
                     _note = string.Format(Strings.Setup_BoardIs, project.Number, project.Title, TextList.And(fields.StatusOptions), columns.Ready, columns.InProgress);
@@ -306,13 +334,38 @@ public sealed partial class SetupService(Workspace workspace)
 
     private async Task ApplyBoardAsync(CancellationToken ct)
     {
-        // A project with the repository's name that an earlier run created but could not link is reused, not duplicated.
-        var project = (await GitHub.ProjectsAsync(_a.Owner, ct).ConfigureAwait(false)).FirstOrDefault(p => !p.Closed && p.Title.Equals(_a.Name, StringComparison.OrdinalIgnoreCase))
-            ?? await GitHub.CreateProjectAsync(_a.Name, ct).ConfigureAwait(false);
-        var board = new BoardReference(string.IsNullOrEmpty(project.Owner?.Login) ? _a.Owner : project.Owner!.Login, project.Number);
-        // The Status field is left as GitHub made it, so the built-in automations keep working.
-        await GitHub.LinkProjectAsync(board, Name, ct).ConfigureAwait(false);
+        var board = _linkedBoard;
+        if (board is null)
+        {
+            // A project with the repository's name that an earlier run created but could not link is reused, not duplicated.
+            var project = (await GitHub.ProjectsAsync(_a.Owner, ct).ConfigureAwait(false)).FirstOrDefault(p => !p.Closed && p.Title.Equals(_a.Name, StringComparison.OrdinalIgnoreCase))
+                ?? await GitHub.CreateProjectAsync(_a.Name, ct).ConfigureAwait(false);
+            board = new BoardReference(string.IsNullOrEmpty(project.Owner?.Login) ? _a.Owner : project.Owner!.Login, project.Number);
+            await GitHub.LinkProjectAsync(board, Name, ct).ConfigureAwait(false);
+        }
         _board = board;
+        if (!AddsBoardColumns) return;
+        // GitHub's own options go back with their ids, so its built-in automations keep working (issue 154).
+        var columns = await GitHub.AddBoardColumnsAsync(board, ct).ConfigureAwait(false);
+        // A repository the tool already knows takes the new columns here, where its entry names none: from Check there
+        // is no last step, and in a set-up run again the last step is found done. The entry is changed in place and
+        // saved; nothing else about it or the current repository changes.
+        if (workspace.Settings.Find(Name) is { } known)
+        {
+            var (backlog, inReview) = ColumnSettings(columns);
+            bool fillBacklog = known.BacklogColumn.Length == 0 && backlog.Length > 0;
+            bool fillInReview = known.InReviewColumn.Length == 0 && inReview.Length > 0;
+            if (fillBacklog) known.BacklogColumn = backlog;
+            if (fillInReview) known.InReviewColumn = inReview;
+            if (fillBacklog || fillInReview) workspace.Settings.Save();
+        }
+    }
+
+    /// <summary>The Backlog and In review settings for a board's columns: its own spelling of each, or empty when it has none.</summary>
+    private static (string Backlog, string InReview) ColumnSettings(IEnumerable<string> columns)
+    {
+        var list = columns.ToList();
+        return (BoardColumns.Find(list, BoardColumns.BacklogNames), BoardColumns.Find(list, BoardColumns.InReviewNames));
     }
 
     // 5. Board token
@@ -556,6 +609,8 @@ public sealed partial class SetupService(Workspace workspace)
 
     private Task RegisterAsync(CancellationToken ct)
     {
+        // The board's Backlog and In review columns, as it spells them, so New issue and Submit use them (issue 154).
+        var (backlog, inReview) = _board is null ? ("", "") : ColumnSettings(_boardColumns);
         workspace.SaveRepository(new RepositorySettings
         {
             Folder = Folder,
@@ -566,6 +621,8 @@ public sealed partial class SetupService(Workspace workspace)
             DefaultBranch = _a.DefaultBranch,
             BoardOwner = _board?.Owner ?? "",
             BoardNumber = _board?.Number ?? 0,
+            BacklogColumn = backlog,
+            InReviewColumn = inReview,
         });
         return Task.CompletedTask;
     }

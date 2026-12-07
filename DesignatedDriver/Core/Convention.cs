@@ -123,17 +123,62 @@ public static partial class IssueForms
     }
 }
 
+/// <summary>One option of a board's Status field, as GraphQL reads it and takes it back. Id is empty for an option to add.</summary>
+public sealed record StatusOption(string Id, string Name, string Color, string Description);
+
 /// <summary>
 /// The board columns, by name, as the workflow screens look them up. The convention keeps GitHub's own Status
-/// options (Todo, In Progress, Done) and never rewrites the field: rewriting it regenerates the option ids and
-/// GitHub then disables its built-in automations (item added, item closed, pull request merged). "Ready" is
-/// accepted as the pick-up column for boards made before that was known, Partner Manager's among them.
+/// options (Todo, In Progress, Done) and adds Backlog and In review to them (issue 154). Every option the field has
+/// is written back with its id: an option sent without one gets a new id, and GitHub then disables its built-in
+/// automations (item added, item closed, pull request merged). "Ready" is accepted as the pick-up column for
+/// boards made before that was known, Partner Manager's among them.
 /// </summary>
 public static class ConventionBoard
 {
     public const string Todo = "Todo";
     public const string InProgress = "In Progress";
     public const string Done = "Done";
+    public const string Backlog = "Backlog";
+    public const string InReview = "In review";
+
+    /// <summary>The colour and description given to a column the tool adds; a column the board has keeps its own.</summary>
+    private static StatusOption New(string name) => name == Backlog
+        ? new StatusOption("", Backlog, "GRAY", "This item hasn't been read yet")
+        : new StatusOption("", InReview, "BLUE", "This item has a pull request open");
+
+    /// <summary>
+    /// The convention's columns a Status field lacks, of Backlog and In review, matched without regard to case. A
+    /// board with both Ready and Todo gets no Backlog, since Todo is that board's backlog.
+    /// </summary>
+    public static List<string> ColumnsToAdd(IEnumerable<string> statusOptions)
+    {
+        var have = statusOptions.ToList();
+        bool Has(params string[] names) => BoardColumns.Find(have, names).Length > 0;
+        var add = new List<string>();
+        bool todoIsBacklog = Has("Ready") && Has(Todo, "To do");
+        if (!Has([.. BoardColumns.BacklogNames]) && !todoIsBacklog) add.Add(Backlog);
+        if (!Has([.. BoardColumns.InReviewNames])) add.Add(InReview);
+        return add;
+    }
+
+    /// <summary>
+    /// The options to write back to a Status field: every one it has, unchanged and in its place, with the missing
+    /// columns put in. In review goes after In Progress, else before Done, else last; Backlog goes first.
+    /// </summary>
+    public static List<StatusOption> WithAddedColumns(IReadOnlyList<StatusOption> existing)
+    {
+        var list = existing.ToList();
+        var add = ColumnsToAdd(list.Select(o => o.Name));
+        int IndexOf(IEnumerable<string> names) => list.FindIndex(o => names.Any(n => o.Name.Trim().Equals(n, StringComparison.OrdinalIgnoreCase)));
+        if (add.Contains(InReview))
+        {
+            int inProgress = IndexOf(BoardColumns.InProgressNames);
+            int done = IndexOf([Done]);
+            list.Insert(inProgress >= 0 ? inProgress + 1 : done >= 0 ? done : list.Count, New(InReview));
+        }
+        if (add.Contains(Backlog)) list.Insert(0, New(Backlog));
+        return list;
+    }
 
     /// <summary>The columns that mean "ready to pick up", the first being GitHub's default.</summary>
     public static readonly IReadOnlyList<string> ReadyColumns = [Todo, "Ready"];

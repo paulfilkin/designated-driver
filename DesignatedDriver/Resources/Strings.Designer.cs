@@ -88,6 +88,9 @@ public static class Strings
     /// <summary>Vibe code all you like: every change still gets home safely.</summary>
     public static string App_Tagline => Get("App_Tagline");
 
+    /// <summary>Add {0} to board {1}</summary>
+    public static string Board_AddColumns => Get("Board_AddColumns");
+
     /// <summary>No board is known for this repository.</summary>
     public static string Board_None => Get("Board_None");
 
@@ -484,23 +487,17 @@ public static class Strings
     /// <summary>No board is known for this repository. Set-up creates one, or name one in the repositor...</summary>
     public static string Fix_BoardNone => Get("Fix_BoardNone");
 
-    /// <summary>GitHub&apos;s API can&apos;t add a column to the board without switching its built-in automations...</summary>
+    /// <summary>GitHub&apos;s API can&apos;t change a board&apos;s workflows, so these are set by hand on GitHub, in t...</summary>
     public static string Fix_BoardSetupIntro => Get("Fix_BoardSetupIntro");
 
-    /// <summary>Set up the board&apos;s columns and workflows</summary>
+    /// <summary>Set up the board&apos;s workflows</summary>
     public static string Fix_BoardSetupTitle => Get("Fix_BoardSetupTitle");
 
-    /// <summary>1. In the board&apos;s settings, open the Status field, add a Backlog option and drag it to ...</summary>
+    /// <summary>1. On the board&apos;s Workflows page, open Item added to project, set it to Issues only and...</summary>
     public static string Fix_BoardStep1 => Get("Fix_BoardStep1");
 
-    /// <summary>2. On the board&apos;s Workflows page, open Item added to project, set it to Issues only and...</summary>
+    /// <summary>2. On the same page, open Auto-add to project, set the filter to {0}, and turn it on, s...</summary>
     public static string Fix_BoardStep2 => Get("Fix_BoardStep2");
-
-    /// <summary>3. On the same page, open Auto-add to project, set the filter to {0}, and turn it on, s...</summary>
-    public static string Fix_BoardStep3 => Get("Fix_BoardStep3");
-
-    /// <summary>4. Back here, open the repository&apos;s Settings and press Read from GitHub, so the tool kn...</summary>
-    public static string Fix_BoardStep4 => Get("Fix_BoardStep4");
 
     /// <summary>feature/, fix/, docs/ or chore/, then the issue number and a few words, for example fix...</summary>
     public static string Fix_BranchNameHint => Get("Fix_BranchNameHint");
@@ -660,9 +657,6 @@ public static class Strings
 
     /// <summary>Branch: {0}</summary>
     public static string Fix_OnBranch => Get("Fix_OnBranch");
-
-    /// <summary>Open the board&apos;s settings</summary>
-    public static string Fix_OpenBoardSettings => Get("Fix_OpenBoardSettings");
 
     /// <summary>Open the board&apos;s workflows</summary>
     public static string Fix_OpenBoardWorkflows => Get("Fix_OpenBoardWorkflows");
@@ -1603,7 +1597,7 @@ public static class Strings
     /// <summary>Copy the scan report as text</summary>
     public static string Scan_CopyReportHelp => Get("Scan_CopyReportHelp");
 
-    /// <summary>No usable board is linked. Set-up would create one, keeping GitHub&apos;s Todo, In Progress ...</summary>
+    /// <summary>No usable board is linked. Set-up would create one, link it, and add Backlog and In rev...</summary>
     public static string Scan_CreateBoard => Get("Scan_CreateBoard");
 
     /// <summary>{0} label(s) would be created.</summary>
@@ -2134,6 +2128,9 @@ public static class Strings
     /// <summary>Merge and merge with bypass on Review ask for this repository&apos;s owner and name to be ty...</summary>
     public static string Settings_TypeNameToMergeHelp => Get("Settings_TypeNameToMergeHelp");
 
+    /// <summary>The board is already in use, so this starts unticked. The columns it has keep their ids...</summary>
+    public static string Setup_AddBoardColumnsHelp => Get("Setup_AddBoardColumnsHelp");
+
     /// <summary>Files the secrets check allows</summary>
     public static string Setup_AllowedSecrets => Get("Setup_AllowedSecrets");
 
@@ -2158,8 +2155,14 @@ public static class Strings
     /// <summary>The limit must be a whole number of at least 1.</summary>
     public static string Setup_BehindLimitInvalid => Get("Setup_BehindLimitInvalid");
 
+    /// <summary>GitHub changed the id of {1} on board {0} when the columns were added, which can switch...</summary>
+    public static string Setup_BoardIdsChanged => Get("Setup_BoardIdsChanged");
+
     /// <summary>Board {0} ({1}) is linked and has {2}. {3} is used to pick up work and {4} for work und...</summary>
     public static string Setup_BoardIs => Get("Setup_BoardIs");
+
+    /// <summary>Board {0} has no Status field, so no columns were added.</summary>
+    public static string Setup_BoardNoStatus => Get("Setup_BoardNoStatus");
 
     /// <summary>Board token</summary>
     public static string Setup_BoardToken => Get("Setup_BoardToken");
@@ -2224,8 +2227,11 @@ public static class Strings
     /// <summary>One line, shown on GitHub and in the README. Optional.</summary>
     public static string Setup_DescriptionHelp => Get("Setup_DescriptionHelp");
 
-    /// <summary>Create a project board named after the repository and link it. GitHub&apos;s columns Todo, I...</summary>
+    /// <summary>Create a project board named after the repository, link it, and add Backlog and In revi...</summary>
     public static string Setup_Detail_Board => Get("Setup_Detail_Board");
+
+    /// <summary>Add {0} to board {1}. The columns it has keep their ids, names and order, so GitHub&apos;s b...</summary>
+    public static string Setup_Detail_BoardColumns => Get("Setup_Detail_BoardColumns");
 
     /// <summary>Store the board token as the PROJECT_TOKEN secret for Actions and for Dependabot. The t...</summary>
     public static string Setup_Detail_BoardToken => Get("Setup_Detail_BoardToken");
@@ -2284,7 +2290,7 @@ public static class Strings
     /// <summary>Nothing adds new issues to the board yet. Turn on the board&apos;s Auto-add workflow with th...</summary>
     public static string Setup_DoneBoardNotFed => Get("Setup_DoneBoardNotFed");
 
-    /// <summary>The board has GitHub&apos;s own columns. Add Backlog and In review, and set its Item added a...</summary>
+    /// <summary>Two of the board&apos;s workflows are set by hand, since GitHub&apos;s API can&apos;t: Item added to p...</summary>
     public static string Setup_DoneBoardSteps => Get("Setup_DoneBoardSteps");
 
     /// <summary>The repository is set up and is now the current repository. The convention files are wa...</summary>

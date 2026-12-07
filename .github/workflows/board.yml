@@ -1,6 +1,6 @@
 # Adds new issues to the project board; pull requests stay off it and show on their issue's card. GitHub's own
 # project automations do the rest: the board's Item added workflow gives a new issue its column (Backlog, once
-# added by hand), and a closed issue moves to Done.
+# the workflow is set to it), and a closed issue moves to Done.
 # It needs the PROJECT_TOKEN secret, a classic token with the repo and project scopes, because the
 # workflow's own GITHUB_TOKEN cannot reach a user-owned project. Without it the run warns that nothing was
 # added and still passes; the board's own Auto-add workflow does the same job with no token at all.
