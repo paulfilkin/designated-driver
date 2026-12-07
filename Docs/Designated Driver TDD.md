@@ -383,6 +383,8 @@ All four phases were built on 20 November 2026 and released as v0.1.0, with two 
 
 **Save and share doesn't commit on main** (5, 7).  Section 7 said Save and share never commits on the default branch, but its Commit all changes stayed on there, and the commit it made couldn't be pushed: Push is off on the default branch and the `pre-push` hook refuses the push.  Commit is now off on the default branch (`SaveShareRules.CanCommit`), and with changes on it a line under the button says why, with a link to Fix a problem, whose card moves the changes and any commits to a new branch (`SaveShareRules.ShowsCommitOnMain`).
 
+**Save and share says why Push is off on main** (5).  On the default branch with commits GitHub lacks, the Push card said they were waiting to be pushed while Push to GitHub stayed off, with no reason.  A line under the button now says the default branch takes changes only through a pull request, with the same link to Fix a problem to move the commits to a new branch (`SaveShareRules.ShowsPushOnMain`), and the disabled button's help text carries the same reason for screen readers.  The rule that keeps Push off there is `SaveShareRules.CanPush`.
+
 ### 12.3 Releases
 
 | Version | Date | What it added |

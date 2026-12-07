@@ -82,6 +82,12 @@
                 <TextBlock x:Name="PushStatusText" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,10"/>
                 <Button x:Name="PushButton" Content="{x:Static res:Strings.Save_PushButton}" Style="{StaticResource ModernButton}" HorizontalAlignment="Left" IsEnabled="False" Click="Push_Click"
                         AutomationProperties.Name="{x:Static res:Strings.Save_PushButton}" AutomationProperties.HelpText="{x:Static res:Strings.Save_PushHelp}"/>
+                <!-- On the default branch Push is off; this says why and links to Fix a problem's move (issue 156). -->
+                <StackPanel x:Name="PushOnMainPanel" Margin="0,6,0,0" Visibility="Collapsed">
+                    <TextBlock x:Name="PushOnMainText" Style="{StaticResource HelperText}" TextWrapping="Wrap"/>
+                    <Button Content="{x:Static res:Strings.Save_OpenFixProblem}" Style="{StaticResource LinkButton}" HorizontalAlignment="Left" Margin="0,4,0,0" Click="OpenFixProblem_Click"
+                            AutomationProperties.Name="{x:Static res:Strings.Save_OpenFixProblem}"/>
+                </StackPanel>
             </StackPanel>
         </Border>
     </StackPanel>

@@ -1420,6 +1420,9 @@ public static class Strings
     /// <summary>Sends your commits to GitHub</summary>
     public static string Save_PushHelp => Get("Save_PushHelp");
 
+    /// <summary>Push is off on {0}: {0} takes changes only through a pull request. Fix a problem moves t...</summary>
+    public static string Save_PushOnMain => Get("Save_PushOnMain");
+
     /// <summary>Everything is pushed; {0} is up to date.</summary>
     public static string Save_PushUpToDate => Get("Save_PushUpToDate");
 
