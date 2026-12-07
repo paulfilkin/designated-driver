@@ -37,10 +37,6 @@ public static class SaveShareRules
         => !onMain && (!hasUpstream || (aheadOfUpstream > 0 && !UpstreamSync.HoldsPush(behindUpstream)));
 
     /// <summary>
-    /// The line under Push that counts the commits GitHub has and the branch lacks, with Pull from GitHub, shows on a
-    /// branch other than the default that is behind its upstream (issue 165). The default branch is pulled from Tidy up.
-    /// </summary>
-    /// <summary>
     /// Push with what issue 167 adds. An upstream that is gone is no upstream: the branch is pushed again as a first
     /// push, not reported as pushed. And on a branch whose pull request is merged Push is off, with or without
     /// commits made since: it would only bring the branch back on GitHub.
@@ -48,6 +44,10 @@ public static class SaveShareRules
     public static bool CanPush(bool onMain, bool hasUpstream, bool upstreamGone, int aheadOfUpstream, int behindUpstream, MergedWork work)
         => !MergedBranch.HoldsPush(work) && CanPush(onMain, hasUpstream && !upstreamGone, aheadOfUpstream, behindUpstream);
 
+    /// <summary>
+    /// The line under Push that counts the commits GitHub has and the branch lacks, with Pull from GitHub, shows on a
+    /// branch other than the default that is behind its upstream (issue 165). The default branch is pulled from Tidy up.
+    /// </summary>
     public static bool ShowsPull(bool onMain, bool hasUpstream, int behindUpstream) => !onMain && hasUpstream && UpstreamSync.HoldsPush(behindUpstream);
 
     /// <summary>
