@@ -51,12 +51,13 @@ public partial class FixProblemScreen : ScreenBase
         // The commits on main that origin/main lacks, which the move card lists and takes to the new branch (issue 157).
         _moveCommits = OnMain && _aheadBehind.Ahead > 0 ? await Workspace.Git.CommitSubjectsSinceAsync(Repo.DefaultBranch, ct) : [];
         var lastCommit = await Workspace.Git.LastCommitSubjectAsync(ct);
+        bool lastIsMerge = lastCommit.Length > 0 && await Workspace.Git.LastCommitIsMergeAsync(ct);
 
         ShowSituation();
         ShowConflict();
         ShowMove();
         ShowDiscard();
-        ShowUndo(lastCommit);
+        ShowUndo(lastCommit, lastIsMerge);
         ShowBehind();
         ShowBoardSetup();
     }
@@ -309,18 +310,15 @@ public partial class FixProblemScreen : ScreenBase
 
     // 3. Undo the last commit
 
-    private void ShowUndo(string lastCommit)
+    private void ShowUndo(string lastCommit, bool lastIsMerge)
     {
         // Only a commit that GitHub doesn't have yet: ahead of the upstream, or on a branch that was never pushed.
-        bool hasOwnCommits = OnMain ? _aheadBehind.Ahead > 0 : (_status.HasUpstream ? _status.AheadOfUpstream > 0 : _aheadBehind.Ahead > 0);
-        bool applies = hasOwnCommits && lastCommit.Length > 0 && !_mergeInProgress;
+        // Never a merge commit, whose undoing would leave what it brought in as the user's own changes (issue 172).
+        var state = UndoCommit.State(OnMain, _status.HasUpstream, _status.AheadOfUpstream, _aheadBehind.Ahead, lastCommit.Length > 0, _mergeInProgress, lastIsMerge);
+        bool applies = state == UndoState.Offered;
         UndoButton.IsEnabled = applies;
         UndoButton.Tag = lastCommit;
-        UndoNote.Text = applies ? string.Format(Strings.Fix_UndoLast, lastCommit)
-            : lastCommit.Length == 0 ? string.Format(Strings.Fix_UndoNoCommits, Repo.DefaultBranch)
-            : _mergeInProgress ? Strings.Fix_UndoMerging
-            : !OnMain && !_status.HasUpstream && _aheadBehind.Ahead == 0 ? string.Format(Strings.Fix_UndoNoCommits, Repo.DefaultBranch)
-            : string.Format(Strings.Fix_UndoPushed, lastCommit);
+        UndoNote.Text = UndoCommit.Note(state, lastCommit, Repo.DefaultBranch);
         UndoNote.Foreground = UiHelpers.Brush(applies ? "TextSecondaryBrush" : "TextTertiaryBrush");
     }
 

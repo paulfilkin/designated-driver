@@ -700,6 +700,9 @@ public static class Strings
     /// <summary>Last commit, not yet pushed: {0}</summary>
     public static string Fix_UndoLast => Get("Fix_UndoLast");
 
+    /// <summary>The last commit, &quot;{0}&quot;, is a merge. Undoing it would leave everything the merge brought...</summary>
+    public static string Fix_UndoMergeCommit => Get("Fix_UndoMergeCommit");
+
     /// <summary>Finish or abandon the merge first.</summary>
     public static string Fix_UndoMerging => Get("Fix_UndoMerging");
 
