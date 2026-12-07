@@ -9,6 +9,7 @@ namespace DesignatedDriver.SelfTest;
 /// <summary>
 /// GitHub's rate limits in plain words (issue 146): which limit refused a command, the reset time, the message and when it is held back.
 /// A limit met through gh api (issue 152): a failure that is said, in the window and by the switches.
+/// The hourly text with some of the limit left (issue 153): a wait of a few minutes, not the hourly reset.
 /// </summary>
 public static partial class SelfTestRunner
 {
@@ -48,16 +49,38 @@ public static partial class SelfTestRunner
 
         // The reset reads.
         var repo = SampleRepository("example-org", "example-app");
-        var graphql = new RecordingRunner { Respond = (exe, a) => RecordingRunner.Ok(exe, a, "2026-12-04T10:28:00Z\n") };
-        var atGraphQl = GitHubFor(graphql, repo).RateLimitResetAsync(true, CancellationToken.None).GetAwaiter().GetResult();
-        var rest = new RecordingRunner { Respond = (exe, a) => RecordingRunner.Ok(exe, a, "1796293680\n") };
-        var atRest = GitHubFor(rest, repo).RateLimitResetAsync(false, CancellationToken.None).GetAwaiter().GetResult();
-        check(atGraphQl == reset && graphql.Calls.Count == 1 && graphql.Calls[0].Is("api", "graphql") && graphql.Calls[0].Arguments.Contains("query={ rateLimit { resetAt } }")
-            && atRest == DateTimeOffset.FromUnixTimeSeconds(1796293680).UtcDateTime && rest.Calls.Count == 1 && rest.Calls[0].Is("api", "rate_limit"),
-            "Rate limit: the reset is read from GraphQL's rateLimit for GraphQL and from rate_limit for REST, one call each");
+        var graphql = new RecordingRunner { Respond = (exe, a) => RecordingRunner.Ok(exe, a, "0\n2026-12-04T10:28:00Z\n") };
+        var atGraphQl = GitHubFor(graphql, repo).RateLimitStateAsync(true, CancellationToken.None).GetAwaiter().GetResult();
+        var rest = new RecordingRunner { Respond = (exe, a) => RecordingRunner.Ok(exe, a, "4321\n1796293680\n") };
+        var atRest = GitHubFor(rest, repo).RateLimitStateAsync(false, CancellationToken.None).GetAwaiter().GetResult();
+        check(atGraphQl == new RateLimitState(0, reset) && graphql.Calls.Count == 1 && graphql.Calls[0].Is("api", "graphql") && graphql.Calls[0].Arguments.Contains("query={ rateLimit { remaining resetAt } }")
+            && atRest == new RateLimitState(4321, DateTimeOffset.FromUnixTimeSeconds(1796293680).UtcDateTime) && rest.Calls.Count == 1 && rest.Calls[0].Is("api", "rate_limit"),
+            "Rate limit: what is left and the reset are read from GraphQL's rateLimit for GraphQL and from rate_limit for REST, one call each");
         var failed = new RecordingRunner { Respond = (exe, a) => RecordingRunner.Fail(exe, a, "HTTP 502") };
-        check(GitHubFor(failed, repo).RateLimitResetAsync(true, CancellationToken.None).GetAwaiter().GetResult() is null,
+        check(GitHubFor(failed, repo).RateLimitStateAsync(true, CancellationToken.None).GetAwaiter().GetResult() == default(RateLimitState),
             "Rate limit: a reset that can't be read is none, so the message says within the hour");
+
+        // The hourly text with some of the limit left (issue 153).
+        check(RateLimit.StateFrom("2896\n2026-12-04T10:28:00Z\n") == new RateLimitState(2896, reset) && RateLimit.StateFrom("0\r\n1796293680\r\n").Remaining == 0
+            && RateLimit.StateFrom("null\n2026-12-04T10:28:00Z") == new RateLimitState(null, reset) && RateLimit.StateFrom("2896\nnull") == new RateLimitState(2896, null)
+            && RateLimit.StateFrom("") == default(RateLimitState) && RateLimit.StateFrom("2026-12-04T10:28:00Z") == default(RateLimitState) && RateLimit.StateFrom("-5\n1796293680").Remaining is null,
+            "Rate limit: what is left and the reset are read from gh's two lines, each none when it isn't what was asked for");
+        check(RateLimit.RefusedWithSomeLeft(RateLimitKind.HourlyGraphQl, 2896) && RateLimit.RefusedWithSomeLeft(RateLimitKind.HourlyRest, 1)
+            && !RateLimit.RefusedWithSomeLeft(RateLimitKind.HourlyGraphQl, 0) && !RateLimit.RefusedWithSomeLeft(RateLimitKind.HourlyRest, null)
+            && !RateLimit.RefusedWithSomeLeft(RateLimitKind.Secondary, 3195) && !RateLimit.RefusedWithSomeLeft(RateLimitKind.None, 5),
+            "Rate limit: refused with some left is the hourly text with a count above nought, and not when nothing is left or the count isn't known");
+        var resetLocal = new DateTime(2026, 12, 4, 11, 28, 0);
+        check(RateLimit.Message(RateLimitKind.HourlyGraphQl, resetLocal, 2896) == Strings.RateLimit_SomeLeft && RateLimit.Message(RateLimitKind.HourlyRest, null, 12) == Strings.RateLimit_SomeLeft
+            && RateLimit.Message(RateLimitKind.HourlyGraphQl, resetLocal, 0) == string.Format(Strings.RateLimit_Hourly, "11:28")
+            && RateLimit.Message(RateLimitKind.HourlyGraphQl, resetLocal, null) == string.Format(Strings.RateLimit_Hourly, "11:28")
+            && RateLimit.Message(RateLimitKind.Secondary, resetLocal, 3195) == Strings.RateLimit_Secondary,
+            "Rate limit: with some left the message doesn't give the hourly reset; with nothing left, or the count not known, it does");
+        check(!Strings.RateLimit_SomeLeft.Contains("{0}", StringComparison.Ordinal) && !Strings.RateLimit_SomeLeft.Contains("used up", StringComparison.Ordinal)
+            && Strings.RateLimit_SomeLeft.Contains("requests left", StringComparison.Ordinal) && Strings.RateLimit_SomeLeft.Contains("Wait a few minutes and try again", StringComparison.Ordinal),
+            "Rate limit: that message says requests are left and to wait a few minutes, with no time and no word that the limit is used up");
+        check(RateLimit.QuietUntil(RateLimitKind.HourlyGraphQl, now, reset, 2896) == now + RateLimit.QuietFor && RateLimit.QuietUntil(RateLimitKind.HourlyRest, now, reset, 1) == now + RateLimit.QuietFor
+            && RateLimit.QuietUntil(RateLimitKind.HourlyGraphQl, now, reset, 0) == reset && RateLimit.QuietUntil(RateLimitKind.HourlyGraphQl, now, reset, null) == reset,
+            "Rate limit: with some left a refusal is held back for five minutes, not until the hourly reset");
 
         // A rate limit through gh api is a failure that is said, and no missing feature (issue 152).
         const string name = "example-org/example-app";

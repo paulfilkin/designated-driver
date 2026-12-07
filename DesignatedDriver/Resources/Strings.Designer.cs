@@ -952,6 +952,9 @@ public static class Strings
     /// <summary>GitHub refused this request because too many were made in a short time. Wait a few minu...</summary>
     public static string RateLimit_Secondary => Get("RateLimit_Secondary");
 
+    /// <summary>GitHub refused this request, though its own count shows requests left for the hour. Wai...</summary>
+    public static string RateLimit_SomeLeft => Get("RateLimit_SomeLeft");
+
     /// <summary>GitHub&apos;s limit reached</summary>
     public static string RateLimit_Title => Get("RateLimit_Title");
 

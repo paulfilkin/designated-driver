@@ -679,8 +679,9 @@ public partial class MainWindow : Window, IShell
 
     /// <summary>
     /// GitHub's rate limit in plain words in place of the command and its text, which the activity panel keeps
-    /// (issue 146). The hourly limit's reset time is read first. A reload or a pick refused again before the quiet
-    /// time is over gets a note in the activity panel only.
+    /// (issue 146). The hourly limit's reset time is read first, with what is left of the limit, since GitHub can
+    /// refuse with the hourly text while its count shows some left (issue 153). A reload or a pick refused again
+    /// before the quiet time is over gets a note in the activity panel only.
     /// </summary>
     private async Task ShowRateLimitAsync(RateLimitKind limit, WorkKind work, CancellationToken ct)
     {
@@ -690,15 +691,15 @@ public partial class MainWindow : Window, IShell
             Workspace.Runner.Note(Strings.RateLimit_Again);
             return;
         }
-        DateTime? reset = null;
+        RateLimitState state = default;
         if (limit != RateLimitKind.Secondary)
         {
-            try { reset = await Workspace.GitHub.RateLimitResetAsync(limit == RateLimitKind.HourlyGraphQl, ct); }
+            try { state = await Workspace.GitHub.RateLimitStateAsync(limit == RateLimitKind.HourlyGraphQl, ct); }
             catch (OperationCanceledException) { }
         }
-        _rateLimitQuietUntil = RateLimit.QuietUntil(limit, now, reset);
+        _rateLimitQuietUntil = RateLimit.QuietUntil(limit, now, state.ResetUtc, state.Remaining);
         // Its own title and the information icon: GitHub refused the request, nothing in the tool went wrong.
-        var message = RateLimit.Message(limit, reset?.ToLocalTime());
+        var message = RateLimit.Message(limit, state.ResetUtc?.ToLocalTime(), state.Remaining);
         Dialog(() => MessageBox.Show(this, message, Strings.RateLimit_Title, MessageBoxButton.OK, MessageBoxImage.Information));
     }
 
