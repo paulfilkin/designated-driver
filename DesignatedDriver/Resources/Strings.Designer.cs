@@ -2944,7 +2944,7 @@ public static class Strings
     /// <summary>A check failed. Open its log, fix the problem on your branch, commit and push; the chec...</summary>
     public static string Submit_ChecksFailed => Get("Submit_ChecksFailed");
 
-    /// <summary>All checks passed. The pull request now waits for review.</summary>
+    /// <summary>All checks passed.</summary>
     public static string Submit_ChecksPassed => Get("Submit_ChecksPassed");
 
     /// <summary>Submit looks again every 15 seconds.</summary>
@@ -2973,6 +2973,9 @@ public static class Strings
 
     /// <summary>From {0} into {1}</summary>
     public static string Submit_FromBranch => Get("Submit_FromBranch");
+
+    /// <summary>Go to Fix a problem</summary>
+    public static string Submit_GoToFixProblem => Get("Submit_GoToFixProblem");
 
     /// <summary>Open the pull request from the repository&apos;s template, then watch the required check.</summary>
     public static string Submit_Intro => Get("Submit_Intro");
@@ -3033,6 +3036,33 @@ public static class Strings
 
     /// <summary>Use the issue title</summary>
     public static string Submit_UseIssueTitle => Get("Submit_UseIssueTitle");
+
+    /// <summary>The pull request is approved and waits to be merged.</summary>
+    public static string Submit_WaitApproved => Get("Submit_WaitApproved");
+
+    /// <summary>The branch is behind {0}. Update it in Fix a problem; the checks then run again.</summary>
+    public static string Submit_WaitBehind => Get("Submit_WaitBehind");
+
+    /// <summary>A reviewer asked for changes. Make them on this branch, then commit and push.</summary>
+    public static string Submit_WaitChangesRequested => Get("Submit_WaitChangesRequested");
+
+    /// <summary>{0} commit(s) on this branch aren&apos;t pushed, so the pull request doesn&apos;t have them.</summary>
+    public static string Submit_WaitCommits => Get("Submit_WaitCommits");
+
+    /// <summary>{0} commit(s) aren&apos;t pushed and {1} changed file(s) aren&apos;t committed, so the pull reque...</summary>
+    public static string Submit_WaitCommitsAndFiles => Get("Submit_WaitCommitsAndFiles");
+
+    /// <summary>The branch conflicts with {0}, so the pull request can&apos;t be merged. Update the branch a...</summary>
+    public static string Submit_WaitConflict => Get("Submit_WaitConflict");
+
+    /// <summary>{0} changed file(s) aren&apos;t committed, so the pull request doesn&apos;t have them.</summary>
+    public static string Submit_WaitFiles => Get("Submit_WaitFiles");
+
+    /// <summary>What the pull request is waiting for</summary>
+    public static string Submit_Waiting => Get("Submit_Waiting");
+
+    /// <summary>The pull request waits for review.</summary>
+    public static string Submit_WaitReview => Get("Submit_WaitReview");
 
     /// <summary>{0} commit(s) aren&apos;t pushed yet; they will be pushed first.</summary>
     public static string Submit_WillPushAhead => Get("Submit_WillPushAhead");

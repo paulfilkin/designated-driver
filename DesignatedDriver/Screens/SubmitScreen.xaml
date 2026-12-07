@@ -29,6 +29,11 @@
             </StackPanel>
         </Border>
 
+        <!-- What the open pull request is waiting for, from what the screen has already read (issue 171). -->
+        <Border x:Name="WaitingNotice" Style="{StaticResource NoticeStyle}" Visibility="Collapsed">
+            <StackPanel x:Name="WaitingPanel" AutomationProperties.Name="{x:Static res:Strings.Submit_Waiting}"/>
+        </Border>
+
         <!-- The branch's pull request is merged and the branch still stands on it: no second pull request (issue 167). -->
         <Border x:Name="MergedNotice" Style="{StaticResource WarningNoticeStyle}" Visibility="Collapsed">
             <StackPanel>
