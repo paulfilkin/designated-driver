@@ -62,4 +62,34 @@ public static class Attention
     /// </summary>
     public static List<Screen> Risen(IReadOnlyDictionary<Screen, int> before, IReadOnlyDictionary<Screen, int> after)
         => [.. Screens.Where(s => before.TryGetValue(s, out var was) && after.TryGetValue(s, out var now) && now > was)];
+
+    // Reading one count again after an action (issue 174)
+
+    /// <summary>
+    /// The screen whose count an action on another screen changes, read again once the action ends: a merge on Review
+    /// leaves a merged branch for Tidy up and other branches behind; a pull request opened on Submit waits on Review;
+    /// a move, a throw-away or an undo on Fix a problem changes what Save and share has to commit or push. None of
+    /// the three counts reads the board, so the full pass and its cost aren't needed.
+    /// </summary>
+    public static Screen RecountsAfter(CountedAction action) => action switch
+    {
+        CountedAction.Merged => Screen.TidyUp,
+        CountedAction.PullRequestOpened => Screen.Review,
+        _ => Screen.SaveAndShare,
+    };
+}
+
+/// <summary>An action on one screen that changes the count on another screen's badge (issue 174).</summary>
+public enum CountedAction
+{
+    /// <summary>Review merged a pull request.</summary>
+    Merged,
+    /// <summary>Submit opened a pull request.</summary>
+    PullRequestOpened,
+    /// <summary>Fix a problem moved changes or commits from the default branch to a new one.</summary>
+    Moved,
+    /// <summary>Fix a problem threw changes away.</summary>
+    Discarded,
+    /// <summary>Fix a problem undid the last commit.</summary>
+    Undone,
 }

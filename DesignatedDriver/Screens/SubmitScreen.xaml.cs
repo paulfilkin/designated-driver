@@ -271,6 +271,8 @@ public partial class SubmitScreen : ScreenBase
             if (needsPush) await Workspace.Git.PushAsync(_status.Branch, !_status.HasLiveUpstream, ct);
             var (number, url) = await Workspace.GitHub.CreatePullRequestAsync(title, body, ct);
             Shell.Announce(string.Format(Strings.Submit_Created, number, url));
+            // The new pull request waits on Review: its badge is read again (issue 174).
+            Shell.RecountAfter(CountedAction.PullRequestOpened);
             // The pull request stays off the board and shows on its issue's card, whose card moves instead (issue 100).
             await MoveToReviewAsync(issueNumber, ct);
             await RefreshAsync(ct);

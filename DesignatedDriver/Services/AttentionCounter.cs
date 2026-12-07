@@ -17,10 +17,33 @@ public sealed class AttentionCounter(Workspace workspace)
         var counts = new Dictionary<Screen, int>();
         await TryAsync(counts, Screen.Triage, TriageAsync, ct);
         await TryAsync(counts, Screen.SaveAndShare, SaveAndShareAsync, ct);
-        if (withReview) await TryAsync(counts, Screen.Review, async c => Attention.Review(await workspace.GitHub.OpenPullRequestsAsync(c), workspace.Login, workspace.Role), ct);
+        if (withReview) await TryAsync(counts, Screen.Review, ReviewAsync, ct);
         await TryAsync(counts, Screen.TidyUp, TidyUpAsync, ct);
         return counts;
     }
+
+    /// <summary>
+    /// One screen's count, read with the commands the full pass uses for it, after an action that changed it (issue
+    /// 174). Null when it couldn't be read, or for a screen with no badge.
+    /// </summary>
+    public async Task<int?> CountOneAsync(Screen screen, CancellationToken ct)
+    {
+        Func<CancellationToken, Task<int>>? read = screen switch
+        {
+            Screen.Triage => TriageAsync,
+            Screen.SaveAndShare => SaveAndShareAsync,
+            Screen.Review => ReviewAsync,
+            Screen.TidyUp => TidyUpAsync,
+            _ => null,
+        };
+        if (read is null) return null;
+        var counts = new Dictionary<Screen, int>();
+        await TryAsync(counts, screen, read, ct);
+        return counts.TryGetValue(screen, out var count) ? count : null;
+    }
+
+    private async Task<int> ReviewAsync(CancellationToken ct)
+        => Attention.Review(await workspace.GitHub.OpenPullRequestsAsync(ct), workspace.Login, workspace.Role);
 
     private static async Task TryAsync(Dictionary<Screen, int> counts, Screen screen, Func<CancellationToken, Task<int>> read, CancellationToken ct)
     {

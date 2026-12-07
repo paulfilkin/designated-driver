@@ -230,6 +230,8 @@ public partial class ReviewScreen : ScreenBase
         _selected = null;
         _afterMerge = null;
         _justMerged = merged.Number;
+        // The merge leaves a merged branch for Tidy up, and other branches behind: its badge is read again (issue 174).
+        Shell.RecountAfter(CountedAction.Merged);
         IReadOnlyCollection<string> mergedFiles = knownFiles ?? [];
         if (knownFiles is null)
         {

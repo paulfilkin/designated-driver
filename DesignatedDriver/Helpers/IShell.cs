@@ -59,4 +59,9 @@ public interface IShell
     void Announce(string message);
     /// <summary>Shows how many things on a screen need attention on its navigation item (issue 114); nought hides the badge.</summary>
     void ShowCount(Screen screen, int count);
+    /// <summary>
+    /// Asks for the one count an action changed on another screen to be read again (issue 174). It is read in the
+    /// background once the action's work ends, as the count pass is, without the pass's board read.
+    /// </summary>
+    void RecountAfter(CountedAction action);
 }

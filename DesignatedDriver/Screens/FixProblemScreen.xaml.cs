@@ -266,6 +266,8 @@ public partial class FixProblemScreen : ScreenBase
             await Workspace.Git.MoveToNewBranchAsync(branch, main, MoveFromMain.ResetsMain(commits.Count), ct);
             BranchNameBox.Clear();
             _doneStep = WorkflowStep.MovedFromMain;
+            // What Save and share has to commit or push has changed: its badge is read again (issue 174).
+            Shell.RecountAfter(CountedAction.Moved);
             Shell.Announce(MoveFromMain.Done(branch, commits.Count, main));
             await RefreshAsync(ct);
         });
@@ -325,6 +327,7 @@ public partial class FixProblemScreen : ScreenBase
         {
             await Workspace.Git.RestoreAsync(tracked, ct);
             await Workspace.Git.RemoveUntrackedAsync(untracked, ct);
+            Shell.RecountAfter(CountedAction.Discarded);
             Shell.Announce(string.Format(Strings.Fix_DidDiscard, files.Count));
             await RefreshAsync(ct);
         });
@@ -351,6 +354,7 @@ public partial class FixProblemScreen : ScreenBase
         _ = Shell.RunAsync(async ct =>
         {
             await Workspace.Git.UndoLastCommitAsync(ct);
+            Shell.RecountAfter(CountedAction.Undone);
             Shell.Announce(Strings.Fix_DidUndo);
             await RefreshAsync(ct);
         });

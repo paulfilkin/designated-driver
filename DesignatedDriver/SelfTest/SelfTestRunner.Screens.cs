@@ -38,6 +38,7 @@ public static partial class SelfTestRunner
         public void Announce(string message) { }
         public Dictionary<Screen, int> Counts { get; } = [];
         public void ShowCount(Screen screen, int count) => Counts[screen] = count;
+        public void RecountAfter(CountedAction action) { }
     }
 
     private static void ScreenXamlChecks(Action<bool, string> check)

@@ -91,5 +91,30 @@ public static partial class SelfTestRunner
             && AttentionCounter.AheadWithoutUpstreamAsync(git, pushed, "main", CancellationToken.None).GetAwaiter().GetResult() == 0
             && ahead.Calls.Count == 1 && ahead.Calls[0].Is("rev-list", "--left-right", "--count", "HEAD...origin/main"),
             "Badges: a branch not pushed yet counts its commits ahead of origin's main; one with an upstream reads nothing more");
+
+        // One count read again after an action on another screen (issue 174).
+        check(Attention.RecountsAfter(CountedAction.Merged) == Screen.TidyUp && Attention.RecountsAfter(CountedAction.PullRequestOpened) == Screen.Review
+            && Attention.RecountsAfter(CountedAction.Moved) == Screen.SaveAndShare && Attention.RecountsAfter(CountedAction.Discarded) == Screen.SaveAndShare
+            && Attention.RecountsAfter(CountedAction.Undone) == Screen.SaveAndShare,
+            "Recount: a merge reads Tidy up's count again, a new pull request Review's, and a move, a throw-away or an undo Save and share's");
+        check(Enum.GetValues<CountedAction>().All(a => Attention.Screens.Contains(Attention.RecountsAfter(a)) && Attention.RecountsAfter(a) != Screen.Triage),
+            "Recount: every action's count is on a badge, and none is Triage's, the one that reads the board");
+
+        static bool ReadsBoardOrIssues(RecordingRunner r) => r.Calls.Any(c => c.Executable == "gh" && (c.Is("project") || c.Is("issue") || c.Is("api")));
+        static int? One(Settings s, RecordingRunner r, Screen screen) => new AttentionCounter(new Workspace(s, r)).CountOneAsync(screen, CancellationToken.None).GetAwaiter().GetResult();
+        var tidy = new RecordingRunner { Respond = Respond };
+        check(One(settings, tidy, Screen.TidyUp) == 1 && !ReadsBoardOrIssues(tidy) && tidy.Calls.Any(c => c.Executable == "gh" && c.Is("pr", "list", "--state", "merged"))
+            && !tidy.Calls.Any(c => c.Executable == "gh" && c.Is("pr", "list", "--state", "open")),
+            "Recount: Tidy up's count alone is read with its own commands, and neither the board nor the issues");
+        var save = new RecordingRunner { Respond = Respond };
+        check(One(settings, save, Screen.SaveAndShare) == 2 && save.Calls.Count > 0 && save.Calls.All(c => c.Executable == "git"),
+            "Recount: Save and share's count alone is read from Git, with no call to GitHub");
+        var review = new RecordingRunner { Respond = (exe, a) => exe == "gh" && a is ["pr", "list", ..] ? RecordingRunner.Ok(exe, a, "[{\"number\":5,\"author\":{\"login\":\"someone\"},\"reviewDecision\":\"REVIEW_REQUIRED\"}]") : null };
+        check(One(settings, review, Screen.Review) == 1 && review.Calls.Count == 1 && review.Calls[0].Executable == "gh" && review.Calls[0].Is("pr", "list", "--state", "open"),
+            "Recount: Review's count alone is one read of the open pull requests");
+        var failing = new RecordingRunner { Respond = Respond };
+        var none = new RecordingRunner();
+        check(One(settings, failing, Screen.Review) is null && One(settings, none, Screen.Status) is null && none.Calls.Count == 0,
+            "Recount: a count that can't be read, or a screen with no badge, gives nothing, and the badge is left as it was");
     }
 }
