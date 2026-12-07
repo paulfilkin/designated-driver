@@ -518,7 +518,17 @@ Go ahead?</value></data>
   <data name="Submit_CheckNow" xml:space="preserve"><value>Check now</value></data>
   <data name="Submit_NoChecksYet" xml:space="preserve"><value>No checks have started yet. GitHub usually starts them within a minute; this screen looks again every 15 seconds.</value></data>
   <data name="Submit_ChecksRunning" xml:space="preserve"><value>Submit looks again every 15 seconds.</value></data>
-  <data name="Submit_ChecksPassed" xml:space="preserve"><value>All checks passed. The pull request now waits for review.</value></data>
+  <data name="Submit_ChecksPassed" xml:space="preserve"><value>All checks passed.</value></data>
+  <data name="Submit_Waiting" xml:space="preserve"><value>What the pull request is waiting for</value></data>
+  <data name="Submit_WaitChangesRequested" xml:space="preserve"><value>A reviewer asked for changes. Make them on this branch, then commit and push.</value></data>
+  <data name="Submit_WaitConflict" xml:space="preserve"><value>The branch conflicts with {0}, so the pull request can't be merged. Update the branch and resolve the conflicts in Fix a problem.</value></data>
+  <data name="Submit_WaitBehind" xml:space="preserve"><value>The branch is behind {0}. Update it in Fix a problem; the checks then run again.</value></data>
+  <data name="Submit_WaitCommits" xml:space="preserve"><value>{0} commit(s) on this branch aren't pushed, so the pull request doesn't have them.</value></data>
+  <data name="Submit_WaitFiles" xml:space="preserve"><value>{0} changed file(s) aren't committed, so the pull request doesn't have them.</value></data>
+  <data name="Submit_WaitCommitsAndFiles" xml:space="preserve"><value>{0} commit(s) aren't pushed and {1} changed file(s) aren't committed, so the pull request doesn't have them.</value></data>
+  <data name="Submit_WaitApproved" xml:space="preserve"><value>The pull request is approved and waits to be merged.</value></data>
+  <data name="Submit_WaitReview" xml:space="preserve"><value>The pull request waits for review.</value></data>
+  <data name="Submit_GoToFixProblem" xml:space="preserve"><value>Go to Fix a problem</value></data>
   <data name="Submit_ChecksFailed" xml:space="preserve"><value>A check failed. Open its log, fix the problem on your branch, commit and push; the check runs again by itself.</value></data>
   <data name="Submit_OpenCheck" xml:space="preserve"><value>Open</value></data>
   <data name="Submit_OpenLog" xml:space="preserve"><value>Open the log</value></data>

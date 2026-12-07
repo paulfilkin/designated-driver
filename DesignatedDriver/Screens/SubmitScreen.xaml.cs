@@ -66,6 +66,7 @@ public partial class SubmitScreen : ScreenBase
         // the merged work again (issue 167).
         var latest = onMain ? null : await Workspace.GitHub.LatestPullRequestForBranchAsync(_status.Branch, ct);
         _existing = latest is not null && latest.State.Equals("OPEN", StringComparison.OrdinalIgnoreCase) ? latest : null;
+        ShowWaiting(_existing);
         var merged = _existing is null ? await MergedBranchReader.WorkAsync(Workspace.Git, latest, ct) : MergedWorkInfo.None;
         bool mergedHere = MergedBranch.HoldsCreate(merged.Work);
         MergedNotice.Visibility = mergedHere ? Visibility.Visible : Visibility.Collapsed;
@@ -132,6 +133,43 @@ public partial class SubmitScreen : ScreenBase
     }
 
     private int _behind;
+
+    /// <summary>
+    /// What the open pull request is waiting for, above its checks (issue 171): a line for each state that is for
+    /// the author to act on, with a link to the screen that deals with it, or one line saying who it waits for.
+    /// Nothing more is read for it. With no open pull request the notice is hidden.
+    /// </summary>
+    private void ShowWaiting(GhPullRequest? pr)
+    {
+        WaitingPanel.Children.Clear();
+        WaitingNotice.Visibility = pr is null ? Visibility.Collapsed : Visibility.Visible;
+        if (pr is null) return;
+
+        int commits = _status.AheadOfUpstream, files = _status.Changes.Count;
+        var waits = SubmitWaiting.For(pr.ReviewDecision, pr.MergeStateStatus, commits, files);
+        WaitingNotice.Style = (Style)FindResource(waits.Any(SubmitWaiting.NeedsAuthor) ? "WarningNoticeStyle" : "NoticeStyle");
+        foreach (var wait in waits)
+        {
+            var row = new Grid { Margin = new Thickness(0, 2, 0, 2) };
+            row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            row.Children.Add(new TextBlock { Text = SubmitWaiting.Text(wait, Repo.DefaultBranch, commits, files), TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center });
+
+            var link = SubmitWaiting.LinkFor(wait) switch
+            {
+                SubmitWaitLink.FixProblem => UiHelpers.LinkButton(Strings.Submit_GoToFixProblem, () => Shell.Navigate(Screen.FixProblem)),
+                SubmitWaitLink.SaveAndShare => UiHelpers.LinkButton(Strings.StartWork_GoToSaveAndShare, () => Shell.Navigate(Screen.SaveAndShare)),
+                _ => null,
+            };
+            if (link is not null)
+            {
+                link.Margin = new Thickness(12, 0, 0, 0);
+                Grid.SetColumn(link, 1);
+                row.Children.Add(link);
+            }
+            WaitingPanel.Children.Add(row);
+        }
+    }
 
     /// <summary>Merges origin/main into the branch. Conflicts are left in place for Fix a problem, which knows how to finish or abandon a merge.</summary>
     private void UpdateFromMain_Click(object sender, RoutedEventArgs e)
