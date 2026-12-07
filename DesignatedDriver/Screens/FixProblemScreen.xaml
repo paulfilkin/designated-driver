@@ -51,6 +51,7 @@
                 <TextBlock Text="{x:Static res:Strings.Fix_MoveIntro}" Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap"/>
                 <TextBlock x:Name="MoveNote" Style="{StaticResource HelperText}" Margin="0,8,0,0"/>
                 <StackPanel x:Name="MovePanel">
+                    <TextBlock x:Name="MoveWhat" Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,8,0,0"/>
                     <TextBlock Text="{x:Static res:Strings.Fix_BranchNameLabel}" Style="{StaticResource LabelText}"/>
                     <TextBox x:Name="BranchNameBox" Style="{StaticResource ModernTextBox}" MaxWidth="480" HorizontalAlignment="Left" MinWidth="360" TextChanged="BranchNameBox_TextChanged"
                              AutomationProperties.Name="{x:Static res:Strings.Fix_BranchNameLabel}" AutomationProperties.HelpText="{x:Static res:Strings.Fix_BranchNameHint}"/>

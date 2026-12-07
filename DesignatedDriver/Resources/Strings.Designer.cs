@@ -526,6 +526,12 @@ public static class Strings
     /// <summary>Create branch {0} and move the {1} changed file(s) to it?</summary>
     public static string Fix_ConfirmMove => Get("Fix_ConfirmMove");
 
+    /// <summary>Create branch {0} and move these {1} commit(s) to it? {2} Your local {3} is then put back to m...</summary>
+    public static string Fix_ConfirmMoveCommits => Get("Fix_ConfirmMoveCommits");
+
+    /// <summary>The {0} changed file(s) move too.</summary>
+    public static string Fix_ConfirmMoveFilesToo => Get("Fix_ConfirmMoveFilesToo");
+
     /// <summary>Undo the commit &quot;{0}&quot;? Its changes stay in your files as uncommitted work.</summary>
     public static string Fix_ConfirmUndo => Get("Fix_ConfirmUndo");
 
@@ -558,6 +564,9 @@ public static class Strings
 
     /// <summary>Changes are now on {0}. Commit them on Save and share.</summary>
     public static string Fix_DidMove => Get("Fix_DidMove");
+
+    /// <summary>Your commits are now on {0}, and {1} matches origin/{1} again. Carry on from Save and share.</summary>
+    public static string Fix_DidMoveCommits => Get("Fix_DidMoveCommits");
 
     /// <summary>Undid the last commit; its changes are uncommitted again.</summary>
     public static string Fix_DidUndo => Get("Fix_DidUndo");
@@ -610,13 +619,22 @@ public static class Strings
     /// <summary>Changes made on main</summary>
     public static string Fix_MoveCard => Get("Fix_MoveCard");
 
-    /// <summary>Runs git switch -c with the name; the changes come along</summary>
+    /// <summary>{0} commit(s) that origin/{1} doesn&apos;t have move to the new branch, and your {1} goes back t...</summary>
+    public static string Fix_MoveCommits => Get("Fix_MoveCommits");
+
+    /// <summary>{0} changed file(s) move to the new branch.</summary>
+    public static string Fix_MoveFiles => Get("Fix_MoveFiles");
+
+    /// <summary>Runs git switch -c with the name, so the changes and commits come along, then puts main...</summary>
     public static string Fix_MoveHelp => Get("Fix_MoveHelp");
 
-    /// <summary>Changes belong on a branch: main is protected, so a push from it is refused. Moving the...</summary>
+    /// <summary>Changes and commits belong on a branch: main is protected, so a push from it is refused...</summary>
     public static string Fix_MoveIntro => Get("Fix_MoveIntro");
 
-    /// <summary>You are on {0} with no changes, so there is nothing to move. Start work from an issue i...</summary>
+    /// <summary>A merge or a conflict is under way. Finish or abandon it on the Conflict card first.</summary>
+    public static string Fix_MoveMerging => Get("Fix_MoveMerging");
+
+    /// <summary>You are on {0} with no changes and no commits that GitHub doesn&apos;t have, so there is n...</summary>
     public static string Fix_MoveNoChanges => Get("Fix_MoveNoChanges");
 
     /// <summary>You are on {0}, not {1}, so this doesn&apos;t apply.</summary>

@@ -213,7 +213,7 @@ The capital `-D` is needed because squash merging makes Git think the branch was
 
 | Situation | What to do |
 |---|---|
-| You made changes while on `main` and want to keep them | `git switch -c feature/name`.  The changes move to the new branch. |
+| You made changes or commits while on `main` and want to keep them | `git switch -c feature/name`.  The changes and commits move to the new branch.  If you committed on `main`, put it back with `git branch -f main origin/main`.  Designated Driver's Fix a problem does both. |
 | You want to throw away changes to a file | `git restore <file>`, or `git restore .` for everything.  This can't be undone. |
 | You want to undo your last commit (not yet pushed) but keep the changes | `git reset --soft HEAD~1` |
 | GitHub says your branch is out of date with `main` | `gh pr update-branch`, then `git pull` on your branch. |

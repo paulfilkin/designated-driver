@@ -20,6 +20,7 @@ public partial class FixProblemScreen : ScreenBase
     private AheadBehind _aheadBehind = new(0, 0);
     private GhPullRequest? _pullRequest;
     private bool _mergeInProgress;
+    private List<string> _moveCommits = [];
     private readonly List<CheckBox> _discardBoxes = [];
     // Conflicted files where both sides only added lines, resolved ready for Keep both (issue 132).
     private readonly Dictionary<string, KeptBothFile> _keepBoth = new(StringComparer.Ordinal);
@@ -47,6 +48,8 @@ public partial class FixProblemScreen : ScreenBase
         await Workspace.Git.FetchAsync(ct);
         _aheadBehind = await Workspace.Git.AheadBehindAsync(Repo.DefaultBranch, ct);
         _pullRequest = OnMain ? null : await Workspace.GitHub.PullRequestForBranchAsync(_status.Branch, ct);
+        // The commits on main that origin/main lacks, which the move card lists and takes to the new branch (issue 157).
+        _moveCommits = OnMain && _aheadBehind.Ahead > 0 ? await Workspace.Git.CommitSubjectsSinceAsync(Repo.DefaultBranch, ct) : [];
         var lastCommit = await Workspace.Git.LastCommitSubjectAsync(ct);
 
         ShowSituation();
@@ -195,11 +198,17 @@ public partial class FixProblemScreen : ScreenBase
 
     private void ShowMove()
     {
-        bool applies = OnMain && !_status.IsClean && !_status.HasConflicts;
+        var state = MoveFromMain.State(OnMain, _mergeInProgress, _status.HasConflicts, !_status.IsClean, _aheadBehind.Ahead);
+        bool applies = state == MoveState.Applies;
         MovePanel.Visibility = applies ? Visibility.Visible : Visibility.Collapsed;
-        MoveNote.Text = applies ? ""
-            : !OnMain ? string.Format(Strings.Fix_MoveNotOnMain, _status.Branch, Repo.DefaultBranch)
-            : string.Format(Strings.Fix_MoveNoChanges, Repo.DefaultBranch);
+        MoveWhat.Text = applies ? MoveFromMain.What(_status.Changes.Count, _moveCommits, Repo.DefaultBranch) : "";
+        MoveNote.Text = state switch
+        {
+            MoveState.Applies => "",
+            MoveState.NotOnMain => string.Format(Strings.Fix_MoveNotOnMain, _status.Branch, Repo.DefaultBranch),
+            MoveState.Merging => Strings.Fix_MoveMerging,
+            _ => string.Format(Strings.Fix_MoveNoChanges, Repo.DefaultBranch),
+        };
         MoveNote.Visibility = applies ? Visibility.Collapsed : Visibility.Visible;
         if (applies && BranchNameBox.Text.Length == 0) BranchNameBox.Text = "feature/";
         UpdateMoveButton();
@@ -216,14 +225,16 @@ public partial class FixProblemScreen : ScreenBase
     private void Move_Click(object sender, RoutedEventArgs e)
     {
         var branch = BranchNameBox.Text.Trim();
-        if (!Shell.Confirm(string.Format(Strings.Fix_ConfirmMove, branch, _status.Changes.Count), Strings.Fix_Move)) return;
+        var commits = _moveCommits;
+        var main = Repo.DefaultBranch;
+        if (!Shell.Confirm(MoveFromMain.Confirm(branch, _status.Changes.Count, commits, main), Strings.Fix_Move)) return;
         _ = Shell.RunAsync(async ct =>
         {
             if (!await Workspace.Git.IsValidBranchNameAsync(branch, ct)) throw new InvalidOperationException(string.Format(Strings.StartWork_BranchInvalid, branch));
             if (await Workspace.Git.LocalBranchExistsAsync(branch, ct)) throw new InvalidOperationException(string.Format(Strings.StartWork_BranchExists, branch));
-            await Workspace.Git.CreateBranchAsync(branch, ct);
+            await Workspace.Git.MoveToNewBranchAsync(branch, main, MoveFromMain.ResetsMain(commits.Count), ct);
             BranchNameBox.Clear();
-            Shell.Announce(string.Format(Strings.Fix_DidMove, branch));
+            Shell.Announce(MoveFromMain.Done(branch, commits.Count, main));
             await RefreshAsync(ct);
         });
     }
