@@ -242,11 +242,45 @@ public partial class MainWindow : Window, IShell
         ShowBadge(screen);
     }
 
+    /// <summary>The screens whose one count an action asked to be read again; read when the action's work ends (issue 174).</summary>
+    private readonly HashSet<Screen> _recountDue = [];
+
+    /// <summary>
+    /// An action changed another screen's count: that one count is read again once the running work ends. Nothing is
+    /// asked for a repository that isn't loaded, or a screen the role doesn't see.
+    /// </summary>
+    public void RecountAfter(CountedAction action)
+    {
+        var screen = Attention.RecountsAfter(action);
+        if (Workspace.CurrentLoaded && _navButtons.ContainsKey(screen)) _recountDue.Add(screen);
+    }
+
+    /// <summary>
+    /// Reads each count asked for, in the background as the count pass runs, and says a rise once. It completes only
+    /// for the repository it began with; stopped by other work, what is left stays due and is read after that work.
+    /// </summary>
+    private async Task RecountAsync(CancellationToken ct)
+    {
+        var repository = Workspace.Current.OwnerAndName;
+        var counter = new AttentionCounter(Workspace);
+        foreach (var screen in Attention.Screens.Where(_recountDue.Contains).ToList())
+        {
+            var count = await counter.CountOneAsync(screen, ct);
+            if (!Workspace.CurrentLoaded || !Workspace.Current.OwnerAndName.Equals(repository, StringComparison.OrdinalIgnoreCase)) { _recountDue.Clear(); return; }
+            _recountDue.Remove(screen);
+            if (count is not { } now) continue;
+            bool risen = _counts.TryGetValue(screen, out var was) && now > was;
+            ShowCount(screen, now);
+            if (risen) Announce(Attention.NavName(ScreenCatalogue.Title(screen), now));
+        }
+    }
+
     /// <summary>Clears every badge, for a repository that is chosen but not yet loaded.</summary>
     private void ClearCounts()
     {
         _counts.Clear();
         _countsDue = false;
+        _recountDue.Clear();
         foreach (var screen in _badges.Keys.ToList()) ShowBadge(screen);
     }
 
@@ -263,6 +297,8 @@ public partial class MainWindow : Window, IShell
             var counts = await new AttentionCounter(Workspace).CountAsync(_navButtons.ContainsKey(Screen.Review), ct);
             if (!Workspace.CurrentLoaded || !Workspace.Current.OwnerAndName.Equals(repository, StringComparison.OrdinalIgnoreCase)) return;
             _countsDue = false;
+            // The pass has read every count, the ones an action asked for among them (issue 174).
+            _recountDue.Clear();
             var before = new Dictionary<Screen, int>(_counts);
             foreach (var (screen, count) in counts) ShowCount(screen, count);
             // A badge that went up is said once, so the change is noticed without looking (issue 126).
@@ -628,6 +664,11 @@ public partial class MainWindow : Window, IShell
         // straight after a pass of its own, so a pass stopped with Cancel waits for the next work (issue 114).
         else if (_waitingKind is null && _cts is null && _countsDue && Workspace.CurrentLoaded && work != (Func<CancellationToken, Task>)CountAsync)
             _ = RunAsync(CountAsync, WorkKind.Reload, null);
+        // Or the one count an action changed on another screen, read the same way; a pass that is due covers it,
+        // and a read stopped by other work waits for the next work, as a stopped pass does (issue 174).
+        else if (_waitingKind is null && _cts is null && _recountDue.Count > 0 && Workspace.CurrentLoaded
+                 && work != (Func<CancellationToken, Task>)RecountAsync && work != (Func<CancellationToken, Task>)CountAsync)
+            _ = RunAsync(RecountAsync, WorkKind.Reload, null);
 
         // The shown screen works its buttons out again, now that what held them may have ended (issue 141).
         (ScreenHost.Content as ScreenBase)?.WorkEnded();
