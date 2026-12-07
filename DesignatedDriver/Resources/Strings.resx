@@ -532,7 +532,7 @@ Go ahead?</value></data>
   <data name="Tidy_UpdateNone" xml:space="preserve"><value>None of your open pull requests is behind main.</value></data>
   <data name="Tidy_UpdateBehind" xml:space="preserve"><value>#{0}, {1} commit(s) behind {2}.</value></data>
   <data name="Tidy_UpdateBehindOnGitHub" xml:space="preserve"><value>#{0}, behind {1} on GitHub.</value></data>
-  <data name="Tidy_UpdateNotInClone" xml:space="preserve"><value>The branch isn't in this clone, so it can't be updated here.</value></data>
+  <data name="Tidy_UpdateNotInClone" xml:space="preserve"><value>The branch isn't in this clone, so it can't be updated here. Fetch and switch under Local branches on Tidy up gets it.</value></data>
   <data name="Tidy_UpdateInWorktree" xml:space="preserve"><value>It is checked out in another worktree, so update it there.</value></data>
   <data name="Tidy_UpdateMayDismiss" xml:space="preserve"><value>Approved: under this repository's rules the push may dismiss the approval.</value></data>
   <data name="Tidy_UpdateBranchName" xml:space="preserve"><value>Update branch {0}</value></data>
@@ -544,14 +544,25 @@ Go ahead?</value></data>
 {1}</value></data>
   <data name="Tidy_UpdatedBranch" xml:space="preserve"><value>{0}: {1} merged in and pushed.</value></data>
   <data name="Tidy_UpdatedKeptBoth" xml:space="preserve"><value>{0}: {1} merged in and pushed. Both sides only added lines in {2}, so both were kept, {1}'s first.</value></data>
-  <data name="Tidy_UpdateConflict" xml:space="preserve"><value>{0}: conflicts with {1}, so the merge was undone and the branch left as it was. Switch to it, update it from Submit and resolve the conflicts with Fix a problem.</value></data>
+  <data name="Tidy_UpdateConflict" xml:space="preserve"><value>{0}: conflicts with {1}, so the merge was undone and the branch left as it was. Switch to it under Local branches on Tidy up, then press Update on GitHub, then pull on Fix a problem: the conflict is left for its Conflict card.</value></data>
   <data name="Tidy_UpdateFailed" xml:space="preserve"><value>{0}: not updated: {1}</value></data>
   <data name="Tidy_UpdateDiverged" xml:space="preserve"><value>{0}: left as it was. It has {1} commit(s) that GitHub doesn't have, and GitHub has {2} that it doesn't have. On that branch, Pull from GitHub on Save and share brings the two together.</value></data>
   <data name="Tidy_UpdatePickedUp" xml:space="preserve"><value>{0} commit(s) were picked up from the branch's copy on GitHub first.</value></data>
   <data name="Tidy_UpdateDone" xml:space="preserve"><value>Updated {0} of {1} branch(es).</value></data>
   <data name="Tidy_UpdateFetchFailed" xml:space="preserve"><value>Couldn't fetch, so how far behind each branch is may be out of date: {0}</value></data>
   <data name="Tidy_BranchesCard" xml:space="preserve"><value>Local branches</value></data>
-  <data name="Tidy_BranchesIntro" xml:space="preserve"><value>Branches whose pull requests are merged are ticked already. Tick any others you want to delete.</value></data>
+  <data name="Tidy_BranchesIntro" xml:space="preserve"><value>Switch takes you to a branch. Branches whose pull requests are merged are ticked already. Tick any others you want to delete.</value></data>
+  <data name="Tidy_Switch" xml:space="preserve"><value>Switch</value></data>
+  <data name="Tidy_SwitchUncommitted" xml:space="preserve"><value>Switch is off while {0} file(s) are changed but not committed. Commit them on Save and share first.</value></data>
+  <data name="Tidy_SwitchInWorktree" xml:space="preserve"><value>{0} is checked out in another worktree, so switch to it there.</value></data>
+  <data name="Tidy_Switched" xml:space="preserve"><value>On {0}.</value></data>
+  <data name="Tidy_SwitchedBehind" xml:space="preserve"><value>On {0}. GitHub has {1} commit(s) on {2} that it doesn't have: Pull from GitHub on Save and share brings them in.</value></data>
+  <data name="Tidy_MissingHeading" xml:space="preserve"><value>Your open pull requests whose branch isn't in this clone:</value></data>
+  <data name="Tidy_PullRequestNumber" xml:space="preserve"><value>pull request #{0}</value></data>
+  <data name="Tidy_FetchAndSwitch" xml:space="preserve"><value>Fetch and switch</value></data>
+  <data name="Tidy_FetchAndSwitchName" xml:space="preserve"><value>Fetch and switch to {0}</value></data>
+  <data name="Tidy_FetchAndSwitchHelp" xml:space="preserve"><value>Runs git fetch, then git switch -c {0} --track origin/{0}</value></data>
+  <data name="Tidy_FetchedAndSwitched" xml:space="preserve"><value>On {0}, a new local branch that tracks its copy on GitHub.</value></data>
   <data name="Tidy_NoBranches" xml:space="preserve"><value>There are no local branches apart from main.</value></data>
   <data name="Tidy_Current" xml:space="preserve"><value>current branch</value></data>
   <data name="Tidy_Merged" xml:space="preserve"><value>merged</value></data>

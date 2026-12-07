@@ -90,6 +90,12 @@ public sealed partial class GitService(ICommandRunner runner, Func<string> repos
 
     public Task SwitchAsync(string branch, CancellationToken ct) => MustAsync(ct, "switch", branch);
 
+    /// <summary>
+    /// Tidy up's Fetch and switch (issue 166): a new local branch made from origin's copy and tracking it, for a
+    /// branch that isn't in this clone. The caller fetches first.
+    /// </summary>
+    public Task SwitchTrackingAsync(string branch, CancellationToken ct) => MustAsync(ct, "switch", "-c", branch, "--track", $"origin/{branch}");
+
     public Task PullAsync(CancellationToken ct) => MustAsync(ct, "pull");
 
     public Task CreateBranchAsync(string branch, CancellationToken ct) => MustAsync(ct, "switch", "-c", branch);

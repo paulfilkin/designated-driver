@@ -10,8 +10,8 @@ using DesignatedDriver.Services;
 namespace DesignatedDriver.Screens;
 
 /// <summary>
-/// Screen 6: back to main and pull, bring main into your other open pull requests' branches (issue 98), delete local
-/// branches whose pull requests are merged, prune.
+/// Screen 6: back to main and pull, bring main into your other open pull requests' branches (issue 98), switch to a
+/// branch that already exists (issue 166), delete local branches whose pull requests are merged, prune.
 /// </summary>
 public partial class TidyUpScreen : ScreenBase
 {
@@ -58,12 +58,15 @@ public partial class TidyUpScreen : ScreenBase
         var mine = await Workspace.GitHub.MyPullRequestsAsync(ct);
         var open = new HashSet<string>(mine.Select(p => p.HeadRefName), StringComparer.Ordinal);
 
-        var behindRows = await ShowBranchUpdatesAsync(mine, local, ct);
+        // Branches checked out in another worktree: they can't be updated here, or switched to (issues 98 and 166).
+        var elsewhere = BranchUpdate.OtherWorktreeBranches(await Workspace.Git.WorktreeListAsync(ct), Repo.Folder);
+        var behindRows = await ShowBranchUpdatesAsync(mine, local, elsewhere, ct);
         // The navigation's badge: merged branches to delete plus branches behind main (issue 114).
         Shell.ShowCount(Screen.TidyUp, Attention.TidyUp(local, merged, _status.Branch, Repo.DefaultBranch, behindRows));
 
         BranchesPanel.Children.Clear();
         _branchBoxes.Clear();
+        bool heldByChanges = false;
         foreach (var branch in local)
         {
             bool isMerged = merged.Contains(branch);
@@ -71,6 +74,26 @@ public partial class TidyUpScreen : ScreenBase
             var row = new Grid { Margin = new Thickness(0, 2, 0, 2) };
             row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
             row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+
+            // Switch, on every row but the current branch's; off with the reason as its help text (issue 166).
+            var block = BranchSwitch.Block(isCurrent, _status.IsClean, elsewhere.Contains(branch));
+            if (BranchSwitch.ShowsLink(block))
+            {
+                var captured = branch;
+                var link = UiHelpers.LinkButton(Strings.Tidy_Switch, () => SwitchTo(captured), string.Format(Strings.Tidy_SwitchOnly, branch));
+                link.IsEnabled = BranchSwitch.CanSwitch(block);
+                link.Margin = new Thickness(10, 0, 10, 0);
+                AutomationProperties.SetHelpText(link, block switch
+                {
+                    BranchSwitchBlock.InOtherWorktree => string.Format(Strings.Tidy_SwitchInWorktree, branch),
+                    BranchSwitchBlock.Uncommitted => string.Format(Strings.Tidy_SwitchUncommitted, _status.Changes.Count),
+                    _ => string.Format(Strings.Tidy_SwitchOnlyHelp, branch),
+                });
+                Grid.SetColumn(link, 1);
+                row.Children.Add(link);
+                heldByChanges |= block == BranchSwitchBlock.Uncommitted;
+            }
 
             var box = new CheckBox
             {
@@ -87,13 +110,91 @@ public partial class TidyUpScreen : ScreenBase
                     : isMerged ? UiHelpers.Tag(Strings.Tidy_Merged, "SuccessSoftBrush", "SuccessBrush")
                     : open.Contains(branch) ? UiHelpers.Tag(Strings.Tidy_OpenPullRequest, "QuaternarySofterBrush", "NeutralMutedBrush")
                     : UiHelpers.Tag(Strings.Tidy_NoPullRequest);
-            Grid.SetColumn(tag, 1);
+            Grid.SetColumn(tag, 2);
             row.Children.Add(box); row.Children.Add(tag);
             BranchesPanel.Children.Add(row);
+            // A branch in another worktree keeps its link off whatever is committed, so the row says why.
+            if (block == BranchSwitchBlock.InOtherWorktree)
+                BranchesPanel.Children.Add(new TextBlock { Text = string.Format(Strings.Tidy_SwitchInWorktree, branch), Style = (Style)FindResource("HelperText"), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(24, 0, 0, 4) });
             _branchBoxes.Add(box);
         }
         NoBranchesText.Visibility = local.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+
+        // Your open pull requests whose branch isn't in this clone: fetched and checked out from here (issue 166).
+        var missing = BranchSwitch.NotInClone(mine, local.ToHashSet(StringComparer.Ordinal), Repo.DefaultBranch);
+        bool canFetch = BranchSwitch.CanFetchAndSwitch(_status.IsClean);
+        MissingPanel.Children.Clear();
+        foreach (var item in missing)
+        {
+            var row = new Grid { Margin = new Thickness(0, 2, 0, 2) };
+            row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            row.Children.Add(new TextBlock { Text = item.Branch, Style = (Style)FindResource("MonoText"), VerticalAlignment = VerticalAlignment.Center });
+
+            var captured = item.Branch;
+            var link = UiHelpers.LinkButton(Strings.Tidy_FetchAndSwitch, () => FetchAndSwitchTo(captured), string.Format(Strings.Tidy_FetchAndSwitchName, item.Branch));
+            link.IsEnabled = canFetch;
+            link.Margin = new Thickness(10, 0, 10, 0);
+            AutomationProperties.SetHelpText(link, canFetch ? string.Format(Strings.Tidy_FetchAndSwitchHelp, item.Branch) : string.Format(Strings.Tidy_SwitchUncommitted, _status.Changes.Count));
+            Grid.SetColumn(link, 1);
+            row.Children.Add(link);
+
+            var tag = UiHelpers.Tag(string.Format(Strings.Tidy_PullRequestNumber, item.PullRequest), "QuaternarySofterBrush", "NeutralMutedBrush");
+            Grid.SetColumn(tag, 2);
+            row.Children.Add(tag);
+            MissingPanel.Children.Add(row);
+        }
+        MissingHeading.Visibility = MissingPanel.Visibility = missing.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+        heldByChanges |= missing.Count > 0 && !canFetch;
+        SwitchOffText.Text = string.Format(Strings.Tidy_SwitchUncommitted, _status.Changes.Count);
+        SwitchOffText.Visibility = heldByChanges ? Visibility.Visible : Visibility.Collapsed;
         UpdateDeleteButton();
+    }
+
+    // Going back to a branch (issue 166)
+
+    /// <summary>
+    /// The working tree is read again at the press: a file may have changed since the screen loaded, and a switch
+    /// with uncommitted changes would carry them to the other branch.
+    /// </summary>
+    private async Task MustBeCleanAsync(CancellationToken ct)
+    {
+        var now = await Workspace.Git.StatusAsync(ct);
+        if (now.IsClean) return;
+        await RefreshAsync(ct);
+        throw new InvalidOperationException(string.Format(Strings.Tidy_SwitchUncommitted, now.Changes.Count));
+    }
+
+    /// <summary>
+    /// Switches to a local branch. Nothing is pulled: when the branch is behind its copy on GitHub, as of the fetch
+    /// the screen made when it loaded, the message counts the commits and names Save and share's pull (issue 165).
+    /// </summary>
+    private void SwitchTo(string branch)
+    {
+        _ = Shell.RunAsync(async ct =>
+        {
+            await MustBeCleanAsync(ct);
+            await Workspace.Git.SwitchAsync(branch, ct);
+            var now = await Workspace.Git.StatusAsync(ct);
+            Shell.Announce(now.HasUpstream && UpstreamSync.HoldsPush(now.BehindUpstream)
+                ? string.Format(Strings.Tidy_SwitchedBehind, branch, now.BehindUpstream, now.Upstream)
+                : string.Format(Strings.Tidy_Switched, branch));
+            await RefreshAsync(ct);
+        });
+    }
+
+    /// <summary>Fetches, then makes a local branch from origin's copy of a pull request's branch, tracking it.</summary>
+    private void FetchAndSwitchTo(string branch)
+    {
+        _ = Shell.RunAsync(async ct =>
+        {
+            await MustBeCleanAsync(ct);
+            await Workspace.Git.FetchAsync(ct);
+            await Workspace.Git.SwitchTrackingAsync(branch, ct);
+            Shell.Announce(string.Format(Strings.Tidy_FetchedAndSwitched, branch));
+            await RefreshAsync(ct);
+        });
     }
 
     // Your other branches (issue 98)
@@ -102,13 +203,12 @@ public partial class TidyUpScreen : ScreenBase
     /// Your open pull requests whose branch is behind origin/main, ticked unless they can't be updated here, with how
     /// far behind each is, and a note where the push may dismiss an approval under the default branch's rules.
     /// </summary>
-    private async Task<List<BranchUpdateRow>> ShowBranchUpdatesAsync(List<GhPullRequest> mine, List<string> local, CancellationToken ct)
+    private async Task<List<BranchUpdateRow>> ShowBranchUpdatesAsync(List<GhPullRequest> mine, List<string> local, HashSet<string> elsewhere, CancellationToken ct)
     {
         try { await Workspace.Git.FetchAsync(ct); }
         catch (CommandFailedException ex) { Workspace.Runner.Note(string.Format(Strings.Tidy_UpdateFetchFailed, ex.Message)); }
 
         var localSet = local.ToHashSet(StringComparer.Ordinal);
-        var elsewhere = BranchUpdate.OtherWorktreeBranches(await Workspace.Git.WorktreeListAsync(ct), Repo.Folder);
         var behind = new Dictionary<string, int>(StringComparer.Ordinal);
         foreach (var pr in mine.Where(p => localSet.Contains(p.HeadRefName)))
             behind[pr.HeadRefName] = await Workspace.Git.BehindCountAsync(pr.HeadRefName, Repo.DefaultBranch, ct);

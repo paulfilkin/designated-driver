@@ -378,8 +378,9 @@ public sealed partial class GitHubService(ICommandRunner runner, Func<Repository
 
     // Pull requests
 
-    // createdAt for how long a new pull request's checks may take to start (issue 119).
-    private const string PullRequestListFields = "number,title,headRefName,reviewDecision,statusCheckRollup,url,author,mergeStateStatus,isDraft,state,createdAt";
+    // createdAt for how long a new pull request's checks may take to start (issue 119). isCrossRepository for Tidy
+    // up's list of branches that aren't in the clone: one from a fork isn't on origin (issue 166).
+    private const string PullRequestListFields = "number,title,headRefName,reviewDecision,statusCheckRollup,url,author,mergeStateStatus,isDraft,state,createdAt,isCrossRepository";
 
     public async Task<List<GhPullRequest>> MyPullRequestsAsync(CancellationToken ct)
     {

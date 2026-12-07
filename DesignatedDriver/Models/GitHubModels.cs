@@ -391,6 +391,8 @@ public sealed class GhPullRequest
     public string MergeStateStatus { get; set; } = "";
     public string Mergeable { get; set; } = "";
     public bool IsDraft { get; set; }
+    /// <summary>Whether the head branch is in another repository, a fork; false when not read (issue 166).</summary>
+    public bool IsCrossRepository { get; set; }
     public GhUser? Author { get; set; }
     /// <summary>When the pull request was opened, in UTC; default when not read. For how long checks may take to start (issue 119).</summary>
     public DateTime CreatedAt { get; set; }

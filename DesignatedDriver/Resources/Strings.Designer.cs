@@ -3010,7 +3010,7 @@ public static class Strings
     /// <summary>Local branches</summary>
     public static string Tidy_BranchesCard => Get("Tidy_BranchesCard");
 
-    /// <summary>Branches whose pull requests are merged are ticked already. Tick any others you want to...</summary>
+    /// <summary>Switch takes you to a branch. Branches whose pull requests are merged are ticked alread...</summary>
     public static string Tidy_BranchesIntro => Get("Tidy_BranchesIntro");
 
     /// <summary>Delete {0} local branch(es)? This can&apos;t be undone for work that was never pushed or mer...</summary>
@@ -3034,6 +3034,18 @@ public static class Strings
     /// <summary>Delete the ticked branches</summary>
     public static string Tidy_DeleteTicked => Get("Tidy_DeleteTicked");
 
+    /// <summary>Fetch and switch</summary>
+    public static string Tidy_FetchAndSwitch => Get("Tidy_FetchAndSwitch");
+
+    /// <summary>Runs git fetch, then git switch -c {0} --track origin/{0}</summary>
+    public static string Tidy_FetchAndSwitchHelp => Get("Tidy_FetchAndSwitchHelp");
+
+    /// <summary>Fetch and switch to {0}</summary>
+    public static string Tidy_FetchAndSwitchName => Get("Tidy_FetchAndSwitchName");
+
+    /// <summary>On {0}, a new local branch that tracks its copy on GitHub.</summary>
+    public static string Tidy_FetchedAndSwitched => Get("Tidy_FetchedAndSwitched");
+
     /// <summary>After a merge: back to main, pull the merged result, bring main into your other open br...</summary>
     public static string Tidy_Intro => Get("Tidy_Intro");
 
@@ -3048,6 +3060,9 @@ public static class Strings
 
     /// <summary>merged</summary>
     public static string Tidy_Merged => Get("Tidy_Merged");
+
+    /// <summary>Your open pull requests whose branch isn&apos;t in this clone:</summary>
+    public static string Tidy_MissingHeading => Get("Tidy_MissingHeading");
 
     /// <summary>There are no local branches apart from main.</summary>
     public static string Tidy_NoBranches => Get("Tidy_NoBranches");
@@ -3076,23 +3091,41 @@ public static class Strings
     /// <summary>Forgets remote branches that were deleted on GitHub (git fetch --prune).</summary>
     public static string Tidy_PruneIntro => Get("Tidy_PruneIntro");
 
+    /// <summary>pull request #{0}</summary>
+    public static string Tidy_PullRequestNumber => Get("Tidy_PullRequestNumber");
+
+    /// <summary>Switch</summary>
+    public static string Tidy_Switch => Get("Tidy_Switch");
+
     /// <summary>Switch to main and pull</summary>
     public static string Tidy_SwitchAndPull => Get("Tidy_SwitchAndPull");
 
     /// <summary>Runs git switch main, then git pull</summary>
     public static string Tidy_SwitchAndPullHelp => Get("Tidy_SwitchAndPullHelp");
 
+    /// <summary>On {0}.</summary>
+    public static string Tidy_Switched => Get("Tidy_Switched");
+
     /// <summary>On {0} with the latest code.</summary>
     public static string Tidy_SwitchedAndPulled => Get("Tidy_SwitchedAndPulled");
 
+    /// <summary>On {0}. GitHub has {1} commit(s) on {2} that it doesn&apos;t have: Pull from GitHub on Save ...</summary>
+    public static string Tidy_SwitchedBehind => Get("Tidy_SwitchedBehind");
+
     /// <summary>On {0}, with nothing pulled: it has {1} commit(s) that GitHub doesn&apos;t have.</summary>
     public static string Tidy_SwitchedOnly => Get("Tidy_SwitchedOnly");
+
+    /// <summary>{0} is checked out in another worktree, so switch to it there.</summary>
+    public static string Tidy_SwitchInWorktree => Get("Tidy_SwitchInWorktree");
 
     /// <summary>Switch to {0}</summary>
     public static string Tidy_SwitchOnly => Get("Tidy_SwitchOnly");
 
     /// <summary>Runs git switch {0}, with no git pull</summary>
     public static string Tidy_SwitchOnlyHelp => Get("Tidy_SwitchOnlyHelp");
+
+    /// <summary>Switch is off while {0} file(s) are changed but not committed. Commit them on Save and ...</summary>
+    public static string Tidy_SwitchUncommitted => Get("Tidy_SwitchUncommitted");
 
     /// <summary>Tidy up</summary>
     public static string Tidy_Title => Get("Tidy_Title");
@@ -3148,7 +3181,7 @@ public static class Strings
     /// <summary>None of your open pull requests is behind main.</summary>
     public static string Tidy_UpdateNone => Get("Tidy_UpdateNone");
 
-    /// <summary>The branch isn&apos;t in this clone, so it can&apos;t be updated here.</summary>
+    /// <summary>The branch isn&apos;t in this clone, so it can&apos;t be updated here. Fetch and switch under Loc...</summary>
     public static string Tidy_UpdateNotInClone => Get("Tidy_UpdateNotInClone");
 
     /// <summary>{0} commit(s) were picked up from the branch&apos;s copy on GitHub first.</summary>
