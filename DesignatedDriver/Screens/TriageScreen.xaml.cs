@@ -59,7 +59,14 @@ public partial class TriageScreen : ScreenBase
         _itemIds.Clear();
         string boardNote = "";
         _hasBoard = false;
-        if (Workspace.Board is not null)
+        // With no open issues the list is empty, so the board and the mentions aren't read (issue 158).
+        bool readsMore = Triage.ReadsBoardAndMentions(issues.Count);
+        if (!readsMore)
+        {
+            _hasBoard = Workspace.Board is not null;
+            if (!_hasBoard) boardNote = Strings.Triage_NoBoard;
+        }
+        else if (Workspace.Board is not null)
         {
             try
             {
@@ -80,7 +87,7 @@ public partial class TriageScreen : ScreenBase
         {
             boardNote = Strings.Triage_NoBoard;
         }
-        var mentioned = await Workspace.GitHub.MentionedIssuesAsync(ct);
+        List<int> mentioned = readsMore ? await Workspace.GitHub.MentionedIssuesAsync(ct) : [];
 
         var rows = Triage.Select(issues, columns, Repo.BacklogColumn, Repo.OpenQuestionsLabel, mentioned);
         _activity = await Workspace.GitHub.IssueActivityAsync([.. rows.Select(r => r.Issue.Number)], ct);

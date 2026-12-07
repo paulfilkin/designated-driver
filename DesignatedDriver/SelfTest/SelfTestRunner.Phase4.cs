@@ -5,8 +5,7 @@ namespace DesignatedDriver.SelfTest;
 
 /// <summary>
 /// Phase 4 checks: the release workflow fills and names the project, Guard exempts Dependabot, Dependabot
-/// ecosystems follow the manifests in the repository, and the Status screen's billing, runs, timing and
-/// alerts JSON parse from samples with the month's minutes added up as GitHub bills them.
+/// ecosystems follow the manifests in the repository, and the Status screen's alerts JSON parses from a sample.
 /// </summary>
 public static partial class SelfTestRunner
 {
@@ -36,20 +35,12 @@ public static partial class SelfTestRunner
         var dependabot = ConventionContent.Render(files.First(f => f.Path == ".github/dependabot.yml"), a, ConventionContent.ValuesFor(a, null, "", ["README.md"]));
         check(dependabot.Contains("package-ecosystem: github-actions", StringComparison.Ordinal) && !dependabot.Contains("nuget", StringComparison.Ordinal), "dependabot.yml: follows the files, not the language, when files are known");
 
-        // Status: billing, runs, timing and alerts
-        var billing = GhJson.ParseRest<GhActionsBilling>(Sample("actions-billing.json"));
-        check(billing.TotalMinutesUsed == 305 && billing.IncludedMinutes == 2000, "gh api billing/actions: minutes used and included");
-        var runs = GhJson.ParseRest<GhWorkflowRunList>(Sample("workflow-runs.json"));
-        check(runs.TotalCount == 3 && runs.WorkflowRuns.Count == 3 && runs.WorkflowRuns[0].Id == 44697132639 && runs.WorkflowRuns[0].CreatedAt.Month == 11, "gh api actions/runs: ids and dates");
-        var timing = GhJson.ParseRest<GhRunTiming>(Sample("run-timing.json"));
-        check(timing.RunDurationMs == 82000 && timing.Billable["WINDOWS"].TotalMs == 77000 && timing.Billable["UBUNTU"].Jobs == 1, "gh api runs/{id}/timing: billable milliseconds per runner");
-        check(ActionsUsage.BillableMinutes([timing, timing]) == 6, "Actions: each job rounds up to the minute, so 77 s and 5 s twice is six minutes");
-        check(ActionsUsage.BillableMinutes([]) == 0 && ActionsUsage.MonthStart(new DateTime(2026, 11, 20, 10, 30, 0)) == new DateTime(2026, 11, 1) && ActionsUsage.CreatedSince(new DateTime(2026, 11, 20)) == ">=2026-11-01", "Actions: the month starts on the first and the runs filter says so");
         var reflected = TidyManifest();
         var changed = DotNetAnswers();
         changed.ReleaseWorkflow = true;
         check(ConventionContent.ManifestReflects(reflected, DotNetAnswers()) && !ConventionContent.ManifestReflects(reflected, changed) && !ConventionContent.ManifestReflects(TidyManifest(withAnswers: false), DotNetAnswers()), "Manifest: reflects the answers it was written from, not changed options or missing answers");
 
+        // Status: alerts
         var alerts = GhJson.ParseRestList<GhDependabotAlert>(Sample("dependabot-alerts.json"));
         check(alerts.Count == 2 && alerts.Count(x => x.SecurityAdvisory?.Severity is "high" or "critical") == 1 && alerts[0].Number == 2, "gh api dependabot/alerts: count and severities");
     }

@@ -3,42 +3,26 @@ using DesignatedDriver.Models;
 namespace DesignatedDriver.Core;
 
 /// <summary>
-/// The month's Actions minutes. The account-wide figure comes from the billing endpoint, which needs the user
-/// scope; without it the tool sums the billable time of this repository's runs since the first of the month,
-/// which is what GitHub charges against the allowance. Pure, so the self-test can feed it timings.
+/// Status's Actions row (issue 158). The tool reads no minutes: GitHub closed down the run timing endpoint (changelog
+/// 2 February 2025) and the product-specific billing APIs (changelog 26 September 2025), so the per-run figures were
+/// always 0 and the account figure can't be read. A public repository's minutes are free; for any other repository
+/// the row links to the owner's billing page on GitHub, with no call. Pure, so the self-test covers it.
 /// </summary>
 public static class ActionsUsage
 {
-    public static DateTime MonthStart(DateTime now) => new(now.Year, now.Month, 1, 0, 0, 0, now.Kind);
-
-    /// <summary>The created filter for the runs endpoint: runs since the first of the month.</summary>
-    public static string CreatedSince(DateTime now) => ">=" + MonthStart(now).ToString("yyyy-MM-dd");
-
-    /// <summary>Billable minutes across runs, each job rounded up to the minute as GitHub bills it.</summary>
-    public static int BillableMinutes(IEnumerable<GhRunTiming> timings)
-    {
-        int minutes = 0;
-        foreach (var timing in timings)
-            foreach (var os in timing.Billable.Values)
-                minutes += (int)Math.Ceiling(os.TotalMs / 60000.0);
-        return minutes;
-    }
-
-    /// <summary>Runs in the month, oldest excluded past the cap so a busy repository costs a bounded number of calls.</summary>
-    public const int MaxRunsToTime = 50;
-
     /// <summary>
-    /// Whether to ask for the account's billing, and the plan name, which both need the user scope: not when gh
-    /// auth status shows the token lacks it, since the answer can only be a 404 or nothing.
+    /// Whether to ask for the plan name, which needs the user scope: not when gh auth status shows the token lacks
+    /// it, since the answer can only be a 404 or nothing.
     /// </summary>
     public static bool ReadsAccount(AuthStatus auth) => !auth.Lacks("user");
 
-    /// <summary>
-    /// Whether to count this repository's runs. Actions minutes are free on a public repository, so its runs are
-    /// never billable and counting them costs a call per run for nothing. Unknown visibility counts, as before.
-    /// </summary>
-    public static bool CountsRuns(bool? isPublic) => isPublic != true;
+    /// <summary>Actions minutes are free on a public repository. Unknown visibility isn't taken as public.</summary>
+    public static bool IsFree(bool? isPublic) => isPublic == true;
 
-    /// <summary>The runs endpoint's output cut to the run ids, all the count needs, so the activity panel stays readable.</summary>
-    public const string RunIdsOnly = "{workflow_runs: [.workflow_runs[] | {id}]}";
+    /// <summary>
+    /// GitHub's billing page for the repository's owner, where the month's Actions usage is shown: an organisation's
+    /// own page, or the signed-in user's for a repository a user owns.
+    /// </summary>
+    public static string BillingUrl(string owner, bool organisation)
+        => organisation ? $"https://github.com/organizations/{Uri.EscapeDataString(owner)}/settings/billing" : "https://github.com/settings/billing";
 }

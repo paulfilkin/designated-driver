@@ -17,6 +17,8 @@ public partial class StatusScreen : ScreenBase
     private AuthStatus _auth = new();
     /// <summary>The repository's visibility from this load's capabilities read, or null when it couldn't be read.</summary>
     private bool? _isPublic;
+    /// <summary>Whether an organisation owns the repository, from the same read, for the link to its billing page (issue 158).</summary>
+    private bool _ownerIsOrganisation;
 
     public StatusScreen(IShell shell) : base(shell)
     {
@@ -40,6 +42,7 @@ public partial class StatusScreen : ScreenBase
         if (report.GhFound) report.Auth = await Workspace.GitHub.AuthStatusAsync(ct);
         _auth = report.Auth;
         _isPublic = null;
+        _ownerIsOrganisation = false;
         ShowPrerequisites(report);
 
         // 2. Repository, identity, convention and board.
@@ -71,7 +74,7 @@ public partial class StatusScreen : ScreenBase
         else
         {
             DependabotText.Text = ActionsText.Text = BoardFeedText.Text = Strings.Status_SignInFirst;
-            ActionsNote.Visibility = AutoAddLink.Visibility = TokenNote.Visibility = Visibility.Collapsed;
+            ActionsLink.Visibility = AutoAddLink.Visibility = TokenNote.Visibility = Visibility.Collapsed;
             AddMissingButton.IsEnabled = TokenButton.IsEnabled = false;
         }
 
@@ -134,6 +137,7 @@ public partial class StatusScreen : ScreenBase
             return;
         }
         _isPublic = details.IsPublic;
+        _ownerIsOrganisation = string.Equals(details.Owner?.Type, "Organization", StringComparison.OrdinalIgnoreCase);
         ApiStatus? probe = null;
         if (!details.IsPublic) probe = (await Workspace.GitHub.BranchRulesAsync(Repo.OwnerAndName, details.DefaultBranch, ct)).Status;
         var caps = Capabilities.From(Workspace.PlanName, details.IsPublic, probe);
@@ -363,37 +367,13 @@ public partial class StatusScreen : ScreenBase
 
         await ShowBoardFeedAsync(ct);
 
-        // Account-wide from billing when the token has the user scope; this repository's runs otherwise, unless the
-        // repository is public, where Actions minutes are free and no run is billable.
-        var billing = ActionsUsage.ReadsAccount(_auth) ? await Workspace.GitHub.ActionsBillingAsync(Workspace.Login, ct) : null;
-        if (billing is not null)
-        {
-            ActionsText.Text = string.Format(Strings.Status_ActionsAccount, Math.Round(billing.TotalMinutesUsed), billing.IncludedMinutes);
-            ActionsNote.Visibility = Visibility.Collapsed;
-            return;
-        }
-        if (!ActionsUsage.CountsRuns(_isPublic))
-        {
-            ActionsText.Text = Strings.Status_ActionsFree;
-            ActionsNote.Visibility = Visibility.Collapsed;
-            return;
-        }
-        if (!Workspace.ActionsMinutes.TryGetValue(Repo.OwnerAndName, out var cached) || cached.When < ActionsUsage.MonthStart(DateTime.Now))
-        {
-            var runs = await Workspace.GitHub.RunsSinceAsync(Repo.OwnerAndName, DateTime.Now, ct);
-            var timings = new List<Models.GhRunTiming>();
-            foreach (var run in runs.Take(ActionsUsage.MaxRunsToTime))
-            {
-                var timing = await Workspace.GitHub.RunTimingAsync(Repo.OwnerAndName, run.Id, ct);
-                if (timing is not null) timings.Add(timing);
-            }
-            cached = (ActionsUsage.BillableMinutes(timings), runs.Count, DateTime.Now);
-            Workspace.ActionsMinutes[Repo.OwnerAndName] = cached;
-        }
-        ActionsText.Text = string.Format(Strings.Status_ActionsRepository, cached.Minutes, cached.Runs);
-        ActionsNote.Text = string.Format(Strings.Status_ActionsNeedsUserScope, AuthStatus.FixCommandForScope("user"));
-        ActionsNote.Visibility = Visibility.Visible;
+        // No minutes are read (issue 158): free on a public repository, and otherwise a link to GitHub's billing page.
+        bool free = ActionsUsage.IsFree(_isPublic);
+        ActionsText.Text = free ? Strings.Status_ActionsFree : Strings.Status_ActionsOnGitHub;
+        ActionsLink.Visibility = free ? Visibility.Collapsed : Visibility.Visible;
     }
+
+    private void ActionsLink_Click(object sender, RoutedEventArgs e) => Shell.OpenUrl(ActionsUsage.BillingUrl(Repo.Owner, _ownerIsOrganisation));
 
     /// <summary>The board's Workflows page, set when nothing feeds the board.</summary>
     private string _workflowsUrl = "";
