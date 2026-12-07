@@ -450,6 +450,11 @@ Go ahead?</value></data>
   <data name="Save_PushFirstTime" xml:space="preserve"><value>The branch {0} isn't on GitHub yet. The first push sends it and sets origin as its upstream.</value></data>
   <data name="Save_PushAhead" xml:space="preserve"><value>{0} commit(s) are waiting to be pushed to {1}.</value></data>
   <data name="Save_PushUpToDate" xml:space="preserve"><value>Everything is pushed; {0} is up to date.</value></data>
+  <data name="Save_PushUpstreamGone" xml:space="preserve"><value>{0} is gone from GitHub, so nothing on this branch counts as pushed. Push sends the branch again.</value></data>
+  <data name="Save_PushMergedSince" xml:space="preserve"><value>{0} commit(s) made since the merge are on this PC only.</value></data>
+  <data name="Work_MergedNothing" xml:space="preserve"><value>Pull request #{0} for this branch is merged, and nothing has been committed here since. Tidy up goes back to {1} and deletes the branch.</value></data>
+  <data name="Work_MergedSince" xml:space="preserve"><value>Pull request #{0} for this branch is merged. {1} commit(s) made here since are not in it, and a merged pull request takes no more. Start work makes a branch for the next change; the tool doesn't move commits between branches, so carry these over with git cherry-pick. Tidy up no longer ticks this branch for deletion.</value></data>
+  <data name="Work_GoToStartWork" xml:space="preserve"><value>Go to Start work</value></data>
   <data name="Save_PushButton" xml:space="preserve"><value>Push to GitHub</value></data>
   <data name="Save_PushHelp" xml:space="preserve"><value>Sends your commits to GitHub</value></data>
   <data name="Save_PushOnMain" xml:space="preserve"><value>Push is off on {0}: {0} takes changes only through a pull request. Fix a problem moves these commits to a new branch, which you can push.</value></data>
@@ -566,6 +571,8 @@ Go ahead?</value></data>
   <data name="Tidy_NoBranches" xml:space="preserve"><value>There are no local branches apart from main.</value></data>
   <data name="Tidy_Current" xml:space="preserve"><value>current branch</value></data>
   <data name="Tidy_Merged" xml:space="preserve"><value>merged</value></data>
+  <data name="Tidy_MergedSince" xml:space="preserve"><value>merged, {0} commit(s) since</value></data>
+  <data name="Tidy_MergedChanged" xml:space="preserve"><value>merged, changed since</value></data>
   <data name="Tidy_OpenPullRequest" xml:space="preserve"><value>open pull request</value></data>
   <data name="Tidy_NoPullRequest" xml:space="preserve"><value>no pull request</value></data>
   <data name="Tidy_DeleteBranchName" xml:space="preserve"><value>Delete branch {0}</value></data>

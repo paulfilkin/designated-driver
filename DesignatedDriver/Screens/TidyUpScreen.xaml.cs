@@ -54,7 +54,10 @@ public partial class TidyUpScreen : ScreenBase
         SwitchButton.IsEnabled = _status.IsClean && action != TidyMainAction.Off;
 
         var local = (await Workspace.Git.LocalBranchesAsync(ct)).Where(b => b != Repo.DefaultBranch).ToList();
-        var merged = new HashSet<string>(await Workspace.GitHub.MergedBranchesAsync(ct), StringComparer.Ordinal);
+        // A branch is merged when its tip is what a merged pull request merged, not when only its name matches: one
+        // with commits made since is tagged with their count and left unticked (issue 167).
+        var mergedInfo = await MergedBranchReader.ReadAsync(Workspace.Git, await Workspace.GitHub.MyMergedPullRequestsAsync(ct), local, ct);
+        var merged = mergedInfo.Where(m => MergedBranch.Ticked(m.Value.State)).Select(m => m.Key).ToHashSet(StringComparer.Ordinal);
         var mine = await Workspace.GitHub.MyPullRequestsAsync(ct);
         var open = new HashSet<string>(mine.Select(p => p.HeadRefName), StringComparer.Ordinal);
 
@@ -108,6 +111,7 @@ public partial class TidyUpScreen : ScreenBase
 
             var tag = isCurrent ? UiHelpers.Tag(Strings.Tidy_Current, "InfoSoftBrush", "TertiaryBrush")
                     : isMerged ? UiHelpers.Tag(Strings.Tidy_Merged, "SuccessSoftBrush", "SuccessBrush")
+                    : mergedInfo.TryGetValue(branch, out var info) ? UiHelpers.Tag(info.State == MergedBranchState.CommitsSince ? string.Format(Strings.Tidy_MergedSince, info.Since) : Strings.Tidy_MergedChanged, "QuaternarySoftestBrush", "NeutralMutedBrush")
                     : open.Contains(branch) ? UiHelpers.Tag(Strings.Tidy_OpenPullRequest, "QuaternarySofterBrush", "NeutralMutedBrush")
                     : UiHelpers.Tag(Strings.Tidy_NoPullRequest);
             Grid.SetColumn(tag, 2);

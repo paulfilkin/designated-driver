@@ -455,10 +455,18 @@ public sealed partial class GitHubService(ICommandRunner runner, Func<Repository
     /// <summary>The open pull request for a branch, or null when there is none.</summary>
     public async Task<GhPullRequest?> PullRequestForBranchAsync(string branch, CancellationToken ct)
     {
-        var r = await RunAsync(ct, InRepo("pr", "view", branch, "--json", "number,title,url,state,headRefName,body,statusCheckRollup,reviewDecision,mergeStateStatus,createdAt")).ConfigureAwait(false);
-        if (!r.Succeeded) return null;
-        var pr = GhJson.Parse<GhPullRequest>(r.StandardOutput);
-        return pr.State.Equals("OPEN", StringComparison.OrdinalIgnoreCase) ? pr : null;
+        var pr = await LatestPullRequestForBranchAsync(branch, ct).ConfigureAwait(false);
+        return pr is not null && pr.State.Equals("OPEN", StringComparison.OrdinalIgnoreCase) ? pr : null;
+    }
+
+    /// <summary>
+    /// The pull request gh shows for a branch, in any state, or null when it has none. A merged one, with its head
+    /// commit, tells Save and share and Submit that the branch's work is already on the default branch (issue 167).
+    /// </summary>
+    public async Task<GhPullRequest?> LatestPullRequestForBranchAsync(string branch, CancellationToken ct)
+    {
+        var r = await RunAsync(ct, InRepo("pr", "view", branch, "--json", "number,title,url,state,headRefName,headRefOid,body,statusCheckRollup,reviewDecision,mergeStateStatus,createdAt")).ConfigureAwait(false);
+        return r.Succeeded ? GhJson.Parse<GhPullRequest>(r.StandardOutput) : null;
     }
 
     public async Task<GhPullRequest> PullRequestFilesAsync(int number, CancellationToken ct)
@@ -517,10 +525,15 @@ public sealed partial class GitHubService(ICommandRunner runner, Func<Repository
         return [];
     }
 
-    public async Task<List<string>> MergedBranchesAsync(CancellationToken ct)
+    /// <summary>
+    /// The user's merged pull requests, newest first, each with its branch and the commit that was merged. A branch
+    /// name alone doesn't say a local branch is merged: it may hold commits made since, or be new work under a name
+    /// used before (issue 167).
+    /// </summary>
+    public async Task<List<GhPullRequest>> MyMergedPullRequestsAsync(CancellationToken ct)
     {
-        var r = await MustAsync(ct, InRepo("pr", "list", "--state", "merged", "--author", "@me", "--limit", "200", "--json", "headRefName")).ConfigureAwait(false);
-        return GhJson.ParseList<GhPullRequest>(r.StandardOutput).Select(p => p.HeadRefName).Distinct().ToList();
+        var r = await MustAsync(ct, InRepo("pr", "list", "--state", "merged", "--author", "@me", "--limit", "200", "--json", "number,headRefName,headRefOid")).ConfigureAwait(false);
+        return GhJson.ParseList<GhPullRequest>(r.StandardOutput);
     }
 
     // Review (admins)

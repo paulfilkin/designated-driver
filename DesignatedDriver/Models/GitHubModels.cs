@@ -386,6 +386,8 @@ public sealed class GhPullRequest
     public string Url { get; set; } = "";
     public string State { get; set; } = "";
     public string HeadRefName { get; set; } = "";
+    /// <summary>The head branch's last commit; empty when not read. For a merged pull request, what was merged (issue 167).</summary>
+    public string HeadRefOid { get; set; } = "";
     public string BaseRefName { get; set; } = "";
     public string ReviewDecision { get; set; } = "";
     public string MergeStateStatus { get; set; } = "";

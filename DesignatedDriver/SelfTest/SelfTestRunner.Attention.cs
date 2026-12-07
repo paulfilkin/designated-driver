@@ -67,7 +67,9 @@ public static partial class SelfTestRunner
         {
             if (exe == "gh" && a.Contains("mentions:@me")) return RecordingRunner.Ok(exe, a, "[{\"number\":2}]");
             if (exe == "gh" && a is ["issue", "list", ..]) return RecordingRunner.Ok(exe, a, "[{\"number\":1,\"labels\":[{\"name\":\"needs decision\"}]},{\"number\":2},{\"number\":3}]");
-            if (exe == "gh" && a.Contains("merged")) return RecordingRunner.Ok(exe, a, "[{\"headRefName\":\"feature/1-old\"}]");
+            // The merged pull request's head is the local branch's tip, so Tidy up counts it as one to delete (issue 167).
+            if (exe == "gh" && a.Contains("merged")) return RecordingRunner.Ok(exe, a, "[{\"number\":1,\"headRefName\":\"feature/1-old\",\"headRefOid\":\"1111111111111111111111111111111111111111\"}]");
+            if (exe == "git" && a is ["for-each-ref", ..]) return RecordingRunner.Ok(exe, a, "main\t3333333333333333333333333333333333333333\nfeature/1-old\t1111111111111111111111111111111111111111\nfeature/9-x\t2222222222222222222222222222222222222222\n");
             if (exe == "gh" && a.Contains("--author")) return RecordingRunner.Ok(exe, a, "[]");
             if (exe == "gh" && a is ["pr", "list", ..]) return RecordingRunner.Fail(exe, a, "HTTP 502");
             if (exe == "git" && a is ["status", ..]) return RecordingRunner.Ok(exe, a, "# branch.head feature/9-x\n# branch.upstream origin/feature/9-x\n# branch.ab +1 -0\n? new.txt\n");

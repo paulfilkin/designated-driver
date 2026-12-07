@@ -29,6 +29,19 @@
             </StackPanel>
         </Border>
 
+        <!-- The branch's pull request is merged and the branch still stands on it: no second pull request (issue 167). -->
+        <Border x:Name="MergedNotice" Style="{StaticResource WarningNoticeStyle}" Visibility="Collapsed">
+            <StackPanel>
+                <TextBlock x:Name="MergedText" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
+                <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                    <Button Content="{x:Static res:Strings.StartWork_GoToTidyUp}" Style="{StaticResource LinkButton}" Click="OpenTidyUp_Click"
+                            AutomationProperties.Name="{x:Static res:Strings.StartWork_GoToTidyUp}"/>
+                    <Button Content="{x:Static res:Strings.Work_GoToStartWork}" Style="{StaticResource LinkButton}" Margin="14,0,0,0" Click="OpenStartWork_Click"
+                            AutomationProperties.Name="{x:Static res:Strings.Work_GoToStartWork}"/>
+                </StackPanel>
+            </StackPanel>
+        </Border>
+
         <Border x:Name="CreateCard" Style="{StaticResource CardStyle}">
             <StackPanel>
                 <TextBlock Text="{x:Static res:Strings.Submit_PullRequest}" Style="{StaticResource CardTitle}"/>
