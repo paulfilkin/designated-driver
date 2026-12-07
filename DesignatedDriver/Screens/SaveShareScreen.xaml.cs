@@ -179,8 +179,13 @@ public partial class SaveShareScreen : ScreenBase
             row.Children.Add(new TextBlock { Text = issue.Message, Foreground = UiHelpers.Brush(issue.Severity == CheckSeverity.Error ? "DangerBrush" : "TextSecondaryBrush"), VerticalAlignment = VerticalAlignment.Center });
             ChecksPanel.Children.Add(row);
         }
-        CommitButton.IsEnabled = !_status.IsClean && CommitMessageChecks.IsAcceptable(summary, DetailBox.Text);
+        bool onMain = _status.Branch == Repo.DefaultBranch;
+        CommitButton.IsEnabled = SaveShareRules.CanCommit(onMain, !_status.IsClean, CommitMessageChecks.IsAcceptable(summary, DetailBox.Text));
+        CommitOnMainPanel.Visibility = SaveShareRules.ShowsCommitOnMain(onMain, !_status.IsClean) ? Visibility.Visible : Visibility.Collapsed;
+        CommitOnMainText.Text = string.Format(Strings.Save_CommitOnMain, Repo.DefaultBranch);
     }
+
+    private void OpenFixProblem_Click(object sender, RoutedEventArgs e) => Shell.Navigate(Screen.FixProblem);
 
     private void Commit_Click(object sender, RoutedEventArgs e)
     {

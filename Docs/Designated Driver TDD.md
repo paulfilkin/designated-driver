@@ -381,6 +381,8 @@ All four phases were built on 20 November 2026 and released as v0.1.0, with two 
 
 **Fix a problem moves commits made on main** (5).  On 7 December 2026 a commit made on main outside the tool could be pushed neither from the tool nor from Claude Code: Save and share keeps Push off on main, and the `pre-push` hook refuses the push.  Fix a problem's Changes made on main card applied only to uncommitted changes, and its move left the commit on local main as well, so after the squash merge Tidy up's pull would not fast-forward.  The card now applies on main when there are uncommitted changes, commits origin/main lacks, or both, and never during a merge or with files in conflict (`MoveFromMain.State`).  It lists the commits that move, oldest first, and the confirmation names them with the number of changed files.  Move runs `git switch -c` with the name, then, when commits moved, `git branch -f main origin/main`, so local main matches GitHub again (`GitService.MoveToNewBranchAsync`).  A self-test check runs the move with real Git against a local bare repository.  The Git guide's Common situations row gives the same two commands.
 
+**Save and share doesn't commit on main** (5, 7).  Section 7 said Save and share never commits on the default branch, but its Commit all changes stayed on there, and the commit it made couldn't be pushed: Push is off on the default branch and the `pre-push` hook refuses the push.  Commit is now off on the default branch (`SaveShareRules.CanCommit`), and with changes on it a line under the button says why, with a link to Fix a problem, whose card moves the changes and any commits to a new branch (`SaveShareRules.ShowsCommitOnMain`).
+
 ### 12.3 Releases
 
 | Version | Date | What it added |
