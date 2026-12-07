@@ -2494,6 +2494,9 @@ public static class Strings
     /// <summary>All open issues</summary>
     public static string StartWork_AllIssues => Get("StartWork_AllIssues");
 
+    /// <summary>Issue #{0} is assigned to {1}. Starting adds you as well.</summary>
+    public static string StartWork_AssignedElsewhere => Get("StartWork_AssignedElsewhere");
+
     /// <summary>assigned to {0}</summary>
     public static string StartWork_AssignedTo => Get("StartWork_AssignedTo");
 
@@ -2575,6 +2578,9 @@ public static class Strings
     /// <summary>No board is known for this repository, so all open issues are shown. Set-up creates one...</summary>
     public static string StartWork_NoBoard => Get("StartWork_NoBoard");
 
+    /// <summary>Issue #{0} has no column on the board yet, so it isn&apos;t in {1}.</summary>
+    public static string StartWork_NoColumnLine => Get("StartWork_NoColumnLine");
+
     /// <summary>No description.</summary>
     public static string StartWork_NoDescription => Get("StartWork_NoDescription");
 
@@ -2593,6 +2599,12 @@ public static class Strings
     /// <summary>not on the board</summary>
     public static string StartWork_NotOnBoard => Get("StartWork_NotOnBoard");
 
+    /// <summary>Issue #{0} isn&apos;t on the board.</summary>
+    public static string StartWork_NotOnBoardLine => Get("StartWork_NotOnBoardLine");
+
+    /// <summary>Issue #{0} is in {1} on the board, not in {2}.</summary>
+    public static string StartWork_NotReadyColumn => Get("StartWork_NotReadyColumn");
+
     /// <summary>This issue is labelled blocked.</summary>
     public static string StartWork_NotReadyTip => Get("StartWork_NotReadyTip");
 
@@ -2604,6 +2616,9 @@ public static class Strings
 
     /// <summary>Opened on {0}</summary>
     public static string StartWork_OpenedOn => Get("StartWork_OpenedOn");
+
+    /// <summary>Todo or Ready</summary>
+    public static string StartWork_ReadyColumns => Get("StartWork_ReadyColumns");
 
     /// <summary>Issues ready to work on</summary>
     public static string StartWork_ReadyIssues => Get("StartWork_ReadyIssues");
