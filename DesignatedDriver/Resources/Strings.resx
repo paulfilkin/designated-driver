@@ -372,6 +372,7 @@ Go ahead?</value></data>
   <data name="StartWork_StillAhead" xml:space="preserve"><value>Your local {0} has {1} commit(s) that GitHub doesn't have, so nothing was started. Refresh and try again.</value></data>
   <data name="StartWork_NoInProgressColumn" xml:space="preserve"><value>The board has no {0} column, so the card wasn't moved.</value></data>
   <data name="StartWork_IssueNotOnBoard" xml:space="preserve"><value>Issue #{0} isn't on the board, so there was no card to move.</value></data>
+  <data name="StartWork_CardRefused" xml:space="preserve"><value>Issue #{0}'s card wasn't moved to {1}, because GitHub refused the move. Move it on the board by hand. GitHub said: {2}</value></data>
   <data name="StartWork_Done" xml:space="preserve"><value>You are on branch {0}, working on issue #{1}. Make your change, then come back to Save and share.</value></data>
   <data name="NewIssue_Card" xml:space="preserve"><value>New issue</value></data>
   <data name="NewIssue_Show" xml:space="preserve"><value>Write one</value></data>
