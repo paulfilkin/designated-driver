@@ -433,6 +433,9 @@ Go ahead?</value></data>
   <data name="Save_CommitAllHelp" xml:space="preserve"><value>Stages every changed file and commits with this message</value></data>
   <data name="Save_CommitOnMain" xml:space="preserve"><value>Commit is off on {0}: commits go on a branch, and reach {0} through a pull request. Fix a problem moves your changes to a new branch.</value></data>
   <data name="Save_OpenFixProblem" xml:space="preserve"><value>Move them in Fix a problem</value></data>
+  <data name="Save_CommitConflicts" xml:space="preserve"><value>Commit is off while {0} file(s) are in conflict: a commit now would save the conflict markers. Resolve them in Fix a problem.</value></data>
+  <data name="Save_CommitMerging" xml:space="preserve"><value>Commit is off while a merge is in progress. Fix a problem finishes it with the merge's own message, or abandons it.</value></data>
+  <data name="Save_FinishInFixProblem" xml:space="preserve"><value>Finish it in Fix a problem</value></data>
   <data name="Save_AndMore" xml:space="preserve"><value>and {0} more</value></data>
   <data name="Save_ConfirmCommit" xml:space="preserve"><value>Commit all {0} changed file(s) with the summary "{1}"?
 

@@ -526,7 +526,7 @@ public static class Strings
     /// <summary>Create branch {0} and move the {1} changed file(s) to it?</summary>
     public static string Fix_ConfirmMove => Get("Fix_ConfirmMove");
 
-    /// <summary>Create branch {0} and move these {1} commit(s) to it? {2} Your local {3} is then put back to m...</summary>
+    /// <summary>Create branch {0} and move these {1} commit(s) to it? {2} Your local {3} is then put ba...</summary>
     public static string Fix_ConfirmMoveCommits => Get("Fix_ConfirmMoveCommits");
 
     /// <summary>The {0} changed file(s) move too.</summary>
@@ -565,7 +565,7 @@ public static class Strings
     /// <summary>Changes are now on {0}. Commit them on Save and share.</summary>
     public static string Fix_DidMove => Get("Fix_DidMove");
 
-    /// <summary>Your commits are now on {0}, and {1} matches origin/{1} again. Carry on from Save and share.</summary>
+    /// <summary>Your commits are now on {0}, and {1} matches origin/{1} again. Carry on from Save and s...</summary>
     public static string Fix_DidMoveCommits => Get("Fix_DidMoveCommits");
 
     /// <summary>Undid the last commit; its changes are uncommitted again.</summary>
@@ -619,7 +619,7 @@ public static class Strings
     /// <summary>Changes made on main</summary>
     public static string Fix_MoveCard => Get("Fix_MoveCard");
 
-    /// <summary>{0} commit(s) that origin/{1} doesn&apos;t have move to the new branch, and your {1} goes back t...</summary>
+    /// <summary>{0} commit(s) that origin/{1} doesn&apos;t have move to the new branch, and your {1} goes ba...</summary>
     public static string Fix_MoveCommits => Get("Fix_MoveCommits");
 
     /// <summary>{0} changed file(s) move to the new branch.</summary>
@@ -634,7 +634,7 @@ public static class Strings
     /// <summary>A merge or a conflict is under way. Finish or abandon it on the Conflict card first.</summary>
     public static string Fix_MoveMerging => Get("Fix_MoveMerging");
 
-    /// <summary>You are on {0} with no changes and no commits that GitHub doesn&apos;t have, so there is n...</summary>
+    /// <summary>You are on {0} with no changes and no commits that GitHub doesn&apos;t have, so there is not...</summary>
     public static string Fix_MoveNoChanges => Get("Fix_MoveNoChanges");
 
     /// <summary>You are on {0}, not {1}, so this doesn&apos;t apply.</summary>
@@ -1321,10 +1321,16 @@ public static class Strings
     /// <summary>Stages every changed file and commits with this message</summary>
     public static string Save_CommitAllHelp => Get("Save_CommitAllHelp");
 
+    /// <summary>Commit is off while {0} file(s) are in conflict: a commit now would save the conflict m...</summary>
+    public static string Save_CommitConflicts => Get("Save_CommitConflicts");
+
     /// <summary>A short summary in the imperative (&quot;Add&quot;, &quot;Fix&quot;, &quot;Update&quot;), then detail if it helps. Br...</summary>
     public static string Save_CommitIntro => Get("Save_CommitIntro");
 
-    /// <summary>Commit is off on {0}: commits go on a branch, and reach {0} through a pull request. Fix a p...</summary>
+    /// <summary>Commit is off while a merge is in progress. Fix a problem finishes it with the merge&apos;s ...</summary>
+    public static string Save_CommitMerging => Get("Save_CommitMerging");
+
+    /// <summary>Commit is off on {0}: commits go on a branch, and reach {0} through a pull request. Fix...</summary>
     public static string Save_CommitOnMain => Get("Save_CommitOnMain");
 
     /// <summary>Committed: {0}</summary>
@@ -1368,6 +1374,9 @@ public static class Strings
 
     /// <summary>renamed</summary>
     public static string Save_FileRenamed => Get("Save_FileRenamed");
+
+    /// <summary>Finish it in Fix a problem</summary>
+    public static string Save_FinishInFixProblem => Get("Save_FinishInFixProblem");
 
     /// <summary>Check what changed, run the self-test, commit, and push the branch to GitHub.</summary>
     public static string Save_Intro => Get("Save_Intro");
@@ -1420,7 +1429,7 @@ public static class Strings
     /// <summary>Sends your commits to GitHub</summary>
     public static string Save_PushHelp => Get("Save_PushHelp");
 
-    /// <summary>Push is off on {0}: {0} takes changes only through a pull request. Fix a problem moves t...</summary>
+    /// <summary>Push is off on {0}: {0} takes changes only through a pull request. Fix a problem moves ...</summary>
     public static string Save_PushOnMain => Get("Save_PushOnMain");
 
     /// <summary>Everything is pushed; {0} is up to date.</summary>
