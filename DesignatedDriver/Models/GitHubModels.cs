@@ -56,7 +56,8 @@ public enum ApiStatus { Ok, NotFound, NotAvailable, Failed }
 /// <summary>
 /// Sorts a gh api result into found, not found, not available on this plan, or failed. gh exits 1 on any HTTP
 /// error and writes "(HTTP 404)" and so on to standard error; a 403 or 422 is how GitHub says a feature needs
-/// a paid plan or a public repository.
+/// a paid plan or a public repository. A 403 is also how GitHub refuses a call for a rate limit, which is a
+/// failure and no missing feature (issue 152).
 /// </summary>
 public static class GhApi
 {
@@ -64,6 +65,7 @@ public static class GhApi
     {
         if (exitCode == 0) return ApiStatus.Ok;
         if (standardError.Contains("(HTTP 404)", StringComparison.Ordinal)) return ApiStatus.NotFound;
+        if (Core.RateLimit.Kind(standardError) != Core.RateLimitKind.None) return ApiStatus.Failed;
         if (standardError.Contains("(HTTP 403)", StringComparison.Ordinal) || standardError.Contains("(HTTP 422)", StringComparison.Ordinal)) return ApiStatus.NotAvailable;
         return ApiStatus.Failed;
     }

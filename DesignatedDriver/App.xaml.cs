@@ -26,6 +26,7 @@ public partial class App : Application
         }
 
         // --scan <folder or owner/name>: print the scan report and exit 0 (already set up), 1 (convertible) or 2 (not convertible).
+        // Each of the three switches below exits 4 when GitHub's rate limit refused a call (issue 152).
         int scanAt = Array.FindIndex(e.Args, a => a.Equals("--scan", StringComparison.OrdinalIgnoreCase));
         if (scanAt >= 0)
         {
@@ -33,7 +34,7 @@ public partial class App : Application
             AttachToConsole();
             // On the thread pool: awaiting on the dispatcher thread while blocking it would never come back.
             var target = scanAt + 1 < e.Args.Length ? e.Args[scanAt + 1] : "";
-            int code = Task.Run(() => ScanFromCommandLine(target)).GetAwaiter().GetResult();
+            int code = Task.Run(() => FromCommandLine(() => ScanFromCommandLine(target), Console.Error)).GetAwaiter().GetResult();
             Console.Out.Flush();
             Shutdown(code);
             return;
@@ -47,7 +48,7 @@ public partial class App : Application
             ShutdownMode = ShutdownMode.OnExplicitShutdown;
             AttachToConsole();
             var answersFile = setupAt + 1 < e.Args.Length ? e.Args[setupAt + 1] : "";
-            int code = Task.Run(() => SetupFromCommandLine(answersFile)).GetAwaiter().GetResult();
+            int code = Task.Run(() => FromCommandLine(() => SetupFromCommandLine(answersFile), Console.Error)).GetAwaiter().GetResult();
             Console.Out.Flush();
             Shutdown(code);
             return;
@@ -63,7 +64,7 @@ public partial class App : Application
             var folder = checkAt + 1 < e.Args.Length ? e.Args[checkAt + 1] : "";
             bool apply = e.Args.Contains("--apply", StringComparer.OrdinalIgnoreCase);
             bool all = e.Args.Contains("--all", StringComparer.OrdinalIgnoreCase);
-            int code = Task.Run(() => CheckFromCommandLine(folder, apply, all)).GetAwaiter().GetResult();
+            int code = Task.Run(() => FromCommandLine(() => CheckFromCommandLine(folder, apply, all), Console.Error)).GetAwaiter().GetResult();
             Console.Out.Flush();
             Shutdown(code);
             return;
@@ -75,6 +76,24 @@ public partial class App : Application
         var window = new MainWindow(workspace);
         MainWindow = window;
         window.Show();
+    }
+
+    /// <summary>The exit code of a switch that GitHub's rate limit stopped.</summary>
+    internal const int RateLimitExitCode = 4;
+
+    /// <summary>
+    /// Runs a switch's work. A call GitHub refused for a rate limit ends it with the limit's message on standard
+    /// error and <see cref="RateLimitExitCode"/>, in place of a report read from refused calls (issue 152). The
+    /// reset time isn't read here: the message says within the hour.
+    /// </summary>
+    internal static async Task<int> FromCommandLine(Func<Task<int>> work, TextWriter error)
+    {
+        try { return await work(); }
+        catch (CommandFailedException ex) when (RateLimit.Kind(ex.Message) is var limit && limit != RateLimitKind.None)
+        {
+            error.WriteLine(RateLimit.Message(limit, null));
+            return RateLimitExitCode;
+        }
     }
 
     /// <summary>The same scan the Scan screen runs, with every command echoed, for checking the tool from a terminal.</summary>
