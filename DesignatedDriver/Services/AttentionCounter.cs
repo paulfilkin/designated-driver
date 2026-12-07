@@ -47,19 +47,32 @@ public sealed class AttentionCounter(Workspace workspace)
     private async Task<int> SaveAndShareAsync(CancellationToken ct)
     {
         var status = await workspace.Git.StatusAsync(ct);
-        return Attention.SaveAndShare(status, await AheadWithoutUpstreamAsync(workspace.Git, status, Repo.DefaultBranch, ct));
+        // An upstream that is gone usually means the pull request was merged and its branch deleted: then only the
+        // commits made since count, so the pull request is read. Otherwise it isn't, to keep the pass cheap (issue 167).
+        int? sinceMerge = null;
+        if (status.UpstreamGone && status.Branch != Repo.DefaultBranch)
+        {
+            var work = await MergedBranchReader.WorkAsync(workspace.Git, await workspace.GitHub.LatestPullRequestForBranchAsync(status.Branch, ct), ct);
+            if (work.Work != MergedWork.None) sinceMerge = work.Since;
+        }
+        return Attention.SaveAndShare(status, await AheadWithoutUpstreamAsync(workspace.Git, status, Repo.DefaultBranch, ct), sinceMerge);
     }
 
-    /// <summary>A branch other than the default with no upstream yet: its commits that origin's default branch lacks. Nought otherwise.</summary>
+    /// <summary>
+    /// A branch other than the default with no upstream yet, or with one that is gone: its commits that origin's
+    /// default branch lacks. Nought otherwise.
+    /// </summary>
     public static async Task<int> AheadWithoutUpstreamAsync(GitService git, GitStatus status, string defaultBranch, CancellationToken ct)
-        => status.HasUpstream || status.IsDetached || status.Branch == defaultBranch ? 0 : (await git.AheadBehindAsync(defaultBranch, ct)).Ahead;
+        => status.HasLiveUpstream || status.IsDetached || status.Branch == defaultBranch ? 0 : (await git.AheadBehindAsync(defaultBranch, ct)).Ahead;
 
     /// <summary>Tidy up's merged branches and its branches behind main, as its two cards list them (issue 98).</summary>
     private async Task<int> TidyUpAsync(CancellationToken ct)
     {
         var status = await workspace.Git.StatusAsync(ct);
         var local = (await workspace.Git.LocalBranchesAsync(ct)).Where(b => b != Repo.DefaultBranch).ToList();
-        var merged = new HashSet<string>(await workspace.GitHub.MergedBranchesAsync(ct), StringComparer.Ordinal);
+        // Only the branches Tidy up ticks: a merged pull request's name on a branch with commits since isn't one (issue 167).
+        var mergedInfo = await MergedBranchReader.ReadAsync(workspace.Git, await workspace.GitHub.MyMergedPullRequestsAsync(ct), local, ct);
+        var merged = mergedInfo.Where(m => MergedBranch.Ticked(m.Value.State)).Select(m => m.Key).ToHashSet(StringComparer.Ordinal);
         var mine = await workspace.GitHub.MyPullRequestsAsync(ct);
         try { await workspace.Git.FetchAsync(ct); }
         catch (CommandFailedException) { }

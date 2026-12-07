@@ -23,11 +23,12 @@ public static class Attention
             && p.ReviewDecision.ToUpperInvariant() is not ("APPROVED" or "CHANGES_REQUESTED"));
 
     /// <summary>
-    /// Save and share: uncommitted files plus commits not yet pushed. A branch with no upstream yet has pushed none
-    /// of its own commits, so those ahead of main count instead.
+    /// Save and share: uncommitted files plus commits not yet pushed. A branch with no upstream yet, or one whose
+    /// upstream is gone, has pushed none of its own commits, so those ahead of main count instead. On a branch
+    /// whose pull request is merged, the commits made since count, whatever the upstream says (issue 167).
     /// </summary>
-    public static int SaveAndShare(GitStatus status, int aheadOfMainWithoutUpstream)
-        => status.Changes.Count + (status.HasUpstream ? status.AheadOfUpstream : Math.Max(0, aheadOfMainWithoutUpstream));
+    public static int SaveAndShare(GitStatus status, int aheadOfMainWithoutUpstream, int? sinceMerge = null)
+        => status.Changes.Count + (sinceMerge ?? (status.HasLiveUpstream ? status.AheadOfUpstream : Math.Max(0, aheadOfMainWithoutUpstream)));
 
     /// <summary>
     /// Tidy up: merged local branches other than the one checked out and the default branch, which its card ticks to

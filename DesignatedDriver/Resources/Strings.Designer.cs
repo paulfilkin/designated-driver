@@ -1474,11 +1474,17 @@ public static class Strings
     /// <summary>Sends your commits to GitHub</summary>
     public static string Save_PushHelp => Get("Save_PushHelp");
 
+    /// <summary>{0} commit(s) made since the merge are on this PC only.</summary>
+    public static string Save_PushMergedSince => Get("Save_PushMergedSince");
+
     /// <summary>No commits are waiting to be pushed.</summary>
     public static string Save_PushNoneWaiting => Get("Save_PushNoneWaiting");
 
     /// <summary>Push is off on {0}: {0} takes changes only through a pull request. Fix a problem moves ...</summary>
     public static string Save_PushOnMain => Get("Save_PushOnMain");
+
+    /// <summary>{0} is gone from GitHub, so nothing on this branch counts as pushed. Push sends the bra...</summary>
+    public static string Save_PushUpstreamGone => Get("Save_PushUpstreamGone");
 
     /// <summary>Everything is pushed; {0} is up to date.</summary>
     public static string Save_PushUpToDate => Get("Save_PushUpToDate");
@@ -3061,6 +3067,12 @@ public static class Strings
     /// <summary>merged</summary>
     public static string Tidy_Merged => Get("Tidy_Merged");
 
+    /// <summary>merged, changed since</summary>
+    public static string Tidy_MergedChanged => Get("Tidy_MergedChanged");
+
+    /// <summary>merged, {0} commit(s) since</summary>
+    public static string Tidy_MergedSince => Get("Tidy_MergedSince");
+
     /// <summary>Your open pull requests whose branch isn&apos;t in this clone:</summary>
     public static string Tidy_MissingHeading => Get("Tidy_MissingHeading");
 
@@ -3354,4 +3366,13 @@ public static class Strings
 
     /// <summary>Show only the issues whose last comment is by someone else. Issues with no comments are...</summary>
     public static string Triage_WaitingOnlyHelp => Get("Triage_WaitingOnlyHelp");
+
+    /// <summary>Go to Start work</summary>
+    public static string Work_GoToStartWork => Get("Work_GoToStartWork");
+
+    /// <summary>Pull request #{0} for this branch is merged, and nothing has been committed here since....</summary>
+    public static string Work_MergedNothing => Get("Work_MergedNothing");
+
+    /// <summary>Pull request #{0} for this branch is merged. {1} commit(s) made here since are not in i...</summary>
+    public static string Work_MergedSince => Get("Work_MergedSince");
 }

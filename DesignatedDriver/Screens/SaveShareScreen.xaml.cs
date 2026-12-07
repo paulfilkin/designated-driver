@@ -16,6 +16,11 @@ public partial class SaveShareScreen : ScreenBase
 {
     private GitStatus _status = new();
     private bool _mergeInProgress;
+    // The latest pull request for the branch, read when the screen fetches, and what it means for the branch as it
+    // stands now: merged, with or without commits made since (issue 167).
+    private GhPullRequest? _latestPullRequest;
+    private string _latestPullRequestBranch = "";
+    private MergedWorkInfo _merged = MergedWorkInfo.None;
 
     public SaveShareScreen(IShell shell) : base(shell)
     {
@@ -65,9 +70,27 @@ public partial class SaveShareScreen : ScreenBase
         FilesTitle.Text = _status.IsClean ? Strings.Save_ChangedFiles : string.Format(Strings.Save_ChangedFilesCount, _status.Changes.Count);
         ShowFiles();
 
-        // Push state: no upstream yet, or commits waiting.
-        if (!_status.HasUpstream)
+        // A merged pull request for this branch: read with the fetch, and weighed against the branch on every load,
+        // since a commit made here changes the count (issue 167).
+        if (onMain) { _latestPullRequest = null; _latestPullRequestBranch = ""; }
+        else if (!_skipFetch || _latestPullRequestBranch != _status.Branch)
+        {
+            _latestPullRequest = await Workspace.GitHub.LatestPullRequestForBranchAsync(_status.Branch, ct);
+            _latestPullRequestBranch = _status.Branch;
+        }
+        _merged = await MergedBranchReader.WorkAsync(Workspace.Git, _latestPullRequest, ct);
+        bool mergedHere = MergedBranch.HoldsPush(_merged.Work);
+        var mergedText = mergedHere ? MergedReason() : "";
+        PushMergedPanel.Visibility = mergedHere ? Visibility.Visible : Visibility.Collapsed;
+        PushMergedText.Text = mergedText;
+
+        // Push state: the pull request merged, no upstream yet or one that is gone, or commits waiting.
+        if (mergedHere)
+            PushStatusText.Text = _merged.Work == MergedWork.CommitsSince ? string.Format(Strings.Save_PushMergedSince, _merged.Since) : Strings.Save_PushNoneWaiting;
+        else if (!_status.HasUpstream)
             PushStatusText.Text = string.Format(Strings.Save_PushFirstTime, _status.Branch);
+        else if (_status.UpstreamGone)
+            PushStatusText.Text = string.Format(Strings.Save_PushUpstreamGone, _status.Upstream);
         else if (_status.AheadOfUpstream > 0)
             PushStatusText.Text = string.Format(Strings.Save_PushAhead, _status.AheadOfUpstream, _status.Upstream);
         else if (UpstreamSync.HoldsPush(_status.BehindUpstream))
@@ -75,7 +98,7 @@ public partial class SaveShareScreen : ScreenBase
             PushStatusText.Text = Strings.Save_PushNoneWaiting;
         else
             PushStatusText.Text = string.Format(Strings.Save_PushUpToDate, _status.Upstream);
-        PushButton.IsEnabled = SaveShareRules.CanPush(onMain, _status.HasUpstream, _status.AheadOfUpstream, _status.BehindUpstream);
+        PushButton.IsEnabled = SaveShareRules.CanPush(onMain, _status.HasUpstream, _status.UpstreamGone, _status.AheadOfUpstream, _status.BehindUpstream, _merged.Work);
         // On the default branch the card and the disabled button's help text both say why Push is off (issue 156).
         bool pushOnMain = SaveShareRules.ShowsPushOnMain(onMain, _status.AheadOfUpstream);
         var pushOnMainText = string.Format(Strings.Save_PushOnMain, Repo.DefaultBranch);
@@ -89,13 +112,26 @@ public partial class SaveShareScreen : ScreenBase
         PushBehindText.Text = behindText;
         PullButton.IsEnabled = SaveShareRules.CanPull(showsPull, _status.IsClean, Merging);
         AutomationProperties.SetHelpText(PullButton, !showsPull || PullButton.IsEnabled ? Strings.Save_PullHelp : PullOffReason());
-        AutomationProperties.SetHelpText(PushButton, pushOnMain ? pushOnMainText : showsPull ? behindText : Strings.Save_PushHelp);
+        AutomationProperties.SetHelpText(PushButton, mergedHere ? mergedText : pushOnMain ? pushOnMainText : showsPull ? behindText : Strings.Save_PushHelp);
         UpdateMessageChecks();
 
-        // The navigation's badge: uncommitted files plus commits not yet pushed (issue 114).
+        // The navigation's badge: uncommitted files plus commits not yet pushed (issue 114), which on a branch whose
+        // pull request is merged are the commits made since (issue 167).
         var ahead = await Services.AttentionCounter.AheadWithoutUpstreamAsync(Workspace.Git, _status, Repo.DefaultBranch, ct);
-        Shell.ShowCount(Screen.SaveAndShare, Attention.SaveAndShare(_status, ahead));
+        Shell.ShowCount(Screen.SaveAndShare, Attention.SaveAndShare(_status, ahead, mergedHere ? _merged.Since : null));
     }
+
+    /// <summary>
+    /// What the Push card says on a branch whose pull request is merged: with nothing committed since, that Tidy up
+    /// finishes; with commits since, that they aren't in it and where the next change starts (issue 167).
+    /// </summary>
+    private string MergedReason() => _merged.Work == MergedWork.CommitsSince
+        ? string.Format(Strings.Work_MergedSince, _merged.PullRequest, _merged.Since)
+        : string.Format(Strings.Work_MergedNothing, _merged.PullRequest, Repo.DefaultBranch);
+
+    private void OpenTidyUp_Click(object sender, RoutedEventArgs e) => Shell.Navigate(Screen.TidyUp);
+
+    private void OpenStartWork_Click(object sender, RoutedEventArgs e) => Shell.Navigate(Screen.StartWork);
 
     private void ShowFiles()
     {
@@ -289,7 +325,8 @@ public partial class SaveShareScreen : ScreenBase
 
     private void Push_Click(object sender, RoutedEventArgs e)
     {
-        bool first = !_status.HasUpstream;
+        // An upstream that is gone is pushed to again as a first push, which sets it up afresh (issue 167).
+        bool first = !_status.HasLiveUpstream;
         var message = first
             ? string.Format(Strings.Save_ConfirmPushFirst, _status.Branch)
             : string.Format(Strings.Save_ConfirmPush, _status.AheadOfUpstream, _status.Upstream);

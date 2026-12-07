@@ -47,6 +47,8 @@ public partial class SubmitScreen : ScreenBase
     }
 
     private void Refresh_Click(object sender, RoutedEventArgs e) => _ = Shell.RunRefreshAsync(RefreshAsync);
+    private void OpenTidyUp_Click(object sender, RoutedEventArgs e) => Shell.Navigate(Screen.TidyUp);
+    private void OpenStartWork_Click(object sender, RoutedEventArgs e) => Shell.Navigate(Screen.StartWork);
     private void OpenExisting_Click(object sender, RoutedEventArgs e) { if (_existing is not null) Shell.OpenUrl(_existing.Url); }
     private void CheckNow_Click(object sender, RoutedEventArgs e) { if (_existing is not null) _ = Shell.RunAsync(ct => ShowChecksAsync(_existing.Number, ct)); }
 
@@ -59,8 +61,24 @@ public partial class SubmitScreen : ScreenBase
         OnMainText.Text = string.Format(Strings.Submit_OnMain, Repo.DefaultBranch);
         BranchLine.Text = string.Format(Strings.Submit_FromBranch, _status.Branch, Repo.DefaultBranch);
 
-        // An open pull request for this branch means there is nothing to create, only checks to watch.
-        _existing = onMain ? null : await Workspace.GitHub.PullRequestForBranchAsync(_status.Branch, ct);
+        // An open pull request for this branch means there is nothing to create, only checks to watch. A merged one
+        // the branch still stands on means there is nothing to create either: a second pull request would submit
+        // the merged work again (issue 167).
+        var latest = onMain ? null : await Workspace.GitHub.LatestPullRequestForBranchAsync(_status.Branch, ct);
+        _existing = latest is not null && latest.State.Equals("OPEN", StringComparison.OrdinalIgnoreCase) ? latest : null;
+        var merged = _existing is null ? await MergedBranchReader.WorkAsync(Workspace.Git, latest, ct) : MergedWorkInfo.None;
+        bool mergedHere = MergedBranch.HoldsCreate(merged.Work);
+        MergedNotice.Visibility = mergedHere ? Visibility.Visible : Visibility.Collapsed;
+        if (mergedHere)
+        {
+            MergedText.Text = merged.Work == MergedWork.CommitsSince
+                ? string.Format(Strings.Work_MergedSince, merged.PullRequest, merged.Since)
+                : string.Format(Strings.Work_MergedNothing, merged.PullRequest, Repo.DefaultBranch);
+            ExistingNotice.Visibility = Visibility.Collapsed;
+            CreateCard.Visibility = Visibility.Collapsed;
+            ChecksCard.Visibility = Visibility.Collapsed;
+            return;
+        }
         if (_existing is not null)
         {
             ExistingText.Text = string.Format(Strings.Submit_Existing, _existing.Number, _existing.Title);
@@ -89,7 +107,8 @@ public partial class SubmitScreen : ScreenBase
         BodyBox.Text = PullRequestBody.Fill(PullRequestBody.LoadTemplate(Repo.Folder), number ?? 0);
 
         if (commits.Count == 0) PushNote.Text = Strings.Submit_NoCommits;
-        else if (!_status.HasUpstream) PushNote.Text = string.Format(Strings.Submit_WillPushFirst, _status.Branch);
+        // A branch whose copy on GitHub is gone is pushed again as a first push (issue 167).
+        else if (!_status.HasLiveUpstream) PushNote.Text = string.Format(Strings.Submit_WillPushFirst, _status.Branch);
         else if (_status.AheadOfUpstream > 0) PushNote.Text = string.Format(Strings.Submit_WillPushAhead, _status.AheadOfUpstream);
         else PushNote.Text = "";
         if (!_status.IsClean) PushNote.Text = (PushNote.Text + "\n" + string.Format(Strings.Submit_Uncommitted, _status.Changes.Count)).Trim();
@@ -186,7 +205,7 @@ public partial class SubmitScreen : ScreenBase
             return;
         }
 
-        bool needsPush = !_status.HasUpstream || _status.AheadOfUpstream > 0;
+        bool needsPush = !_status.HasLiveUpstream || _status.AheadOfUpstream > 0;
         var message = string.Format(Strings.Submit_Confirm, title, issueNumber, Repo.DefaultBranch) + (needsPush ? "\n\n" + string.Format(Strings.Submit_ConfirmPush, _status.Branch) : "");
         if (!Shell.Confirm(message, Strings.Submit_Create)) return;
 
@@ -194,14 +213,14 @@ public partial class SubmitScreen : ScreenBase
         {
             // The branch is counted against GitHub's copy as it is now: a push to a branch that has commits this one
             // lacks is refused by Git, and no pull request would open (issue 165).
-            if (needsPush && _status.HasUpstream)
+            if (needsPush && _status.HasLiveUpstream)
             {
                 await Workspace.Git.FetchAsync(ct);
                 var now = await Workspace.Git.StatusAsync(ct);
                 if (UpstreamSync.HoldsPush(now.BehindUpstream))
                     throw new InvalidOperationException(string.Format(Strings.Submit_BehindGitHub, now.BehindUpstream, now.Upstream));
             }
-            if (needsPush) await Workspace.Git.PushAsync(_status.Branch, !_status.HasUpstream, ct);
+            if (needsPush) await Workspace.Git.PushAsync(_status.Branch, !_status.HasLiveUpstream, ct);
             var (number, url) = await Workspace.GitHub.CreatePullRequestAsync(title, body, ct);
             Shell.Announce(string.Format(Strings.Submit_Created, number, url));
             // The pull request stays off the board and shows on its issue's card, whose card moves instead (issue 100).

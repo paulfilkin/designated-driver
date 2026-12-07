@@ -18,6 +18,13 @@ public sealed class GitStatus
     public string Upstream { get; set; } = "";
     public bool IsDetached => Branch == "(detached)";
     public bool HasUpstream => Upstream.Length > 0;
+    /// <summary>
+    /// The upstream is set but its branch is gone, as after a merge deleted it on GitHub and a prune: Git then prints
+    /// branch.upstream with no branch.ab line, so the counts below stay at nought and mean nothing (issue 167).
+    /// </summary>
+    public bool UpstreamGone { get; private set; }
+    /// <summary>An upstream that is there to count against and push to.</summary>
+    public bool HasLiveUpstream => HasUpstream && !UpstreamGone;
     public int AheadOfUpstream { get; set; }
     public int BehindUpstream { get; set; }
     public List<ChangedFile> Changes { get; } = [];
@@ -27,6 +34,7 @@ public sealed class GitStatus
     public static GitStatus Parse(string porcelainV2)
     {
         var status = new GitStatus();
+        bool counted = false;
         foreach (var raw in porcelainV2.Split('\n'))
         {
             var line = raw.TrimEnd('\r');
@@ -43,6 +51,7 @@ public sealed class GitStatus
             else if (line.StartsWith("# branch.ab ", StringComparison.Ordinal))
             {
                 // "# branch.ab +1 -2"
+                counted = true;
                 var parts = line["# branch.ab ".Length..].Split(' ', StringSplitOptions.RemoveEmptyEntries);
                 foreach (var p in parts)
                 {
@@ -82,6 +91,7 @@ public sealed class GitStatus
             }
             // "! " ignored files are not reported unless asked for.
         }
+        status.UpstreamGone = status.HasUpstream && !counted;
         return status;
     }
 }

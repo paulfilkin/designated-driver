@@ -94,6 +94,16 @@
                     <Button Content="{x:Static res:Strings.Save_OpenFixProblem}" Style="{StaticResource LinkButton}" HorizontalAlignment="Left" Margin="0,4,0,0" Click="OpenFixProblem_Click"
                             AutomationProperties.Name="{x:Static res:Strings.Save_OpenFixProblem}"/>
                 </StackPanel>
+                <!-- The branch's pull request is merged: Push is off, and the next steps are Tidy up and Start work (issue 167). -->
+                <StackPanel x:Name="PushMergedPanel" Margin="0,6,0,0" Visibility="Collapsed">
+                    <TextBlock x:Name="PushMergedText" Style="{StaticResource HelperText}" TextWrapping="Wrap"/>
+                    <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                        <Button Content="{x:Static res:Strings.StartWork_GoToTidyUp}" Style="{StaticResource LinkButton}" Click="OpenTidyUp_Click"
+                                AutomationProperties.Name="{x:Static res:Strings.StartWork_GoToTidyUp}"/>
+                        <Button Content="{x:Static res:Strings.Work_GoToStartWork}" Style="{StaticResource LinkButton}" Margin="14,0,0,0" Click="OpenStartWork_Click"
+                                AutomationProperties.Name="{x:Static res:Strings.Work_GoToStartWork}"/>
+                    </StackPanel>
+                </StackPanel>
                 <!-- GitHub's copy of the branch has commits this one lacks: Push is off until they are pulled (issue 165). -->
                 <StackPanel x:Name="PushBehindPanel" Margin="0,6,0,0" Visibility="Collapsed">
                     <TextBlock x:Name="PushBehindText" Style="{StaticResource HelperText}" TextWrapping="Wrap"/>

@@ -152,6 +152,43 @@ public sealed partial class GitService(ICommandRunner runner, Func<string> repos
         return r.StandardOutput.Split('\n').Select(l => l.Trim()).Where(l => l.Length > 0).ToList();
     }
 
+    /// <summary>Every local branch with the commit at its tip.</summary>
+    public async Task<Dictionary<string, string>> BranchTipsAsync(CancellationToken ct)
+    {
+        var r = await MustAsync(ct, "for-each-ref", "--format=%(refname:short)%09%(objectname)", "refs/heads").ConfigureAwait(false);
+        var tips = new Dictionary<string, string>(StringComparer.Ordinal);
+        foreach (var line in r.StandardOutput.Split('\n'))
+        {
+            var parts = line.Trim().Split('\t');
+            if (parts.Length == 2 && parts[0].Length > 0) tips[parts[0]] = parts[1];
+        }
+        return tips;
+    }
+
+    /// <summary>The commit a revision names, or empty when it can't be read.</summary>
+    public async Task<string> TipAsync(string revision, CancellationToken ct)
+    {
+        var r = await RunAsync(ct, "rev-parse", "--verify", "--quiet", revision).ConfigureAwait(false);
+        return r.Succeeded ? r.StandardOutput.Trim() : "";
+    }
+
+    /// <summary>
+    /// How many commits a revision has that a commit lacks, or null when the commit isn't in this clone to count
+    /// from. For a merged pull request's head, the commits made on its branch since (issue 167).
+    /// </summary>
+    public async Task<int?> CommitsSinceAsync(string commit, string revision, CancellationToken ct)
+    {
+        var r = await RunAsync(ct, "rev-list", "--count", $"{commit}..{revision}").ConfigureAwait(false);
+        return r.Succeeded && int.TryParse(r.StandardOutput.Trim(), out var n) ? n : null;
+    }
+
+    /// <summary>Whether a commit is in a revision's history; false too when the commit isn't in this clone.</summary>
+    public async Task<bool> IsAncestorAsync(string commit, string revision, CancellationToken ct)
+    {
+        var r = await RunAsync(ct, "merge-base", "--is-ancestor", commit, revision).ConfigureAwait(false);
+        return r.Succeeded;
+    }
+
     /// <summary>git branch -D: squash merging makes Git think the branch wasn't merged, so -d would refuse.</summary>
     public Task DeleteBranchAsync(string branch, CancellationToken ct) => MustAsync(ct, "branch", "-D", branch);
 
