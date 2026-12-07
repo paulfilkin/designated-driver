@@ -96,7 +96,7 @@ Set the board's workflows by hand, once per board, since GitHub's API can't.  **
 1. Set **Item added to project** to Issues only and Status: Backlog, and turn it on.
 2. Turn on **Auto-add to project** with the filter `is:issue is:open`.
 
-A board the repository already used before set-up keeps the columns it has.  Where it lacks Backlog or In review, Scan and Check offer to add them, as do the wizard's options, unticked: tick **Add Backlog and In review to board N** and they are added, with the columns it has keeping their names and order.  A board with both Ready and Todo gets no Backlog, since Todo is its backlog.
+A board the repository already used before set-up keeps the columns it has.  Where it lacks Backlog or In review, Scan and Check offer to add them, as do the wizard's options, unticked: tick **Add Backlog and In review to board N** and they are added, with the columns it has keeping their names and order.  A board with both Ready and Todo gets no Backlog, since Todo is its backlog.  To add the two columns yourself on GitHub instead, `Docs\Adding Backlog and In review by hand.md` gives every step.
 
 A new issue then waits in Backlog until someone has read it and moves it to Todo.  New issue on Start work puts the issues it creates in Backlog itself, and Submit moves an issue's card to In review when its pull request opens.
 
