@@ -15,6 +15,7 @@ namespace DesignatedDriver.Screens;
 public partial class SaveShareScreen : ScreenBase
 {
     private GitStatus _status = new();
+    private bool _mergeInProgress;
 
     public SaveShareScreen(IShell shell) : base(shell)
     {
@@ -27,6 +28,8 @@ public partial class SaveShareScreen : ScreenBase
     protected override async Task LoadAsync(CancellationToken ct)
     {
         _status = await Workspace.Git.StatusAsync(ct);
+        // A merge with every file resolved shows no conflict in the status, so Git is asked as well (issue 163).
+        _mergeInProgress = await Workspace.Git.IsMergeInProgressAsync(ct);
         SelfTestCommandText.Text = Repo.SelfTestCommand;
         // A repository with no self-test command has no card for it.
         SelfTestCard.Visibility = Repo.SelfTestCommand.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
@@ -186,9 +189,23 @@ public partial class SaveShareScreen : ScreenBase
             ChecksPanel.Children.Add(row);
         }
         bool onMain = _status.Branch == Repo.DefaultBranch;
-        CommitButton.IsEnabled = SaveShareRules.CanCommit(onMain, !_status.IsClean, CommitMessageChecks.IsAcceptable(summary, DetailBox.Text));
-        CommitOnMainPanel.Visibility = SaveShareRules.ShowsCommitOnMain(onMain, !_status.IsClean) ? Visibility.Visible : Visibility.Collapsed;
+        CommitButton.IsEnabled = SaveShareRules.CanCommit(onMain, Merging, !_status.IsClean, CommitMessageChecks.IsAcceptable(summary, DetailBox.Text));
+        CommitOnMainPanel.Visibility = SaveShareRules.ShowsCommitOnMain(onMain, Merging, !_status.IsClean) ? Visibility.Visible : Visibility.Collapsed;
         CommitOnMainText.Text = string.Format(Strings.Save_CommitOnMain, Repo.DefaultBranch);
+        // During a merge or with a file in conflict the card and the disabled button's help text both say why Commit is off (issue 163).
+        CommitMergingPanel.Visibility = Merging ? Visibility.Visible : Visibility.Collapsed;
+        CommitMergingText.Text = Merging ? MergingReason() : "";
+        AutomationProperties.SetHelpText(CommitButton, Merging ? MergingReason() : Strings.Save_CommitAllHelp);
+    }
+
+    /// <summary>A merge is in progress or a file is in conflict, so Commit is off and Fix a problem finishes it (issue 163).</summary>
+    private bool Merging => SaveShareRules.ShowsCommitMerging(_mergeInProgress, _status.HasConflicts);
+
+    /// <summary>Why Commit is off: the files in conflict, or with none left, the merge still to finish.</summary>
+    private string MergingReason()
+    {
+        int conflicted = _status.Changes.Count(c => c.IsConflict);
+        return conflicted > 0 ? string.Format(Strings.Save_CommitConflicts, conflicted) : Strings.Save_CommitMerging;
     }
 
     private void OpenFixProblem_Click(object sender, RoutedEventArgs e) => Shell.Navigate(Screen.FixProblem);
@@ -210,6 +227,11 @@ public partial class SaveShareScreen : ScreenBase
 
         _ = Shell.RunAsync(async ct =>
         {
+            // Read again before anything is staged: a merge started outside the tool since the screen loaded would
+            // be committed with its markers (issue 163). The reload turns Commit off and shows the line as well.
+            await RefreshAsync(ct);
+            if (Merging) throw new InvalidOperationException(MergingReason());
+
             await Workspace.Git.AddAllAsync(ct);
             await Workspace.Git.CommitAsync(CommitMessageChecks.Compose(summary, detail), ct);
             SummaryBox.Clear();
