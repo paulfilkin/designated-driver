@@ -2527,6 +2527,9 @@ public static class Strings
     /// <summary>The branch name should carry the issue number {0}.</summary>
     public static string StartWork_BranchWrongIssue => Get("StartWork_BranchWrongIssue");
 
+    /// <summary>Issue #{0}&apos;s card wasn&apos;t moved to {1}, because GitHub refused the move. Move it on the ...</summary>
+    public static string StartWork_CardRefused => Get("StartWork_CardRefused");
+
     /// <summary>This will: 1. switch to {0} and pull the latest code 2. assign issue #{1} to you 3. mov...</summary>
     public static string StartWork_Confirm => Get("StartWork_Confirm");
 

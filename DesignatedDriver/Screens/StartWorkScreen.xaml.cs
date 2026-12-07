@@ -500,21 +500,17 @@ public partial class StartWorkScreen : ScreenBase
             await git.PullAsync(ct);
             await gh.AssignToMeAsync(row.Issue.Number, ct);
 
-            if (row.ProjectItemId is not null)
-            {
-                var column = BoardColumns.InProgressFor(Repo.InProgressColumn);
-                if (!await gh.MoveCardAsync(row.Issue.Url, row.ProjectItemId, column, ct))
-                    Workspace.Runner.Note(string.Format(Strings.StartWork_NoInProgressColumn, column));
-            }
-            else if (_hasBoard)
-            {
-                Workspace.Runner.Note(string.Format(Strings.StartWork_IssueNotOnBoard, row.Issue.Number));
-            }
+            // A card that can't be moved, GitHub refusing the move included, is noted and doesn't stop the branch
+            // being made; the message at the end says so (issue 169).
+            var column = BoardColumns.InProgressFor(Repo.InProgressColumn);
+            var (move, error) = await gh.MoveCardForStartAsync(_hasBoard, row.Issue.Url, row.ProjectItemId, column, ct);
+            var cardNote = StartCard.Note(move, row.Issue.Number, column, error);
+            if (cardNote.Length > 0) Workspace.Runner.Note(cardNote);
 
             await git.CreateBranchAsync(branch, ct);
             Shell.Announce(string.Format(Strings.StartWork_Done, branch, row.Issue.Number));
             Invalidate();
-            Shell.ShowInfo(string.Format(Strings.StartWork_Done, branch, row.Issue.Number));
+            Shell.ShowInfo(StartCard.Done(branch, row.Issue.Number, cardNote));
             Shell.Navigate(Screen.SaveAndShare);
         });
     }

@@ -427,6 +427,40 @@ public static partial class SelfTestRunner
         try { noBoard.ProjectItemsAsync(CancellationToken.None).GetAwaiter().GetResult(); }
         catch (InvalidOperationException) { threw = true; }
         check(threw && recorder.Calls.Count == 0 && !noBoard.HasBoard, "Board commands refuse to run when no board is known");
+
+        // Start work's move reports what happened and never stops Start for a card (issue 169).
+        const string itemId = "PVTI_lADOAAAAAA4AAAAAzgAAAAY";
+        recorder.Calls.Clear();
+        var movedForStart = gh.MoveCardForStartAsync(true, issueUrl, itemId, ConventionBoard.InProgress, CancellationToken.None).GetAwaiter().GetResult();
+        var noColumn = olderGh.MoveCardForStartAsync(true, issueUrl, itemId, "Done by hand", CancellationToken.None).GetAwaiter().GetResult();
+        check(movedForStart == (CardMove.Moved, "") && noColumn == (CardMove.NoColumn, ""), "Start's card: a move that works is Moved, and a column the board hasn't got is NoColumn");
+        recorder.Calls.Clear();
+        var notOnBoard = gh.MoveCardForStartAsync(true, issueUrl, null, ConventionBoard.InProgress, CancellationToken.None).GetAwaiter().GetResult();
+        var boardless = noBoard.MoveCardForStartAsync(false, issueUrl, null, ConventionBoard.InProgress, CancellationToken.None).GetAwaiter().GetResult();
+        check(notOnBoard == (CardMove.NotOnBoard, "") && boardless == (CardMove.NoBoard, "") && recorder.Calls.Count == 0,
+            "Start's card: an issue that isn't on the board, or a repository with no board, runs nothing");
+        // GitHub refuses the move by URL and then the board reads behind the route by ids, as its secondary limit does.
+        var limited = new RecordingRunner { Respond = (exe, args) => args.Count > 0 && args[0] == "project" ? RecordingRunner.Fail(exe, args, "You have exceeded a secondary rate limit.") : null };
+        var limitedGh = GitHubFor(limited, SampleRepository("example-org", "example-app"), new BoardReference("example-org", 3));
+        (CardMove Move, string Error) refused = (CardMove.Moved, "");
+        bool startThrew = false;
+        try { refused = limitedGh.MoveCardForStartAsync(true, issueUrl, itemId, ConventionBoard.InProgress, CancellationToken.None).GetAwaiter().GetResult(); }
+        catch (CommandFailedException) { startThrew = true; }
+        check(!startThrew && refused.Move == CardMove.Refused && refused.Error.Length > 0 && limited.Calls.Count(c => c.Is("project", "item-edit")) == 1,
+            "Start's card: a move GitHub refuses is Refused with the command's error, and nothing is thrown");
+
+        check(StartCard.Note(CardMove.Moved, 6, "In Progress", "") == "" && StartCard.Note(CardMove.NoBoard, 6, "In Progress", "") == "",
+            "Start's card: nothing is said for a card that moved, or with no board");
+        check(StartCard.Note(CardMove.NoColumn, 6, "Doing", "") == string.Format(Resources.Strings.StartWork_NoInProgressColumn, "Doing")
+            && StartCard.Note(CardMove.NotOnBoard, 6, "Doing", "") == string.Format(Resources.Strings.StartWork_IssueNotOnBoard, 6),
+            "Start's card: a missing column and an issue that isn't on the board each give their reason");
+        var refusedNote = StartCard.Note(CardMove.Refused, 6, "In Progress", " gh: secondary rate limit \n");
+        check(refusedNote.Contains("#6", StringComparison.Ordinal) && refusedNote.Contains("In Progress", StringComparison.Ordinal) && refusedNote.EndsWith("gh: secondary rate limit", StringComparison.Ordinal)
+            && refusedNote.Contains("by hand", StringComparison.Ordinal),
+            "Start's card: a refused move names the issue, the column and GitHub's error, and says to move the card by hand");
+        var doneOnly = string.Format(Resources.Strings.StartWork_Done, "fix/6-login", 6);
+        check(StartCard.Done("fix/6-login", 6, "") == doneOnly && StartCard.Done("fix/6-login", 6, refusedNote) == doneOnly + "\n\n" + refusedNote,
+            "Start's card: the message at the end of Start carries the card's note when it wasn't moved, and nothing more when it was");
     }
 
     // 7. Command lines

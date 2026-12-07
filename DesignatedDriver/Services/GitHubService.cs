@@ -356,6 +356,23 @@ public sealed partial class GitHubService(ICommandRunner runner, Func<Repository
         => await MoveCardByUrlAsync(issueUrl, columnName, ct).ConfigureAwait(false)
             || await MoveCardAsync(itemId, columnName, ct).ConfigureAwait(false);
 
+    /// <summary>
+    /// Start work's move of the issue's card, reporting what happened in place of throwing (issue 169): a move that
+    /// GitHub refuses, as its secondary limit does after heavy board reads, mustn't stop the branch being made.
+    /// </summary>
+    public async Task<(CardMove Move, string Error)> MoveCardForStartAsync(bool hasBoard, string issueUrl, string? itemId, string columnName, CancellationToken ct)
+    {
+        if (itemId is null) return (hasBoard ? CardMove.NotOnBoard : CardMove.NoBoard, "");
+        try
+        {
+            return (await MoveCardAsync(issueUrl, itemId, columnName, ct).ConfigureAwait(false) ? CardMove.Moved : CardMove.NoColumn, "");
+        }
+        catch (CommandFailedException ex)
+        {
+            return (CardMove.Refused, ex.Message);
+        }
+    }
+
     /// <summary>An issue's URL on GitHub, for moving its card by URL.</summary>
     public static string IssueUrlOf(string ownerAndName, int number) => $"https://github.com/{ownerAndName}/issues/{number}";
 
