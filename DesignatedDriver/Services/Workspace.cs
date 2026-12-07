@@ -75,9 +75,6 @@ public sealed class Workspace
     /// <summary>The last Check of each repository this session, by owner and name, for Status and Repositories.</summary>
     public Dictionary<string, (DriftReport Report, DateTime When)> LastChecks { get; } = new(StringComparer.OrdinalIgnoreCase);
 
-    /// <summary>This repository's billable Actions minutes for the month, summed once per session from its runs.</summary>
-    public Dictionary<string, (int Minutes, int Runs, DateTime When)> ActionsMinutes { get; } = new(StringComparer.OrdinalIgnoreCase);
-
     /// <summary>The repositories starred on GitHub, read for the Repositories screen; null until read, or when the read failed.</summary>
     public HashSet<string>? Starred { get; private set; }
     /// <summary>Why the last read of the starred repositories failed; empty when it worked.</summary>

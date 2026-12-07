@@ -32,6 +32,8 @@ public sealed class AttentionCounter(Workspace workspace)
     private async Task<int> TriageAsync(CancellationToken ct)
     {
         var issues = await workspace.GitHub.OpenIssuesAsync(ct);
+        // With no open issues the list is empty, so the board and the mentions aren't read (issue 158).
+        if (!Triage.ReadsBoardAndMentions(issues.Count)) return 0;
         var columns = new Dictionary<int, string>();
         if (workspace.Board is not null)
         {

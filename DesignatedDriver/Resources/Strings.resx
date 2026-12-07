@@ -1193,10 +1193,10 @@ Fix the cause and press Retry. Steps already done are not repeated.</value></dat
   <data name="Status_DependabotOpen" xml:space="preserve"><value>{0} open alert(s), {1} high or critical.</value></data>
   <data name="Status_OpenAlerts" xml:space="preserve"><value>Open on GitHub</value></data>
   <data name="Status_Actions" xml:space="preserve"><value>Actions this month</value></data>
-  <data name="Status_ActionsAccount" xml:space="preserve"><value>{0} of {1} included minutes used across the account.</value></data>
-  <data name="Status_ActionsRepository" xml:space="preserve"><value>About {0} billable minute(s) in this repository's {1} run(s).</value></data>
-  <data name="Status_ActionsNeedsUserScope" xml:space="preserve"><value>The account-wide figure needs the user scope: {0}</value></data>
-  <data name="Status_ActionsFree" xml:space="preserve"><value>Public repository: Actions minutes are free here, so none are counted.</value></data>
+  <data name="Status_ActionsOnGitHub" xml:space="preserve"><value>GitHub shows the month's minutes on its billing page.</value></data>
+  <data name="Status_OpenBilling" xml:space="preserve"><value>Open billing on GitHub</value></data>
+  <data name="Status_OpenBillingHelp" xml:space="preserve"><value>Opens the billing page on GitHub, where the month's Actions usage is shown</value></data>
+  <data name="Status_ActionsFree" xml:space="preserve"><value>Public repository: Actions minutes are free here.</value></data>
   <data name="Status_AddMissing" xml:space="preserve"><value>Add missing issues</value></data>
   <data name="Status_AddMissingHelp" xml:space="preserve"><value>Put every open issue that isn't on the board onto it. Pull requests stay off the board and show on their issue's card. The board's Item added workflow gives each its column.</value></data>
   <data name="Status_AddMissingNone" xml:space="preserve"><value>Every open issue is already on the board.</value></data>

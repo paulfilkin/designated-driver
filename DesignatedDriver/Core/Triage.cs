@@ -30,6 +30,12 @@ public sealed record TriageRow(GhIssue Issue, string Column, TriageReason Reason
 public static partial class Triage
 {
     /// <summary>
+    /// Whether to read the board's items and the issues that mention the user (issue 158). Both only add reasons to
+    /// open issues, so with none open the list is empty without them, and the board read costs about 100 GraphQL points.
+    /// </summary>
+    public static bool ReadsBoardAndMentions(int openIssues) => openIssues > 0;
+
+    /// <summary>
     /// The issues waiting on triage. The backlog column is the profile's, else Backlog; the label matches without
     /// regard to case, and an empty one lists no issue by label. An issue given twice is kept once.
     /// </summary>

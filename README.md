@@ -66,7 +66,7 @@ A manifest in `.github` records what was set up, so Check knows what to compare,
 | Repositories | The repositories the app knows; filter by text or by your GitHub stars |
 | Scan | A read-only look at any folder or repository against the convention, ending with the next step |
 | Set up a repository | The wizard, for a new repository or an existing one |
-| Status | The tools, the repository, the branch, open pull requests and the files they share, issues, Dependabot alerts and Actions minutes |
+| Status | The tools, the repository, the branch, open pull requests and the files they share, issues, Dependabot alerts and a link to Actions usage |
 | Check | What has drifted from the convention; tick and apply |
 | Triage | The issues waiting on a decision, with their comments; reply, record the decision, make an issue ready |
 | Start work | Write a new issue or pick one from the board and read its comments, assign it to yourself, make the branch |

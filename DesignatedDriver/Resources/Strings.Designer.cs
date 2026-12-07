@@ -2548,17 +2548,11 @@ public static class Strings
     /// <summary>Actions this month</summary>
     public static string Status_Actions => Get("Status_Actions");
 
-    /// <summary>{0} of {1} included minutes used across the account.</summary>
-    public static string Status_ActionsAccount => Get("Status_ActionsAccount");
-
-    /// <summary>Public repository: Actions minutes are free here, so none are counted.</summary>
+    /// <summary>Public repository: Actions minutes are free here.</summary>
     public static string Status_ActionsFree => Get("Status_ActionsFree");
 
-    /// <summary>The account-wide figure needs the user scope: {0}</summary>
-    public static string Status_ActionsNeedsUserScope => Get("Status_ActionsNeedsUserScope");
-
-    /// <summary>About {0} billable minute(s) in this repository&apos;s {1} run(s).</summary>
-    public static string Status_ActionsRepository => Get("Status_ActionsRepository");
+    /// <summary>GitHub shows the month&apos;s minutes on its billing page.</summary>
+    public static string Status_ActionsOnGitHub => Get("Status_ActionsOnGitHub");
 
     /// <summary>Add missing issues</summary>
     public static string Status_AddMissing => Get("Status_AddMissing");
@@ -2703,6 +2697,12 @@ public static class Strings
 
     /// <summary>Open on GitHub</summary>
     public static string Status_OpenAlerts => Get("Status_OpenAlerts");
+
+    /// <summary>Open billing on GitHub</summary>
+    public static string Status_OpenBilling => Get("Status_OpenBilling");
+
+    /// <summary>Opens the billing page on GitHub, where the month&apos;s Actions usage is shown</summary>
+    public static string Status_OpenBillingHelp => Get("Status_OpenBillingHelp");
 
     /// <summary>Turn on Auto-add</summary>
     public static string Status_OpenBoardWorkflows => Get("Status_OpenBoardWorkflows");
