@@ -579,8 +579,10 @@ public static partial class SelfTestRunner
 
         recorder.Calls.Clear();
         gh.UpdateBranchAsync(34, CancellationToken.None).GetAwaiter().GetResult();
-        git.PullAsync(CancellationToken.None).GetAwaiter().GetResult();
-        check(recorder.Calls.Count == 2 && recorder.Calls[0].Executable == "gh" && recorder.Calls[0].Is("pr", "update-branch", "34") && recorder.Calls[1].Executable == "git" && recorder.Calls[1].Is("pull"), "Branch out of date: gh pr update-branch, then git pull");
+        git.PullBranchAsync("fix/7-dates", CancellationToken.None).GetAwaiter().GetResult();
+        check(recorder.Calls.Count == 3 && recorder.Calls[0].Executable == "gh" && recorder.Calls[0].Is("pr", "update-branch", "34")
+            && recorder.Calls[1].Executable == "git" && recorder.Calls[1].Arguments.SequenceEqual(["fetch"]) && recorder.Calls[2].Arguments.SequenceEqual(["merge", "origin/fix/7-dates"]),
+            "Branch out of date: gh pr update-branch, then git fetch and a merge of origin's copy of the branch, never git pull");
 
         recorder.Calls.Clear();
         git.MergeFromOriginAsync("main", CancellationToken.None).GetAwaiter().GetResult();

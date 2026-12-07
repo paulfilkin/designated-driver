@@ -394,17 +394,21 @@ public partial class FixProblemScreen : ScreenBase
             {
                 if (pr is not null)
                 {
+                    bool updatedOnGitHub = true;
                     try
                     {
                         await Workspace.GitHub.UpdateBranchAsync(pr.Number, ct);
-                        await Workspace.Git.PullAsync(ct);
                     }
                     catch (CommandFailedException ex) when (IsConflict(ex))
                     {
                         // GitHub can't bring main in when they conflict; merging here leaves the conflict for the Conflict card (issue 132).
+                        updatedOnGitHub = false;
                         await Workspace.Git.FetchAsync(ct);
                         await Workspace.Git.MergeFromOriginAsync(Repo.DefaultBranch, ct);
                     }
+                    // GitHub's updated branch comes in by a fetch and a merge, not by whatever git pull is set to do on
+                    // the machine (issue 176). A conflict with a commit GitHub lacks goes to the Conflict card, below.
+                    if (updatedOnGitHub) await Workspace.Git.PullBranchAsync(branch, ct);
                 }
                 else
                 {

@@ -311,7 +311,14 @@ public partial class TidyUpScreen : ScreenBase
             }
             else
             {
-                await Workspace.Git.PullAsync(ct);
+                // A fast-forward only, whatever the machine's pull settings (issue 176). Git refuses when a commit
+                // reached the local default branch after the count above: the reload shows the link to Fix a problem.
+                int refused = await Workspace.Git.PullDefaultBranchAsync(Repo.DefaultBranch, ct);
+                if (refused > 0)
+                {
+                    await RefreshAsync(ct);
+                    throw new InvalidOperationException(string.Format(Strings.Tidy_MainAhead, Repo.DefaultBranch, refused));
+                }
                 Shell.Announce(string.Format(Strings.Tidy_SwitchedAndPulled, Repo.DefaultBranch));
             }
             await RefreshAsync(ct);

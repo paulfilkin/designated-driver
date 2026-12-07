@@ -550,7 +550,7 @@ Go ahead?</value></data>
   <data name="Tidy_OnBranch" xml:space="preserve"><value>You are on {0}. Switching to {1} and pulling gets the merged result.</value></data>
   <data name="Tidy_Uncommitted" xml:space="preserve"><value>{0} file(s) are changed but not committed. Commit or discard them before switching.</value></data>
   <data name="Tidy_SwitchAndPull" xml:space="preserve"><value>Switch to main and pull</value></data>
-  <data name="Tidy_SwitchAndPullHelp" xml:space="preserve"><value>Runs git switch main, then git pull</value></data>
+  <data name="Tidy_SwitchAndPullHelp" xml:space="preserve"><value>Runs git switch main, then git pull --ff-only --no-rebase</value></data>
   <data name="Tidy_SwitchedAndPulled" xml:space="preserve"><value>On {0} with the latest code.</value></data>
   <data name="Tidy_MainAhead" xml:space="preserve"><value>Your local {0} has {1} commit(s) that GitHub doesn't have, so the pull is off: it could merge GitHub's {0} into them. Fix a problem moves them to a new branch, and {0} then matches GitHub again.</value></data>
   <data name="Tidy_MainAheadElsewhere" xml:space="preserve"><value>You are on {0}. Your local {1} has {2} commit(s) that GitHub doesn't have, so the button only switches to {1} and doesn't pull. Once there, Fix a problem moves them to a new branch.</value></data>
@@ -821,7 +821,7 @@ Your local {3} is then put back to match origin/{3}. Nothing on GitHub changes.<
   <data name="Fix_BehindNoPr" xml:space="preserve"><value>There is no pull request yet, so main is merged into the branch here.</value></data>
   <data name="Fix_BehindDirty" xml:space="preserve"><value>Commit or throw away the uncommitted changes first; an update over uncommitted changes can go wrong.</value></data>
   <data name="Fix_UpdateWithPr" xml:space="preserve"><value>Update on GitHub, then pull</value></data>
-  <data name="Fix_UpdateWithPrHelp" xml:space="preserve"><value>Runs gh pr update-branch, then git pull; if GitHub refuses for a conflict, git merge origin/main here</value></data>
+  <data name="Fix_UpdateWithPrHelp" xml:space="preserve"><value>Runs gh pr update-branch, then git fetch and git merge of GitHub's copy of the branch; if GitHub refuses for a conflict, git merge origin/main here</value></data>
   <data name="Fix_UpdateLocal" xml:space="preserve"><value>Merge main into the branch</value></data>
   <data name="Fix_UpdateLocalHelp" xml:space="preserve"><value>Runs git merge origin/main</value></data>
   <data name="Fix_ConfirmUpdate" xml:space="preserve"><value>Update {0} from origin/{1}?</value></data>
