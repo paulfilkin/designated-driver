@@ -217,6 +217,7 @@ The capital `-D` is needed because squash merging makes Git think the branch was
 | You want to throw away changes to a file | `git restore <file>`, or `git restore .` for everything.  This can't be undone. |
 | You want to undo your last commit (not yet pushed) but keep the changes | `git reset --soft HEAD~1` |
 | GitHub says your branch is out of date with `{{defaultBranch}}` | `gh pr update-branch`, then `git pull` on your branch. |
+| Git refuses your push because GitHub has commits you don't have | Your branch on GitHub moved without your copy: an update from `{{defaultBranch}}` on GitHub, someone else's push, or your own from another PC.  `git fetch`, then `git merge origin/feature/name`, then `git push`.  Designated Driver's Save and share counts those commits before you push and has **Pull from GitHub**. |
 | Updating brings a conflict | `git status` lists the files.  In each, keep the right lines and remove the `<<<<<<<`, `=======` and `>>>>>>>` markers.  Then `git add -A`, `git commit` and `git push`. |
 | The `pre-push` hook refuses your push | You are on `{{defaultBranch}}`.  Make a branch (first row) and push that. |
 | The `commit-msg` hook refuses your message | It says which rule was broken.  `git commit` again with a better message. |

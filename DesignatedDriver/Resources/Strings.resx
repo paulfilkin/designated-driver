@@ -456,6 +456,19 @@ Go ahead?</value></data>
   <data name="Save_ConfirmPushFirst" xml:space="preserve"><value>Push the branch {0} to GitHub for the first time?</value></data>
   <data name="Save_ConfirmPush" xml:space="preserve"><value>Push {0} commit(s) to {1}?</value></data>
   <data name="Save_Pushed" xml:space="preserve"><value>Pushed {0} to GitHub.</value></data>
+  <data name="Save_PushNoneWaiting" xml:space="preserve"><value>No commits are waiting to be pushed.</value></data>
+  <data name="Save_PushBehind" xml:space="preserve"><value>GitHub has {0} commit(s) on {1} that this branch doesn't have.</value></data>
+  <data name="Save_PushBehindWhy" xml:space="preserve"><value>Push is off until they are pulled: Git refuses a push to a branch whose copy on GitHub has commits you don't have here.</value></data>
+  <data name="Save_PushBehindRefused" xml:space="preserve"><value>GitHub has {0} commit(s) on {1} that this branch doesn't have, so nothing was pushed. Pull them first with Pull from GitHub.</value></data>
+  <data name="Save_PullButton" xml:space="preserve"><value>Pull from GitHub</value></data>
+  <data name="Save_PullHelp" xml:space="preserve"><value>Runs git fetch, then git merge of the branch's copy on GitHub</value></data>
+  <data name="Save_PullDirty" xml:space="preserve"><value>Commit your {0} changed file(s) first: the pull is off with uncommitted changes.</value></data>
+  <data name="Save_ConfirmPull" xml:space="preserve"><value>Merge {0} commit(s) from {1} into {2}?</value></data>
+  <data name="Save_ConfirmPullMerge" xml:space="preserve"><value>The branch has {0} commit(s) of its own that GitHub doesn't have, so this makes a merge commit.</value></data>
+  <data name="Save_Pulled" xml:space="preserve"><value>Pulled {0} commit(s) from GitHub into {1}.</value></data>
+  <data name="Save_PullNothing" xml:space="preserve"><value>Nothing to pull: {0} has everything GitHub has.</value></data>
+  <data name="Save_PullConflict" xml:space="preserve"><value>The pull stopped on a conflict. Fix a problem's Conflict card finishes it.</value></data>
+  <data name="Save_FetchFailed" xml:space="preserve"><value>Couldn't fetch, so what GitHub has on this branch may be out of date: {0}</value></data>
 
   <!-- Submit screen -->
   <data name="Submit_Title" xml:space="preserve"><value>Submit</value></data>
@@ -485,6 +498,7 @@ Go ahead?</value></data>
   <data name="Submit_CreateHelp" xml:space="preserve"><value>Pushes the branch if needed and opens the pull request on GitHub</value></data>
   <data name="Submit_Confirm" xml:space="preserve"><value>Open the pull request "{0}", closing issue #{1}, into {2}?</value></data>
   <data name="Submit_ConfirmPush" xml:space="preserve"><value>The branch {0} will be pushed first.</value></data>
+  <data name="Submit_BehindGitHub" xml:space="preserve"><value>GitHub has {0} commit(s) on {1} that this branch doesn't have, so nothing was pushed and no pull request was opened. Pull them first with Pull from GitHub on Save and share.</value></data>
   <data name="Submit_Created" xml:space="preserve"><value>Opened pull request #{0}: {1}</value></data>
   <data name="Submit_NoReviewColumn" xml:space="preserve"><value>The board has no {0} column, so the card wasn't moved to it.</value></data>
   <data name="Submit_ReviewMoveFailed" xml:space="preserve"><value>Issue #{0}'s card couldn't be moved to {1}: {2}</value></data>
@@ -532,6 +546,8 @@ Go ahead?</value></data>
   <data name="Tidy_UpdatedKeptBoth" xml:space="preserve"><value>{0}: {1} merged in and pushed. Both sides only added lines in {2}, so both were kept, {1}'s first.</value></data>
   <data name="Tidy_UpdateConflict" xml:space="preserve"><value>{0}: conflicts with {1}, so the merge was undone and the branch left as it was. Switch to it, update it from Submit and resolve the conflicts with Fix a problem.</value></data>
   <data name="Tidy_UpdateFailed" xml:space="preserve"><value>{0}: not updated: {1}</value></data>
+  <data name="Tidy_UpdateDiverged" xml:space="preserve"><value>{0}: left as it was. It has {1} commit(s) that GitHub doesn't have, and GitHub has {2} that it doesn't have. On that branch, Pull from GitHub on Save and share brings the two together.</value></data>
+  <data name="Tidy_UpdatePickedUp" xml:space="preserve"><value>{0} commit(s) were picked up from the branch's copy on GitHub first.</value></data>
   <data name="Tidy_UpdateDone" xml:space="preserve"><value>Updated {0} of {1} branch(es).</value></data>
   <data name="Tidy_UpdateFetchFailed" xml:space="preserve"><value>Couldn't fetch, so how far behind each branch is may be out of date: {0}</value></data>
   <data name="Tidy_BranchesCard" xml:space="preserve"><value>Local branches</value></data>
@@ -627,6 +643,8 @@ Go ahead?</value></data>
   <data name="Review_UpdateBranch" xml:space="preserve"><value>Update the branch from main</value></data>
   <data name="Review_UpdateBranchHelp" xml:space="preserve"><value>Runs gh pr update-branch, which pushes a merge commit to the branch as you; the checks run again afterwards</value></data>
   <data name="Review_DidUpdateBranch" xml:space="preserve"><value>Branch of #{0} updated from main; the checks run again.</value></data>
+  <data name="Review_DidUpdateBranchPulled" xml:space="preserve"><value>Branch of #{0} updated from main and pulled here; the checks run again.</value></data>
+  <data name="Review_DidUpdateBranchNotPulled" xml:space="preserve"><value>Branch of #{0} updated from main; the checks run again. It wasn't pulled here, where the branch has uncommitted changes or commits of its own: use Pull from GitHub on Save and share.</value></data>
   <data name="Review_ConfirmUpdateBranch" xml:space="preserve"><value>Update #{0}, {1}, from {2}? This pushes a merge commit to {3}'s branch {4} as you, so you become its last pusher.</value></data>
   <data name="Review_UpdateCostLastPush" xml:space="preserve"><value>Its rules need the last push approved by someone other than the person who pushed it, so you won't be able to approve this pull request afterwards; someone else will have to.</value></data>
   <data name="Review_UpdateCostDismiss" xml:space="preserve"><value>Its rules dismiss approvals when new commits are pushed, so an approval already given may be dismissed.</value></data>

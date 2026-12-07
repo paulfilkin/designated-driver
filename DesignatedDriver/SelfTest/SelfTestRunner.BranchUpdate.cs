@@ -58,12 +58,14 @@ public static partial class SelfTestRunner
         check(results.Select(r => r.Outcome).SequenceEqual([BranchUpdateOutcome.Updated, BranchUpdateOutcome.Conflict, BranchUpdateOutcome.Failed])
             && results[2].Message.Contains("non-fast-forward", StringComparison.Ordinal),
             "Update branches: each branch is reported as updated, in conflict or failed, and the others carry on");
+        // Each branch is counted against its own copy on GitHub first (issue 165); these three are level with theirs.
+        static string Count(string branch) => $"rev-list --left-right --count refs/heads/{branch}...refs/remotes/origin/{branch}";
         check(commands.SequenceEqual([
-                "switch feature/a", "merge origin/main", "push -u origin feature/a",
-                "switch feature/b", "merge origin/main", "rev-parse --quiet --verify MERGE_HEAD", "status --porcelain=v2 --branch", "merge --abort",
-                "switch feature/c", "merge origin/main", "push -u origin feature/c",
+                Count("feature/a"), "switch feature/a", "merge origin/main", "push -u origin feature/a",
+                Count("feature/b"), "switch feature/b", "merge origin/main", "rev-parse --quiet --verify MERGE_HEAD", "status --porcelain=v2 --branch", "merge --abort",
+                Count("feature/c"), "switch feature/c", "merge origin/main", "push -u origin feature/c",
                 "switch main"])
             && !commands.Any(c => c.Contains("rebase", StringComparison.Ordinal) || c.Contains("--force", StringComparison.Ordinal)),
-            "Update branches: switch, merge origin/main and push for each; a conflict is undone with merge --abort; it ends on main and never rebases or force-pushes");
+            "Update branches: count, switch, merge origin/main and push for each; a conflict is undone with merge --abort; it ends on main and never rebases or force-pushes");
     }
 }

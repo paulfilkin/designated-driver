@@ -192,6 +192,15 @@ public partial class SubmitScreen : ScreenBase
 
         _ = Shell.RunAsync(async ct =>
         {
+            // The branch is counted against GitHub's copy as it is now: a push to a branch that has commits this one
+            // lacks is refused by Git, and no pull request would open (issue 165).
+            if (needsPush && _status.HasUpstream)
+            {
+                await Workspace.Git.FetchAsync(ct);
+                var now = await Workspace.Git.StatusAsync(ct);
+                if (UpstreamSync.HoldsPush(now.BehindUpstream))
+                    throw new InvalidOperationException(string.Format(Strings.Submit_BehindGitHub, now.BehindUpstream, now.Upstream));
+            }
             if (needsPush) await Workspace.Git.PushAsync(_status.Branch, !_status.HasUpstream, ct);
             var (number, url) = await Workspace.GitHub.CreatePullRequestAsync(title, body, ct);
             Shell.Announce(string.Format(Strings.Submit_Created, number, url));

@@ -94,6 +94,12 @@
                     <Button Content="{x:Static res:Strings.Save_OpenFixProblem}" Style="{StaticResource LinkButton}" HorizontalAlignment="Left" Margin="0,4,0,0" Click="OpenFixProblem_Click"
                             AutomationProperties.Name="{x:Static res:Strings.Save_OpenFixProblem}"/>
                 </StackPanel>
+                <!-- GitHub's copy of the branch has commits this one lacks: Push is off until they are pulled (issue 165). -->
+                <StackPanel x:Name="PushBehindPanel" Margin="0,6,0,0" Visibility="Collapsed">
+                    <TextBlock x:Name="PushBehindText" Style="{StaticResource HelperText}" TextWrapping="Wrap"/>
+                    <Button x:Name="PullButton" Content="{x:Static res:Strings.Save_PullButton}" Style="{StaticResource SecondaryButton}" HorizontalAlignment="Left" Margin="0,6,0,0" Click="Pull_Click"
+                            AutomationProperties.Name="{x:Static res:Strings.Save_PullButton}" AutomationProperties.HelpText="{x:Static res:Strings.Save_PullHelp}"/>
+                </StackPanel>
             </StackPanel>
         </Border>
     </StackPanel>
