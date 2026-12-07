@@ -142,6 +142,7 @@ Designated Driver is at version 0.x and in daily use on its own repository, whic
 
 - [Getting started](Docs/Getting%20started.md): what you need, signing in, the first repository, the screens, the board, the switches.
 - [Working with Git](Docs/Working%20with%20Git.md): the commands for each step of a change, for someone new to Git, and how to work with several pull requests open at once.
+- [Adding Backlog and In review by hand](Docs/Adding%20Backlog%20and%20In%20review%20by%20hand.md): each step for adding the two columns to a board on GitHub's own pages, and setting its workflows.
 - [The design](Docs/Designated%20Driver%20TDD.md): the technical design, and what was built from it.
 - [Contributing](CONTRIBUTING.md): how changes get in.
 
