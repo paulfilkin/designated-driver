@@ -259,6 +259,13 @@ public sealed partial class GitService(ICommandRunner runner, Func<string> repos
         return r.Succeeded ? r.StandardOutput.Trim() : "";
     }
 
+    /// <summary>True when the last commit is a merge: it has a second parent (issue 172).</summary>
+    public async Task<bool> LastCommitIsMergeAsync(CancellationToken ct)
+    {
+        var r = await RunAsync(ct, "rev-parse", "--quiet", "--verify", "HEAD^2").ConfigureAwait(false);
+        return r.Succeeded;
+    }
+
     /// <summary>Throws the working-tree and staged changes to these tracked files away. Can't be undone.</summary>
     public async Task RestoreAsync(IReadOnlyList<string> paths, CancellationToken ct)
     {

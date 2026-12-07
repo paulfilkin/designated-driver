@@ -798,6 +798,7 @@ Your local {3} is then put back to match origin/{3}. Nothing on GitHub changes.<
   <data name="Fix_UndoLast" xml:space="preserve"><value>Last commit, not yet pushed: {0}</value></data>
   <data name="Fix_UndoPushed" xml:space="preserve"><value>The last commit, "{0}", is already on GitHub, so undoing it here would make the branch disagree with GitHub. Make a new commit that corrects it instead.</value></data>
   <data name="Fix_UndoNoCommits" xml:space="preserve"><value>There is no commit on this branch beyond {0}.</value></data>
+  <data name="Fix_UndoMergeCommit" xml:space="preserve"><value>The last commit, "{0}", is a merge. Undoing it would leave everything the merge brought in as uncommitted changes of your own, so it isn't offered.</value></data>
   <data name="Fix_UndoMerging" xml:space="preserve"><value>Finish or abandon the merge first.</value></data>
   <data name="Fix_Undo" xml:space="preserve"><value>Undo the last commit, keep the changes</value></data>
   <data name="Fix_UndoHelp" xml:space="preserve"><value>Runs git reset --soft HEAD~1</value></data>

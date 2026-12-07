@@ -48,6 +48,7 @@ public static partial class SelfTestRunner
             MergedBranchChecks(Check);
             StartNotesChecks(Check);
         SubmitWaitingChecks(Check);
+        UndoCommitChecks(Check);
             BranchUpdateChecks(Check);
             KeepBothChecks(Check);
             AfterMergeChecks(Check);
