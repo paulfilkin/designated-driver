@@ -108,7 +108,30 @@ public sealed partial class GitService(ICommandRunner runner, Func<string> repos
     /// </summary>
     public Task SwitchTrackingAsync(string branch, CancellationToken ct) => MustAsync(ct, "switch", "-c", branch, "--track", $"origin/{branch}");
 
-    public Task PullAsync(CancellationToken ct) => MustAsync(ct, "pull");
+    /// <summary>
+    /// Brings the checked-out default branch level with origin's by a fast-forward only (issue 176). Both switches
+    /// are given so that neither pull.ff nor pull.rebase on the machine changes what happens: never a merge commit,
+    /// never a rebase. Returns nought when the pull went through, or the count of commits the local branch has that
+    /// origin's lacks when Git refuses for them. Any other failure throws.
+    /// </summary>
+    public async Task<int> PullDefaultBranchAsync(string defaultBranch, CancellationToken ct)
+    {
+        var r = await RunAsync(ct, "pull", "--ff-only", "--no-rebase").ConfigureAwait(false);
+        if (r.Succeeded) return 0;
+        int ahead = await DefaultBranchAheadAsync(defaultBranch, ct).ConfigureAwait(false);
+        return ahead > 0 ? ahead : throw new CommandFailedException(r);
+    }
+
+    /// <summary>
+    /// Brings origin's copy of the checked-out branch in after GitHub has updated it (issue 176): a fetch, then a
+    /// merge of origin's copy. A fast-forward when the branch has no commits origin lacks, a merge commit otherwise;
+    /// never a rebase, whatever git pull is set to do on the machine.
+    /// </summary>
+    public async Task PullBranchAsync(string branch, CancellationToken ct)
+    {
+        await FetchAsync(ct).ConfigureAwait(false);
+        await MergeUpstreamAsync($"origin/{branch}", ct).ConfigureAwait(false);
+    }
 
     public Task CreateBranchAsync(string branch, CancellationToken ct) => MustAsync(ct, "switch", "-c", branch);
 

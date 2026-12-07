@@ -505,7 +505,10 @@ public partial class StartWorkScreen : ScreenBase
             if (LocalMain.HoldsStart(ahead)) throw new InvalidOperationException(string.Format(Strings.StartWork_StillAhead, Repo.DefaultBranch, ahead));
 
             await git.SwitchAsync(Repo.DefaultBranch, ct);
-            await git.PullAsync(ct);
+            // A fast-forward only, whatever the machine's pull settings (issue 176): never a merge or a rebase on
+            // the default branch. Git refuses when the branch has commits GitHub lacks, and nothing is started.
+            int refused = await git.PullDefaultBranchAsync(Repo.DefaultBranch, ct);
+            if (refused > 0) throw new InvalidOperationException(string.Format(Strings.StartWork_StillAhead, Repo.DefaultBranch, refused));
             await gh.AssignToMeAsync(row.Issue.Number, ct);
 
             // A card that can't be moved, GitHub refusing the move included, is noted and doesn't stop the branch

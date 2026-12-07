@@ -724,7 +724,7 @@ public static class Strings
     /// <summary>Update on GitHub, then pull</summary>
     public static string Fix_UpdateWithPr => Get("Fix_UpdateWithPr");
 
-    /// <summary>Runs gh pr update-branch, then git pull; if GitHub refuses for a conflict, git merge or...</summary>
+    /// <summary>Runs gh pr update-branch, then git fetch and git merge of GitHub&apos;s copy of the branch; ...</summary>
     public static string Fix_UpdateWithPrHelp => Get("Fix_UpdateWithPrHelp");
 
     /// <summary>No repository chosen</summary>
@@ -3196,7 +3196,7 @@ public static class Strings
     /// <summary>Switch to main and pull</summary>
     public static string Tidy_SwitchAndPull => Get("Tidy_SwitchAndPull");
 
-    /// <summary>Runs git switch main, then git pull</summary>
+    /// <summary>Runs git switch main, then git pull --ff-only --no-rebase</summary>
     public static string Tidy_SwitchAndPullHelp => Get("Tidy_SwitchAndPullHelp");
 
     /// <summary>On {0}.</summary>

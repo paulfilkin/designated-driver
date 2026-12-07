@@ -72,6 +72,29 @@ public static partial class SelfTestRunner
         check(git.UpstreamDistanceAsync("fix/8-new", CancellationToken.None).GetAwaiter().GetResult() is { Ahead: 0, Behind: 0 },
             "Branch and GitHub: a branch with no copy on GitHub counts as level");
 
+        // The default branch's pull (issue 176): the same on every machine, and a refusal told from any other failure.
+        recorder = new RecordingRunner();
+        git = new GitService(recorder, () => Path.GetTempPath());
+        int pulledMain = git.PullDefaultBranchAsync("main", CancellationToken.None).GetAwaiter().GetResult();
+        check(pulledMain == 0 && recorder.Calls.Count == 1 && recorder.Calls[0].Executable == "git" && recorder.Calls[0].Arguments.SequenceEqual(["pull", "--ff-only", "--no-rebase"]),
+            "Pull of main: git pull --ff-only --no-rebase, so neither pull.ff nor pull.rebase on the machine changes it");
+        recorder = new RecordingRunner { Respond = (exe, a) => a is ["pull", ..] ? RecordingRunner.Fail(exe, a, "fatal: Not possible to fast-forward, aborting.") : a is ["rev-list", ..] ? RecordingRunner.Ok(exe, a, "2\n") : null };
+        git = new GitService(recorder, () => Path.GetTempPath());
+        int refusedMain = git.PullDefaultBranchAsync("main", CancellationToken.None).GetAwaiter().GetResult();
+        check(refusedMain == 2 && recorder.Calls.Count == 2 && recorder.Calls[1].Arguments.SequenceEqual(["rev-list", "--count", "origin/main..refs/heads/main"])
+            && string.Format(Strings.Tidy_MainAhead, "main", refusedMain).Contains("Fix a problem", StringComparison.Ordinal) && string.Format(Strings.StartWork_StillAhead, "main", refusedMain).Contains("2 commit(s)", StringComparison.Ordinal),
+            "Pull of main: a refusal gives the count of commits local main has that GitHub lacks, for the sentence that names Fix a problem");
+        recorder = new RecordingRunner { Respond = (exe, a) => a is ["pull", ..] ? RecordingRunner.Fail(exe, a, "fatal: unable to access the remote") : a is ["rev-list", ..] ? RecordingRunner.Ok(exe, a, "0\n") : null };
+        git = new GitService(recorder, () => Path.GetTempPath());
+        string pullError = "";
+        try { git.PullDefaultBranchAsync("main", CancellationToken.None).GetAwaiter().GetResult(); }
+        catch (CommandFailedException ex) { pullError = ex.Message; }
+        check(pullError.Contains("unable to access the remote", StringComparison.Ordinal),
+            "Pull of main: any other failure is reported with Git's own text");
+        check(Strings.Tidy_SwitchAndPullHelp.Contains("git pull --ff-only --no-rebase", StringComparison.Ordinal)
+            && Strings.Fix_UpdateWithPrHelp.Contains("git fetch", StringComparison.Ordinal) && Strings.Fix_UpdateWithPrHelp.Contains("git merge", StringComparison.Ordinal) && !Strings.Fix_UpdateWithPrHelp.Contains("git pull", StringComparison.Ordinal),
+            "Pull: the buttons' help texts name the commands that run");
+
         // The updater: one branch behind its copy on GitHub, one diverged from it, one level with it.
         recorder = new RecordingRunner();
         recorder.Respond = (exe, a) =>
@@ -208,6 +231,36 @@ public static partial class SelfTestRunner
                 && Head("refs/heads/feature/3-pull") == Head("origin/feature/3-pull") && Contains("origin/feature/3-pull", "origin/main")
                 && File.ReadAllText(Path.Combine(work, "three.md")).Contains("More work.", StringComparison.Ordinal),
                 "Branch and GitHub, with real Git: the pull merges origin's commits into the branch with its own commit kept, and the push then goes through");
+
+            // The pulls with the clone set to rebase on a pull, and not to fast-forward (issue 176).
+            Must(work, "config", "pull.rebase", "true");
+            Must(work, "config", "pull.ff", "false");
+            Must(work, "switch", "--quiet", "main");
+            Must(other, "switch", "--quiet", "main");
+            Write(other, "doc.md", "Base.\n\nMore on main.\n\nAnd more.\n");
+            Must(other, "commit", "--quiet", "-am", "Still more on main"); Must(other, "push", "--quiet", "origin", "main");
+            int pulled = git.PullDefaultBranchAsync("main", CancellationToken.None).GetAwaiter().GetResult();
+            check(pulled == 0 && Head("refs/heads/main") == Head("origin/main") && File.ReadAllText(Path.Combine(work, "doc.md")).Contains("And more.", StringComparison.Ordinal),
+                "Pull of main, with real Git: a main that is only behind is fast-forwarded to origin's");
+
+            Write(work, "local.md", "Local.\n");
+            Must(work, "add", "local.md"); Must(work, "commit", "--quiet", "-m", "A commit on local main");
+            var localTip = Head("HEAD");
+            Write(other, "doc.md", "Base.\n\nMore on main.\n\nAnd more.\n\nYet more.\n");
+            Must(other, "commit", "--quiet", "-am", "Yet more on main"); Must(other, "push", "--quiet", "origin", "main");
+            int heldBack = git.PullDefaultBranchAsync("main", CancellationToken.None).GetAwaiter().GetResult();
+            var afterRefusal = git.StatusAsync(CancellationToken.None).GetAwaiter().GetResult();
+            check(heldBack == 1 &&Head("HEAD") == localTip && afterRefusal is { Branch: "main", IsClean: true, AheadOfUpstream: 1, BehindUpstream: 1 }
+                && !git.IsMergeInProgressAsync(CancellationToken.None).GetAwaiter().GetResult() && !Directory.Exists(Path.Combine(work, ".git", "rebase-merge")),
+                "Pull of main, with real Git: a main with a commit of its own is refused with that commit counted, and nothing is merged or rebased though the clone is set to rebase");
+
+            // The second branch still has its own commit and is behind origin's copy, as after gh pr update-branch.
+            Must(work, "switch", "--quiet", "feature/2-diverged");
+            git.PullBranchAsync("feature/2-diverged", CancellationToken.None).GetAwaiter().GetResult();
+            var afterBranchPull = git.StatusAsync(CancellationToken.None).GetAwaiter().GetResult();
+            check(Head("HEAD^1") == divergedBefore && Head("HEAD^2") == divergedOnOrigin && afterBranchPull is { IsClean: true, BehindUpstream: 0, AheadOfUpstream: 2 }
+                && File.ReadAllText(Path.Combine(work, "two.md")).Contains("More work.", StringComparison.Ordinal) && Contains("HEAD", "origin/main~2"),
+                "Pull of a branch, with real Git: origin's copy is merged in with the branch's own commit kept as it was, not rebased, though the clone is set to rebase");
         }
         finally
         {
