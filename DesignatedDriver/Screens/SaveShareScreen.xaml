@@ -66,6 +66,12 @@
                 <StackPanel x:Name="ChecksPanel" Margin="0,8,0,4" AutomationProperties.Name="{x:Static res:Strings.Save_MessageChecks}" AutomationProperties.LiveSetting="Polite"/>
                 <Button x:Name="CommitButton" Content="{x:Static res:Strings.Save_CommitAll}" Style="{StaticResource ModernButton}" HorizontalAlignment="Left" Margin="0,8,0,0" IsEnabled="False" Click="Commit_Click"
                         AutomationProperties.Name="{x:Static res:Strings.Save_CommitAll}" AutomationProperties.HelpText="{x:Static res:Strings.Save_CommitAllHelp}"/>
+                <!-- On the default branch Commit is off; this says why and links to Fix a problem's move (issue 155). -->
+                <StackPanel x:Name="CommitOnMainPanel" Margin="0,6,0,0" Visibility="Collapsed">
+                    <TextBlock x:Name="CommitOnMainText" Style="{StaticResource HelperText}" TextWrapping="Wrap"/>
+                    <Button Content="{x:Static res:Strings.Save_OpenFixProblem}" Style="{StaticResource LinkButton}" HorizontalAlignment="Left" Margin="0,4,0,0" Click="OpenFixProblem_Click"
+                            AutomationProperties.Name="{x:Static res:Strings.Save_OpenFixProblem}"/>
+                </StackPanel>
             </StackPanel>
         </Border>
 

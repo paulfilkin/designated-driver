@@ -1324,6 +1324,9 @@ public static class Strings
     /// <summary>A short summary in the imperative (&quot;Add&quot;, &quot;Fix&quot;, &quot;Update&quot;), then detail if it helps. Br...</summary>
     public static string Save_CommitIntro => Get("Save_CommitIntro");
 
+    /// <summary>Commit is off on {0}: commits go on a branch, and reach {0} through a pull request. Fix a p...</summary>
+    public static string Save_CommitOnMain => Get("Save_CommitOnMain");
+
     /// <summary>Committed: {0}</summary>
     public static string Save_Committed => Get("Save_Committed");
 
@@ -1395,6 +1398,9 @@ public static class Strings
 
     /// <summary>Show the diff for {0}</summary>
     public static string Save_OpenDiffFor => Get("Save_OpenDiffFor");
+
+    /// <summary>Move them in Fix a problem</summary>
+    public static string Save_OpenFixProblem => Get("Save_OpenFixProblem");
 
     /// <summary>Push</summary>
     public static string Save_Push => Get("Save_Push");
