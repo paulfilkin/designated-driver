@@ -444,6 +444,7 @@ Go ahead?</value></data>
   <data name="Save_PushUpToDate" xml:space="preserve"><value>Everything is pushed; {0} is up to date.</value></data>
   <data name="Save_PushButton" xml:space="preserve"><value>Push to GitHub</value></data>
   <data name="Save_PushHelp" xml:space="preserve"><value>Sends your commits to GitHub</value></data>
+  <data name="Save_PushOnMain" xml:space="preserve"><value>Push is off on {0}: {0} takes changes only through a pull request. Fix a problem moves these commits to a new branch, which you can push.</value></data>
   <data name="Save_ConfirmPushFirst" xml:space="preserve"><value>Push the branch {0} to GitHub for the first time?</value></data>
   <data name="Save_ConfirmPush" xml:space="preserve"><value>Push {0} commit(s) to {1}?</value></data>
   <data name="Save_Pushed" xml:space="preserve"><value>Pushed {0} to GitHub.</value></data>

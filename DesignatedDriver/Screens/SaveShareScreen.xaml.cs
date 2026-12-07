@@ -46,7 +46,13 @@ public partial class SaveShareScreen : ScreenBase
             PushStatusText.Text = string.Format(Strings.Save_PushAhead, _status.AheadOfUpstream, _status.Upstream);
         else
             PushStatusText.Text = string.Format(Strings.Save_PushUpToDate, _status.Upstream);
-        PushButton.IsEnabled = !onMain && (!_status.HasUpstream || _status.AheadOfUpstream > 0);
+        PushButton.IsEnabled = SaveShareRules.CanPush(onMain, _status.HasUpstream, _status.AheadOfUpstream);
+        // On the default branch the card and the disabled button's help text both say why Push is off (issue 156).
+        bool pushOnMain = SaveShareRules.ShowsPushOnMain(onMain, _status.AheadOfUpstream);
+        var pushOnMainText = string.Format(Strings.Save_PushOnMain, Repo.DefaultBranch);
+        PushOnMainPanel.Visibility = pushOnMain ? Visibility.Visible : Visibility.Collapsed;
+        PushOnMainText.Text = pushOnMainText;
+        AutomationProperties.SetHelpText(PushButton, pushOnMain ? pushOnMainText : Strings.Save_PushHelp);
         UpdateMessageChecks();
 
         // The navigation's badge: uncommitted files plus commits not yet pushed (issue 114).
