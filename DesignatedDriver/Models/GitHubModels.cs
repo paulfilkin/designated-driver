@@ -491,6 +491,9 @@ public sealed class GhProjectFieldOption
 {
     public string Id { get; set; } = "";
     public string Name { get; set; } = "";
+    /// <summary>GraphQL's colour name, such as GREEN, and the description; both empty from gh project field-list, which gives neither.</summary>
+    public string Color { get; set; } = "";
+    public string Description { get; set; } = "";
 }
 
 /// <summary>gh project view --format json, and one entry of gh project list or a repository's projectsV2.</summary>

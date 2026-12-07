@@ -67,6 +67,12 @@ public static partial class DriftRules
     /// <summary>The Check item that renames a manifest from before the rename. A manifest: key, so applying it runs the files step.</summary>
     public const string ManifestRenameKey = "manifest:rename";
 
+    /// <summary>The Check item that makes a board when no usable one is linked.</summary>
+    public const string BoardKey = "board";
+
+    /// <summary>The Check item that adds Backlog and In review to the board in use (issue 154). A board key, so applying it runs the board step.</summary>
+    public const string BoardColumnsKey = "board:columns";
+
     public static DriftReport Assess(DriftInput input)
     {
         var f = input.Facts;
@@ -108,7 +114,11 @@ public static partial class DriftRules
 
         // Board (section 3.3)
         if (f.RemoteFound && !f.LinkedBoards.Any(b => ConventionBoard.HasRequiredColumns(b.StatusOptions)))
-            Add("board", SetupStep.Board, DriftKind.Missing, Strings.Drift_Board);
+            Add(BoardKey, SetupStep.Board, DriftKind.Missing, Strings.Drift_Board);
+        // The board in use lacks Backlog or In review (issue 154). Unticked: the board is in use, so adding to it is the user's call.
+        if (f.RemoteFound && f.LinkedBoards.FirstOrDefault(b => ConventionBoard.HasRequiredColumns(b.StatusOptions)) is { } inUse
+            && ConventionBoard.ColumnsToAdd(inUse.StatusOptions) is { Count: > 0 } columns)
+            Add(BoardColumnsKey, SetupStep.Board, DriftKind.Missing, string.Format(Strings.Board_AddColumns, TextList.And(columns), inUse.Number), ticked: false);
         // Nothing puts new issues on the board (issues 67 and 100). A note, not an item to apply: Auto-add is turned on
         // on the board's Workflows page, which GitHub's API can't do.
         if (f.RemoteFound && f.BoardFeed is BoardFeedKind.None

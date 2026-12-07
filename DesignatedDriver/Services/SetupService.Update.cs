@@ -14,6 +14,8 @@ public sealed partial class SetupService
     private HashSet<string> _selectedFiles = new(StringComparer.OrdinalIgnoreCase);
     private Manifest? _existingManifest;
     private IReadOnlyList<string> _updateReasons = [];
+    /// <summary>In an update: Check's item for the board's columns was ticked, or the board itself is being made.</summary>
+    private bool _addBoardColumns;
 
     /// <summary>A plan for the ticked drift items of a repository that is already set up.</summary>
     public SetupPlan BuildUpdate(SetupAnswers answers, ScanFacts facts, DriftReport report, IEnumerable<string> selectedKeys)
@@ -26,6 +28,9 @@ public sealed partial class SetupService
             : report.Manifest.Board;
         _capabilities = facts.Capabilities ?? Capabilities.From(workspace.PlanName, !answers.IsPrivate, null);
         _update = true;
+        _linkedBoard = null;
+        _boardColumns = [];
+        _addBoardColumns = keys.Contains(DriftRules.BoardColumnsKey) || keys.Contains(DriftRules.BoardKey);
         _existingManifest = report.Manifest;
         _selectedFiles = keys.Where(k => k.StartsWith("file:", StringComparison.Ordinal)).Select(k => k["file:".Length..]).ToHashSet(StringComparer.OrdinalIgnoreCase);
         _updateReasons = report.Items.Where(i => keys.Contains(i.Key)).Select(i => i.Text).ToList();
@@ -37,7 +42,7 @@ public sealed partial class SetupService
         {
             SetupStep.Settings => Step(kind, Strings.Setup_Detail_Settings, CheckSettingsAsync, ApplySettingsAsync),
             SetupStep.Labels => Step(kind, string.Format(Strings.Setup_Detail_Labels, ConventionLabels.All.Count), CheckLabelsAsync, ApplyLabelsAsync),
-            SetupStep.Board => Step(kind, Strings.Setup_Detail_Board, CheckBoardAsync, ApplyBoardAsync),
+            SetupStep.Board => Step(kind, BoardDetail(), CheckBoardAsync, ApplyBoardAsync),
             SetupStep.Files => Step(kind, string.Format(Strings.Setup_Detail_FilesUpdate, _selectedFiles.Count), CheckFilesAsync, ApplyFilesAsync),
             SetupStep.Hooks => Step(kind, Strings.Setup_Detail_Hooks, CheckHooksAsync, ApplyHooksAsync),
             SetupStep.Security => Step(kind, Strings.Setup_Detail_Security, CheckSecurityAsync, ApplySecurityAsync),

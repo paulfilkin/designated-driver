@@ -75,7 +75,7 @@ What the repository already has is kept.  Its own issue forms stay, and the conv
 | Submit | Update the branch from main if it is behind, open the pull request from the template with its `Closes #n` line filled in, move the issue's card to the profile's In review column if it has one, watch the check, with a banner naming the checks still running |
 | Review | Approve, request changes, merge; needs write access, and merge with bypass needs admin.  Each asks first in a window that names the repository in large type; a merge also needs the repository's name typed, unless its Settings turn that off.  Merge with bypass is offered only where the repository's Settings allow it.  A merge re-reads the pull request first and stops if main has moved under it.  On someone else's pull request that is behind main, **Ask the author to update** posts a comment asking them to merge main in, and Update the branch from main asks first and says what pushing to their branch costs under its rules, such as not being able to approve it afterwards.  Picking another pull request while one loads shows the newest.  While its checks run, a banner names them with a moving progress bar, merge and merge with bypass wait, and Review looks again every 20 seconds until they finish.  Where the branch's rules require checks that GitHub hasn't started yet, the banner says so and merge with bypass waits for up to 10 minutes.  Each pull request names the other open ones that change the same files.  After a merge, a line names your other open pull requests, those changing the same files first, and **Bring main into these branches** updates them as Tidy up does |
 | Tidy up | Back to main, pull, bring main into your other open pull requests' branches that have fallen behind (merged in and pushed, never rebased; where both sides only added lines at the same place both are kept, main's first, and one with any other conflict is left as it was), switch to another local branch or fetch and check out the branch of one of your open pull requests that isn't in the clone, delete merged branches |
-| Fix a problem | The common situations, each with its commands, and the board's columns and workflows to set by hand.  On a conflict, a file where both sides only added lines at the same place offers **Keep both**, which puts main's lines first, then yours |
+| Fix a problem | The common situations, each with its commands, and the board's workflows to set by hand.  On a conflict, a file where both sides only added lines at the same place offers **Keep both**, which puts main's lines first, then yours |
 
 Nothing runs for a repository until you load it.  When the tool starts, or when you choose a repository in the header, a screen that needs a repository shows **Load owner/name** instead; press it and that screen loads, and from then on every screen of that repository loads as you open it, until you choose another.  Choosing another repository while a screen is loading stops the load, so you never wait for a repository you are leaving.  Repositories, Scan and Set up a repository need no repository and load as soon as you open them.
 
@@ -89,14 +89,14 @@ GitHub limits how much an account can ask of it.  When it refuses a request for 
 
 ## 5. The board
 
-Each repository gets its own project board, linked to it, with GitHub's own columns: Todo, In Progress and Done.  The tool leaves the columns as GitHub made them, since changing them through GitHub's API switches its built-in automations off; those do the moving: a linked pull request moves an issue to In Progress, a merge or a close moves it to Done.  Only issues go on the board; a pull request shows on its issue's card.
+Each repository gets its own project board, linked to it, with five columns: Backlog, Todo, In Progress, In review and Done.  Todo, In Progress and Done are GitHub's own.  Set-up adds Backlog and In review beside them and leaves GitHub's as they are, so its built-in automations go on doing the moving: a linked pull request moves an issue to In Progress, a merge or a close moves it to Done.  Only issues go on the board; a pull request shows on its issue's card.
 
-Add two columns by hand, and set the board's workflows, once per board.  **Set up the board's columns and workflows** on Fix a problem gives the steps in order, with links to the board's pages:
+Set the board's workflows by hand, once per board, since GitHub's API can't.  **Set up the board's workflows** on Fix a problem gives the steps in order, with a link to the board's Workflows page:
 
-1. In the board's settings, add **Backlog** to the Status field and drag it to the top, then add **In review** after In Progress.
-2. On the board's Workflows page, set **Item added to project** to Issues only and Status: Backlog, and turn it on.
-3. Turn on **Auto-add to project** with the filter `is:issue is:open`.
-4. In the repository's Settings, press **Read from GitHub** so the tool knows the new columns.
+1. Set **Item added to project** to Issues only and Status: Backlog, and turn it on.
+2. Turn on **Auto-add to project** with the filter `is:issue is:open`.
+
+A board the repository already used before set-up keeps the columns it has.  Where it lacks Backlog or In review, Scan and Check offer to add them, as do the wizard's options, unticked: tick **Add Backlog and In review to board N** and they are added, with the columns it has keeping their names and order.  A board with both Ready and Todo gets no Backlog, since Todo is its backlog.
 
 A new issue then waits in Backlog until someone has read it and moves it to Todo.  New issue on Start work puts the issues it creates in Backlog itself, and Submit moves an issue's card to In review when its pull request opens.
 

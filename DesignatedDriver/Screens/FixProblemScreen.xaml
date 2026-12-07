@@ -116,20 +116,16 @@
             </StackPanel>
         </Border>
 
-        <!-- 6. The board's columns and workflows, which GitHub's API can't set without switching the automations off (issue 100) -->
+        <!-- 6. The board's workflows, which GitHub's API can't set (issue 100); set-up and Check add the columns (issue 154) -->
         <Border x:Name="BoardSetupCard" Style="{StaticResource CardStyle}">
             <StackPanel>
                 <TextBlock Text="{x:Static res:Strings.Fix_BoardSetupTitle}" Style="{StaticResource CardTitle}"/>
                 <TextBlock Text="{x:Static res:Strings.Fix_BoardSetupIntro}" Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,0,0,8"/>
                 <TextBlock Text="{x:Static res:Strings.Fix_BoardStep1}" TextWrapping="Wrap" Margin="0,2,0,2"/>
-                <TextBlock Text="{x:Static res:Strings.Fix_BoardStep2}" TextWrapping="Wrap" Margin="0,2,0,2"/>
-                <TextBlock x:Name="BoardStep3Text" TextWrapping="Wrap" Margin="0,2,0,2"/>
-                <TextBlock Text="{x:Static res:Strings.Fix_BoardStep4}" TextWrapping="Wrap" Margin="0,2,0,2"/>
+                <TextBlock x:Name="BoardStep2Text" TextWrapping="Wrap" Margin="0,2,0,2"/>
                 <TextBlock x:Name="BoardSetupNote" Style="{StaticResource HelperText}" Margin="0,8,0,0" TextWrapping="Wrap" Visibility="Collapsed"/>
                 <StackPanel x:Name="BoardSetupButtons" Orientation="Horizontal" Margin="0,10,0,0">
-                    <Button Content="{x:Static res:Strings.Fix_OpenBoardSettings}" Style="{StaticResource SecondaryButton}" Click="OpenBoardSettings_Click"
-                            AutomationProperties.Name="{x:Static res:Strings.Fix_OpenBoardSettings}"/>
-                    <Button Content="{x:Static res:Strings.Fix_OpenBoardWorkflows}" Style="{StaticResource SecondaryButton}" Margin="8,0,0,0" Click="OpenBoardWorkflows_Click"
+                    <Button Content="{x:Static res:Strings.Fix_OpenBoardWorkflows}" Style="{StaticResource SecondaryButton}" Click="OpenBoardWorkflows_Click"
                             AutomationProperties.Name="{x:Static res:Strings.Fix_OpenBoardWorkflows}"/>
                 </StackPanel>
             </StackPanel>

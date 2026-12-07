@@ -292,6 +292,8 @@ public partial class NewRepositoryScreen : ScreenBase
             if (Directory.Exists(folder) && Directory.EnumerateFileSystemEntries(folder).Any()) { Shell.ShowError(string.Format(Strings.Setup_FolderNotEmpty, folder)); return; }
             if (await Workspace.GitHub.RepositoryDetailsAsync($"{owner}/{name}", ct) is { } taken) { Shell.ShowError(AlreadyTaken(taken, $"{owner}/{name}")); return; }
             _facts = null;
+            // A new repository has no board in use: the one set-up makes gets its columns without a box.
+            BoardColumnsSection.Visibility = Visibility.Collapsed;
         }
 
         if (_facts is not null)
@@ -396,6 +398,16 @@ public partial class NewRepositoryScreen : ScreenBase
             RemoveWorkflowsPanel.Children.Add(box);
         }
         RemoveWorkflowsSection.Visibility = RemoveWorkflowsPanel.Children.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+
+        // A board the repository already uses that lacks Backlog or In review: one box, unticked, to add them (issue 154).
+        // A tick is kept while the same columns are still missing; a board set-up makes gets them without a box.
+        var inUse = facts.LinkedBoards.FirstOrDefault(b => ConventionBoard.HasRequiredColumns(b.StatusOptions));
+        var missing = inUse is null ? [] : ConventionBoard.ColumnsToAdd(inUse.StatusOptions);
+        var offer = inUse is not null && missing.Count > 0 ? string.Format(Strings.Board_AddColumns, TextList.And(missing), inUse.Number) : "";
+        BoardColumnsBox.IsChecked = offer.Length > 0 && BoardColumnsBox.IsChecked == true && (BoardColumnsBox.Content as string) == offer;
+        BoardColumnsBox.Content = offer;
+        AutomationProperties.SetName(BoardColumnsBox, offer);
+        BoardColumnsSection.Visibility = offer.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
     }
 
     /// <summary>True while the release workflow is unticked because the last scan found releases made another way.</summary>
@@ -467,6 +479,7 @@ public partial class NewRepositoryScreen : ScreenBase
         BehindLimit = behindLimit,
         Checklist = ChecklistPanel.Children.OfType<CheckBox>().Where(c => c.IsChecked == true).Select(c => (string)c.Tag).ToList(),
         RemoveWorkflows = RemoveWorkflowsPanel.Children.OfType<CheckBox>().Where(c => c.IsChecked == true).Select(c => (string)c.Tag).ToList(),
+        AddBoardColumns = BoardColumnsSection.Visibility == Visibility.Visible && BoardColumnsBox.IsChecked == true,
         HasBoardToken = !string.IsNullOrEmpty(_setup.BoardToken),
         GitProtocol = SshOption.IsChecked == true ? RemoteUrl.Ssh : RemoteUrl.Https,
         SshHost = SshHostBox.Text.Trim().Length > 0 ? SshHostBox.Text.Trim() : "github.com",
@@ -576,8 +589,8 @@ public partial class NewRepositoryScreen : ScreenBase
                 ResultText.Text += "\n\n" + string.Format(Strings.Setup_DoneBoardNotFed, BoardFeed.AutoAddFilter);
                 ResultLinks.Children.Add(Link(Strings.Status_OpenBoardWorkflows, () => Shell.OpenUrl(workflowsUrl)));
             }
-            // GitHub's API can't add columns or set the board's workflows without switching its automations off, so
-            // the steps are done by hand, from Fix a problem (issue 100).
+            // Set-up adds the columns (issue 154); GitHub's API can't set the board's workflows, so those steps are
+            // done by hand, from Fix a problem (issue 100).
             if (_setup.Board is not null)
             {
                 ResultText.Text += "\n\n" + Strings.Setup_DoneBoardSteps;

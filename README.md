@@ -42,7 +42,7 @@ Designated Driver puts those controls in place and keeps them there.  Every chan
 | | |
 |---|---|
 | Labels | `bug`, `feature`, `docs`, `chore`, `question`, `good first issue`, `blocked` and `wontfix` |
-| A project board | GitHub's Todo, In Progress and Done columns, moved by GitHub's own automations, with Backlog and In review added by hand |
+| A project board | GitHub's Todo, In Progress and Done columns, moved by GitHub's own automations, with Backlog and In review added beside them |
 | Issue forms | Bug and feature, so every issue arrives with the facts it needs |
 | Pull request template | The `Closes #n` line and a checklist |
 | CI | Builds and tests every pull request as the required **Build and test** check |

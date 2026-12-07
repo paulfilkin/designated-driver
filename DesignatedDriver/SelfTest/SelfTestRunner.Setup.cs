@@ -168,6 +168,8 @@ public static partial class SelfTestRunner
         public string Folder { get; }
         public bool HasHistory { get; }
         public bool Created, Edited, LabelsDone, ProjectCreated, Linked, Committed, Pushed, MainOnRemote, HooksSet, AlertsOn, FixesOn, IssueCreated, PrCreated, SecretSet, FailLinkOnce;
+        /// <summary>True once Backlog and In review were added to the board's Status field (issue 154).</summary>
+        public bool ColumnsAdded;
         /// <summary>When set, GitHub answers for the name with this repository instead, as it does after a rename.</summary>
         public string MovedTo = "";
         /// <summary>When set, the pushed set-up branch has the suffix from before the rename.</summary>
@@ -239,7 +241,18 @@ public static partial class SelfTestRunner
             if (a[0] == "project" && a[1] == "list") return Ok(ProjectCreated ? "{\"projects\":[{\"number\":7,\"id\":\"PVT_7\",\"title\":\"example\",\"closed\":false,\"owner\":{\"login\":\"paulfilkin\"}}],\"totalCount\":1}" : "{\"projects\":[],\"totalCount\":0}");
             if (a[0] == "project" && a[1] == "create") { ProjectCreated = true; return Ok("{\"number\":7,\"id\":\"PVT_7\",\"title\":\"example\",\"url\":\"https://github.com/users/paulfilkin/projects/7\",\"owner\":{\"login\":\"paulfilkin\",\"type\":\"User\"}}"); }
             if (a[0] == "project" && a[1] == "link") { if (FailLinkOnce) { FailLinkOnce = false; return Fail("GraphQL: could not link the project"); } Linked = true; return null; }
-            if (a[0] == "project" && a[1] == "field-list") return Ok("{\"fields\":[{\"id\":\"PVTSSF_1\",\"name\":\"Status\",\"type\":\"ProjectV2SingleSelectField\",\"options\":[{\"id\":\"a\",\"name\":\"Todo\"},{\"id\":\"b\",\"name\":\"In Progress\"},{\"id\":\"c\",\"name\":\"Done\"}]}]}");
+            if (a[0] == "project" && a[1] == "field-list") return Ok("{\"fields\":[{\"id\":\"PVTSSF_1\",\"name\":\"Status\",\"type\":\"ProjectV2SingleSelectField\",\"options\":["
+                + (ColumnsAdded ? "{\"id\":\"d\",\"name\":\"Backlog\"}," : "") + "{\"id\":\"a\",\"name\":\"Todo\"},{\"id\":\"b\",\"name\":\"In Progress\"},"
+                + (ColumnsAdded ? "{\"id\":\"e\",\"name\":\"In review\"}," : "") + "{\"id\":\"c\",\"name\":\"Done\"}]}]}");
+            // The Status field as GraphQL gives it, and the write that adds the columns: the three ids come back unchanged.
+            if (a[0] == "api" && a[1] == "graphql" && a.Contains("field=Status"))
+                return Ok("{\"id\":\"PVTSSF_1\",\"options\":[{\"id\":\"a\",\"name\":\"Todo\",\"color\":\"GREEN\",\"description\":\"This item hasn't been started\"},"
+                    + "{\"id\":\"b\",\"name\":\"In Progress\",\"color\":\"YELLOW\",\"description\":\"This is actively being worked on\"},{\"id\":\"c\",\"name\":\"Done\",\"color\":\"PURPLE\",\"description\":\"This has been completed\"}]}");
+            if (a[0] == "api" && a[1] == "graphql" && a.Contains("--input"))
+            {
+                ColumnsAdded = true;
+                return Ok("[{\"id\":\"d\",\"name\":\"Backlog\"},{\"id\":\"a\",\"name\":\"Todo\"},{\"id\":\"b\",\"name\":\"In Progress\"},{\"id\":\"e\",\"name\":\"In review\"},{\"id\":\"c\",\"name\":\"Done\"}]");
+            }
             if (a[0] == "project" && a[1] == "view") return Ok("{\"id\":\"PVT_7\",\"number\":7,\"title\":\"example\",\"owner\":{\"login\":\"paulfilkin\"}}");
             if (a[0] == "project" && a[1] == "item-add") return Ok("{\"id\":\"PVTI_1\",\"title\":\"Set up\"}");
             if (a[0] == "secret" && a[1] == "list") return Ok(SecretSet ? "[{\"name\":\"PROJECT_TOKEN\"}]" : "[]");
@@ -292,6 +305,13 @@ public static partial class SelfTestRunner
             check(host.Runner.Calls.First(c => c.Is("commit")).FileContent?.StartsWith("Set up the repository to convention v1", StringComparison.Ordinal) == true, "Set-up: the commit message is the convention's");
             var saved = Settings.Parse(File.ReadAllText(settings.SavePath!));
             check(saved.Current == "paulfilkin/example" && saved.CurrentRepository is { BoardNumber: 7, BoardOwner: "paulfilkin" } r && r.Folder == folder && r.SelfTestCommand == answers.SelfTestCommand, "Set-up: the repository is in the tool's settings with its board and self-test command, and is current");
+            // The board set-up makes gets Backlog and In review, after it is linked, and the settings name them (issue 154).
+            int linkAt = IndexOf("gh project link 7"), readAt = lines.FindIndex(l => l.StartsWith("gh api graphql", StringComparison.Ordinal) && l.Contains("field=Status", StringComparison.Ordinal)), writeAt = IndexOf("gh api graphql --input -");
+            check(linkAt >= 0 && linkAt < readAt && readAt < writeAt && writeAt < IndexOf("gh secret set PROJECT_TOKEN") && host.Runner.Calls.Count(c => c.Arguments.Contains("--input")) == 1,
+                "Set-up: the new board's Status field is read and written once, after the board is linked and before the next step");
+            check(plan.Steps.First(s => s.Kind == SetupStep.Board).Message == string.Format(Resources.Strings.Setup_BoardIs, 7, "example", "Backlog, Todo, In Progress, In review and Done", "Todo", "In Progress")
+                && saved.CurrentRepository is { BacklogColumn: "Backlog", InReviewColumn: "In review" },
+                "Set-up: the board it makes has Backlog, Todo, In Progress, In review and Done, and the repository's settings name Backlog and In review");
 
             // Run again: everything is already done and nothing is written twice.
             int before = host.Runner.Calls.Count;
@@ -313,8 +333,28 @@ public static partial class SelfTestRunner
             int edits = host2.Runner.Calls.Count(c => c.Is("repo", "edit"));
             bool resumed = setup2.RunAsync(plan2, CancellationToken.None).GetAwaiter().GetResult();
             check(resumed && plan2.Succeeded && host2.Runner.Calls.Count(c => c.Is("repo", "edit")) == edits && host2.Runner.Calls.Count(c => c.Is("project", "create")) == 1, "Set-up: the rerun resumes at the board step; settings aren't edited again and the project isn't created twice");
-            check(plan2.Steps.First(s => s.Kind == SetupStep.Board).Message == string.Format(Resources.Strings.Setup_BoardIs, 7, "example", "Todo, In Progress and Done", "Todo", "In Progress"),
+            check(plan2.Steps.First(s => s.Kind == SetupStep.Board).Message == string.Format(Resources.Strings.Setup_BoardIs, 7, "example", "Backlog, Todo, In Progress, In review and Done", "Todo", "In Progress"),
                 "Set-up: the board step names the board's own columns and the ones used for picking up and doing work");
+
+            // A board the repository already uses is left as it is unless adding the columns was ticked (issue 154).
+            var inUse = new ScanFacts { OwnerAndName = "paulfilkin/example", LinkedBoards = [new ScanBoard(7, "example", "", ["Todo", "In Progress", "Done"])] };
+            var hostUsed = new FakeHost(Path.Combine(root, "used", "example"), hasHistory: false) { ProjectCreated = true, Linked = true };
+            var setupUsed = new SetupService(new Workspace(new Settings { SavePath = Path.Combine(root, "settings-used.json") }, hostUsed.Runner));
+            var answersUsed = DotNetAnswers();
+            answersUsed.ParentFolder = Path.Combine(root, "used");
+            var planUsed = setupUsed.Build(answersUsed, inUse);
+            bool okUsed = setupUsed.RunAsync(planUsed, CancellationToken.None).GetAwaiter().GetResult();
+            check(okUsed && !hostUsed.ColumnsAdded && planUsed.Steps.First(s => s.Kind == SetupStep.Board) is { State: StepState.AlreadyDone, Detail: var plain } && plain == Resources.Strings.Setup_Detail_Board
+                && !hostUsed.Runner.Calls.Any(c => c.Is("api", "graphql", "--input")),
+                okUsed ? "Set-up: a board already in use keeps its columns when adding them isn't ticked" : $"Set-up on a board in use failed at {planUsed.FailedStep?.Title}: {planUsed.FailedStep?.Message}");
+            answersUsed.AddBoardColumns = true;
+            var planTicked = setupUsed.Build(answersUsed, inUse);
+            bool okTicked = setupUsed.RunAsync(planTicked, CancellationToken.None).GetAwaiter().GetResult();
+            check(okTicked && hostUsed.ColumnsAdded && planTicked.Steps.First(s => s.Kind == SetupStep.Board) is { State: StepState.Applied } tickedStep
+                && tickedStep.Detail == string.Format(Resources.Strings.Setup_Detail_BoardColumns, "Backlog and In review", 7)
+                && !hostUsed.Runner.Calls.Any(c => c.Is("project", "create") || c.Is("project", "link"))
+                && Settings.Parse(File.ReadAllText(Path.Combine(root, "settings-used.json"))).CurrentRepository is { BacklogColumn: "Backlog", InReviewColumn: "In review" },
+                okTicked ? "Set-up: ticked, the columns are added to the board in use, no board is made, and the settings name them" : $"Set-up with the columns ticked failed at {planTicked.FailedStep?.Title}: {planTicked.FailedStep?.Message}");
 
             // An existing folder with history: issue, chore branch, pull request, existing files kept.
             var folder3 = Path.Combine(root, "history");
