@@ -3118,6 +3118,9 @@ public static class Strings
     /// <summary>Delete {0} local branch(es)? This can&apos;t be undone for work that was never pushed or mer...</summary>
     public static string Tidy_ConfirmDelete => Get("Tidy_ConfirmDelete");
 
+    /// <summary>These worktrees are removed first, with git worktree remove: {0}</summary>
+    public static string Tidy_ConfirmDeleteWorktrees => Get("Tidy_ConfirmDeleteWorktrees");
+
     /// <summary>Merge {0} into these branches and push each one? You end on {0}. {1}</summary>
     public static string Tidy_ConfirmUpdate => Get("Tidy_ConfirmUpdate");
 
@@ -3130,7 +3133,16 @@ public static class Strings
     /// <summary>Deleted {0} local branch(es) and pruned.</summary>
     public static string Tidy_Deleted => Get("Tidy_Deleted");
 
-    /// <summary>Deletes the ticked local branches with git branch -D, then prunes</summary>
+    /// <summary>Deleted {0} of {1} local branch(es) and pruned.</summary>
+    public static string Tidy_DeletedSome => Get("Tidy_DeletedSome");
+
+    /// <summary>Deleted {0} local branch(es), removed {1} worktree(s) and pruned.</summary>
+    public static string Tidy_DeletedWorktrees => Get("Tidy_DeletedWorktrees");
+
+    /// <summary>{0} wasn&apos;t deleted: {1}</summary>
+    public static string Tidy_DeleteFailed => Get("Tidy_DeleteFailed");
+
+    /// <summary>Deletes the ticked local branches with git branch -D, first removing the worktree of an...</summary>
     public static string Tidy_DeleteHelp => Get("Tidy_DeleteHelp");
 
     /// <summary>Delete the ticked branches</summary>
@@ -3303,6 +3315,27 @@ public static class Strings
 
     /// <summary>Deletion uses git branch -D: squash merging makes Git think the branch wasn&apos;t merged, s...</summary>
     public static string Tidy_WhyForce => Get("Tidy_WhyForce");
+
+    /// <summary>Its worktree, {0}, has {1} file(s) changed or not yet added, so the branch can&apos;t be del...</summary>
+    public static string Tidy_WorktreeChanges => Get("Tidy_WorktreeChanges");
+
+    /// <summary>{0} was checked out in a worktree at {1}, which no longer exists. Deleting the branch c...</summary>
+    public static string Tidy_WorktreeGone => Get("Tidy_WorktreeGone");
+
+    /// <summary>Its worktree, {0}, is a link to another folder, so the branch can&apos;t be deleted here.</summary>
+    public static string Tidy_WorktreeLink => Get("Tidy_WorktreeLink");
+
+    /// <summary>Its worktree, {0}, is locked, so the branch can&apos;t be deleted here.</summary>
+    public static string Tidy_WorktreeLocked => Get("Tidy_WorktreeLocked");
+
+    /// <summary>That is the repository&apos;s main folder, {0}, so the branch can&apos;t be deleted here.</summary>
+    public static string Tidy_WorktreeMain => Get("Tidy_WorktreeMain");
+
+    /// <summary>Its worktree is {0}. Deleting the branch removes that worktree first.</summary>
+    public static string Tidy_WorktreeRemoves => Get("Tidy_WorktreeRemoves");
+
+    /// <summary>Its worktree, {0}, couldn&apos;t be read, so the branch can&apos;t be deleted here.</summary>
+    public static string Tidy_WorktreeUnread => Get("Tidy_WorktreeUnread");
 
     /// <summary>Starts with ghp_. It is not written to settings or shown in the activity panel.</summary>
     public static string Token_Help => Get("Token_Help");

@@ -51,6 +51,7 @@ public static partial class SelfTestRunner
         UndoCommitChecks(Check);
         NextStepChecks(Check);
             BranchUpdateChecks(Check);
+            WorktreeChecks(Check);
             KeepBothChecks(Check);
             AfterMergeChecks(Check);
             SharedFilesChecks(Check);

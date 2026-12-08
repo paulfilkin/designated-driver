@@ -11,13 +11,15 @@ namespace DesignatedDriver.Screens;
 
 /// <summary>
 /// Screen 6: back to main and pull, bring main into your other open pull requests' branches (issue 98), switch to a
-/// branch that already exists (issue 166), delete local branches whose pull requests are merged, prune.
+/// branch that already exists (issue 166), delete local branches whose pull requests are merged, removing the worktree
+/// of one checked out in another worktree first (issue 206), prune.
 /// </summary>
 public partial class TidyUpScreen : ScreenBase
 {
     private GitStatus _status = new();
     private readonly List<CheckBox> _branchBoxes = [];
     private readonly List<CheckBox> _updateBoxes = [];
+    private Dictionary<string, WorktreeState> _worktrees = new(StringComparer.Ordinal);
 
     public TidyUpScreen(IShell shell) : base(shell)
     {
@@ -68,10 +70,15 @@ public partial class TidyUpScreen : ScreenBase
         var open = new HashSet<string>(mine.Select(p => p.HeadRefName), StringComparer.Ordinal);
 
         // Branches checked out in another worktree: they can't be updated here, or switched to (issues 98 and 166).
-        var elsewhere = BranchUpdate.OtherWorktreeBranches(await Workspace.Git.WorktreeListAsync(ct), Repo.Folder);
+        // Delete removes the worktree first when it can; one it can't is held back, unticked (issue 206).
+        var worktrees = await new BranchDeleter(Workspace.Git).ReadAsync(Repo.Folder, ct);
+        _worktrees = worktrees;
+        var elsewhere = worktrees.Keys.ToHashSet(StringComparer.Ordinal);
+        var held = worktrees.Where(w => w.Value.Hold != WorktreeHold.None).Select(w => w.Key).ToHashSet(StringComparer.Ordinal);
         var behindRows = await ShowBranchUpdatesAsync(mine, local, elsewhere, ct);
-        // The navigation's badge: merged branches to delete plus branches behind main (issue 114).
-        int toTidy = Attention.TidyUp(local, merged, _status.Branch, Repo.DefaultBranch, behindRows);
+        // The navigation's badge: merged branches to delete plus branches behind main (issue 114). A merged branch
+        // held by its worktree can't be deleted here, so it isn't counted.
+        int toTidy = Attention.TidyUp(local, merged.Except(held).ToHashSet(StringComparer.Ordinal), _status.Branch, Repo.DefaultBranch, behindRows);
         Shell.ShowCount(Screen.TidyUp, toTidy);
         // On main, pulled, with nothing to delete or update: a link to Start work, the step that follows (issue 173).
         var next = NextStep.TidyUpDone(onMain, _status.BehindUpstream, mainAhead, _status.IsClean, toTidy) ? NextStep.After(WorkflowStep.TidiedUp, Workspace.Role) : null;
@@ -84,6 +91,8 @@ public partial class TidyUpScreen : ScreenBase
         {
             bool isMerged = merged.Contains(branch);
             bool isCurrent = branch == _status.Branch;
+            bool isHeld = held.Contains(branch);
+            var worktreeNote = worktrees.TryGetValue(branch, out var wt) ? Worktrees.Note(wt.Worktree, wt.Hold, wt.Changes) : "";
             var row = new Grid { Margin = new Thickness(0, 2, 0, 2) };
             row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
             row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
@@ -111,11 +120,12 @@ public partial class TidyUpScreen : ScreenBase
             var box = new CheckBox
             {
                 Content = new TextBlock { Text = branch, Style = (Style)FindResource("MonoText") },
-                IsChecked = isMerged && !isCurrent,
-                IsEnabled = !isCurrent,
+                IsChecked = isMerged && !isCurrent && !isHeld,
+                IsEnabled = !isCurrent && !isHeld,
                 Tag = branch,
             };
             AutomationProperties.SetName(box, string.Format(Strings.Tidy_DeleteBranchName, branch));
+            if (worktreeNote.Length > 0) AutomationProperties.SetHelpText(box, worktreeNote);
             box.Checked += (_, _) => UpdateDeleteButton();
             box.Unchecked += (_, _) => UpdateDeleteButton();
 
@@ -127,9 +137,10 @@ public partial class TidyUpScreen : ScreenBase
             Grid.SetColumn(tag, 2);
             row.Children.Add(box); row.Children.Add(tag);
             BranchesPanel.Children.Add(row);
-            // A branch in another worktree keeps its link off whatever is committed, so the row says why.
+            // A branch in another worktree keeps its link off whatever is committed, so the row says why, names the
+            // worktree's folder, and says whether Delete removes it or why it can't (issue 206).
             if (block == BranchSwitchBlock.InOtherWorktree)
-                BranchesPanel.Children.Add(new TextBlock { Text = string.Format(Strings.Tidy_SwitchInWorktree, branch), Style = (Style)FindResource("HelperText"), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(24, 0, 0, 4) });
+                BranchesPanel.Children.Add(new TextBlock { Text = worktreeNote.Length > 0 ? worktreeNote : string.Format(Strings.Tidy_SwitchInWorktree, branch), Style = (Style)FindResource("HelperText"), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(24, 0, 0, 4) });
             _branchBoxes.Add(box);
         }
         NoBranchesText.Visibility = local.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
@@ -332,14 +343,24 @@ public partial class TidyUpScreen : ScreenBase
         var branches = Ticked.ToList();
         if (branches.Count == 0) return;
         var message = string.Format(Strings.Tidy_ConfirmDelete, branches.Count, string.Join("\n", branches));
+        // The worktrees Delete removes first, named so nothing goes unseen (issue 206). A prunable one has no folder.
+        var removing = branches.Where(b => _worktrees.TryGetValue(b, out var w) && !w.Worktree.Prunable).Select(b => _worktrees[b].Worktree.Path).ToList();
+        if (removing.Count > 0) message += "\n\n" + string.Format(Strings.Tidy_ConfirmDeleteWorktrees, string.Join("\n", removing));
         if (!Shell.Confirm(message, Strings.Tidy_DeleteTicked)) return;
 
         _ = Shell.RunAsync(async ct =>
         {
-            foreach (var branch in branches) await Workspace.Git.DeleteBranchAsync(branch, ct);
+            // Each branch goes ahead whatever became of the one before, and the worktrees are read again at the press.
+            var results = await new BranchDeleter(Workspace.Git).DeleteAsync(branches, Repo.Folder, ct);
             await Workspace.Git.PruneAsync(ct);
-            Shell.Announce(string.Format(Strings.Tidy_Deleted, branches.Count));
+            int deleted = results.Count(r => r.Outcome == BranchDeleteOutcome.Deleted);
+            int removed = results.Count(r => r.Worktree.Length > 0);
+            Shell.Announce(deleted < branches.Count ? string.Format(Strings.Tidy_DeletedSome, deleted, branches.Count)
+                : removed > 0 ? string.Format(Strings.Tidy_DeletedWorktrees, deleted, removed)
+                : string.Format(Strings.Tidy_Deleted, deleted));
             await RefreshAsync(ct);
+            var failed = results.Where(r => r.Outcome != BranchDeleteOutcome.Deleted).Select(BranchDeleter.Describe).ToList();
+            if (failed.Count > 0) Shell.ShowInfo(string.Join("\n\n", failed));
         });
     }
 

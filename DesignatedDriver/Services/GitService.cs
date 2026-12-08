@@ -357,4 +357,23 @@ public sealed partial class GitService(ICommandRunner runner, Func<string> repos
         var r = await RunAsync(ct, "worktree", "list", "--porcelain").ConfigureAwait(false);
         return r.Succeeded ? r.StandardOutput : "";
     }
+
+    /// <summary>
+    /// Files changed or untracked in another worktree's folder, whatever status.showUntrackedFiles says; null when
+    /// its status can't be read, so the caller doesn't take an unreadable worktree for a clean one (issue 206).
+    /// </summary>
+    public async Task<int?> ChangedCountInAsync(string folder, CancellationToken ct)
+    {
+        var r = await RunInAsync(folder, ct, "status", "--porcelain=v2", "--untracked-files=normal").ConfigureAwait(false);
+        return r.Succeeded ? GitStatus.Parse(r.StandardOutput).Changes.Count : null;
+    }
+
+    /// <summary>
+    /// git worktree remove, without --force: Git itself refuses a worktree with changes or untracked files, or a
+    /// locked one, whatever was read before (issue 206).
+    /// </summary>
+    public Task RemoveWorktreeAsync(string path, CancellationToken ct) => MustAsync(ct, "worktree", "remove", path);
+
+    /// <summary>git worktree prune: forgets worktrees whose folder no longer exists, which frees their branches.</summary>
+    public Task PruneWorktreesAsync(CancellationToken ct) => MustAsync(ct, "worktree", "prune");
 }
