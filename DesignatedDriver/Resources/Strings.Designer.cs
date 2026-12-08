@@ -1258,6 +1258,42 @@ public static class Strings
     /// <summary>Pick a pull request above.</summary>
     public static string Review_SelectPrompt => Get("Review_SelectPrompt");
 
+    /// <summary>Since changes were requested</summary>
+    public static string Review_SinceCard => Get("Review_SinceCard");
+
+    /// <summary>{0} commented on {1}: {2}</summary>
+    public static string Review_SinceComment => Get("Review_SinceComment");
+
+    /// <summary>{0}, by {1} on {2}</summary>
+    public static string Review_SinceCommit => Get("Review_SinceCommit");
+
+    /// <summary>Open commit {0} on GitHub</summary>
+    public static string Review_SinceCommitOpen => Get("Review_SinceCommitOpen");
+
+    /// <summary>{0} requested changes on {1}.</summary>
+    public static string Review_SinceIntro => Get("Review_SinceIntro");
+
+    /// <summary>{0} commented on {1} in {2}: {3}</summary>
+    public static string Review_SinceLineComment => Get("Review_SinceLineComment");
+
+    /// <summary>merge</summary>
+    public static string Review_SinceMerge => Get("Review_SinceMerge");
+
+    /// <summary>A merge commit, such as main brought into the branch, not a fix</summary>
+    public static string Review_SinceMergeHelp => Get("Review_SinceMergeHelp");
+
+    /// <summary>The author hasn&apos;t pushed or replied since the review.</summary>
+    public static string Review_SinceNothing => Get("Review_SinceNothing");
+
+    /// <summary>See the changes since the review on GitHub</summary>
+    public static string Review_SinceOpen => Get("Review_SinceOpen");
+
+    /// <summary>Opens the pull request&apos;s files on GitHub, showing only what changed after the review</summary>
+    public static string Review_SinceOpenHelp => Get("Review_SinceOpenHelp");
+
+    /// <summary>{0} reviewed on {1}: {2}</summary>
+    public static string Review_SinceReviewText => Get("Review_SinceReviewText");
+
     /// <summary>behind main</summary>
     public static string Review_State_Behind => Get("Review_State_Behind");
 
@@ -1308,6 +1344,9 @@ public static class Strings
 
     /// <summary>GitHub&apos;s rules block the merge: a required review or check is missing. Merge with bypas...</summary>
     public static string Review_Why_Blocked => Get("Review_Why_Blocked");
+
+    /// <summary>Changes were requested, and commits have been pushed since. Read them, then approve it ...</summary>
+    public static string Review_Why_ChangesPushed => Get("Review_Why_ChangesPushed");
 
     /// <summary>Changes were requested. The author pushes a fix, then it can be approved.</summary>
     public static string Review_Why_ChangesRequested => Get("Review_Why_ChangesRequested");

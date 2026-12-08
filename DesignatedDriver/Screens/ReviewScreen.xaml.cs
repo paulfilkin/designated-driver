@@ -30,6 +30,8 @@ public partial class ReviewScreen : ScreenBase
     private int _mergedNumber;
     // The pull request merged here, for the link to Tidy up, until another merge or Review is left (issue 173).
     private int? _justMerged;
+    // What has happened since the latest changes-requested review on the picked pull request, with its head commit (issue 201).
+    private (int Number, SinceReview Since, string HeadOid)? _since;
 
     public ReviewScreen(IShell shell) : base(shell)
     {
@@ -475,6 +477,94 @@ public partial class ReviewScreen : ScreenBase
             await ReadCommitDateAsync(pr, ct);
             if (ReferenceEquals(_selected, pr)) ShowDetail(pr, keepFiles: true);
         }
+
+        // With changes requested, what has happened since the review, from one read for this pull request alone (issue 201).
+        if (IsChangesRequested(pr))
+        {
+            (SinceReview Since, string HeadOid)? read;
+            try { read = await Workspace.GitHub.ActivitySinceReviewAsync(pr.Number, ct); }
+            catch (Services.CommandFailedException) { read = null; }
+            if (!ReferenceEquals(_selected, pr)) return;
+            _since = read is { } r ? (pr.Number, r.Since, r.HeadOid) : null;
+            ShowSince(pr);
+        }
+    }
+
+    private static bool IsChangesRequested(GhPullRequest pr) => pr.ReviewDecision.Equals(ReviewActivity.ChangesRequested, StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>
+    /// The commits and comments since the latest changes-requested review, or that there are none, and the why line
+    /// saying so when commits other than merges have been pushed since (issue 201). Hidden for any other pull request,
+    /// or once its changes are no longer requested.
+    /// </summary>
+    private void ShowSince(GhPullRequest pr)
+    {
+        SinceRows.Children.Clear();
+        if (_since is not { } since || since.Number != pr.Number || !IsChangesRequested(pr))
+        {
+            SincePanel.Visibility = Visibility.Collapsed;
+            return;
+        }
+        var review = since.Since.Review;
+        var reviewer = review.Author.Length > 0 ? review.Author : Strings.Comment_UnknownAuthor;
+        var intro = string.Format(Strings.Review_SinceIntro, reviewer, IssueBodyView.DateAndTime(review.SubmittedAt));
+        SinceText.Text = since.Since.IsEmpty ? intro + " " + Strings.Review_SinceNothing : intro;
+
+        foreach (var commit in since.Since.Commits)
+        {
+            var row = new Grid { Margin = new Thickness(0, 1, 0, 1) };
+            row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            var shortOid = commit.Oid.Length > 7 ? commit.Oid[..7] : commit.Oid;
+            var url = ReviewActivity.CommitUrl(pr.Url, commit.Oid);
+            var open = new Button { Content = shortOid, Style = (Style)FindResource("LinkButton"), FontFamily = new System.Windows.Media.FontFamily("Cascadia Mono, Consolas"), VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(0, 0, 8, 0) };
+            open.Click += (_, _) => Shell.OpenUrl(url);
+            AutomationProperties.SetName(open, string.Format(Strings.Review_SinceCommitOpen, shortOid));
+            var author = commit.Author.Length > 0 ? commit.Author : Strings.Comment_UnknownAuthor;
+            var text = new TextBlock { Text = string.Format(Strings.Review_SinceCommit, commit.Headline, author, IssueBodyView.DateAndTime(commit.CommittedAt)), TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center };
+            Grid.SetColumn(text, 1);
+            row.Children.Add(open); row.Children.Add(text);
+            if (commit.IsMerge)
+            {
+                var tag = UiHelpers.Tag(Strings.Review_SinceMerge, "QuaternarySofterBrush", "NeutralMutedBrush");
+                tag.Margin = new Thickness(8, 0, 0, 0);
+                tag.VerticalAlignment = VerticalAlignment.Top;
+                tag.ToolTip = Strings.Review_SinceMergeHelp;
+                Grid.SetColumn(tag, 2);
+                row.Children.Add(tag);
+                // The row's grid isn't in the automation tree, so the text carries what the tag means.
+                AutomationProperties.SetHelpText(text, Strings.Review_SinceMergeHelp);
+            }
+            SinceRows.Children.Add(row);
+        }
+        foreach (var comment in since.Since.Comments)
+        {
+            var who = comment.Author.Length > 0 ? comment.Author : Strings.Comment_UnknownAuthor;
+            var when = IssueBodyView.DateAndTime(comment.CreatedAt);
+            var first = ReviewActivity.FirstLine(comment.Text);
+            var line = comment.Kind switch
+            {
+                ActivityCommentKind.Line => string.Format(Strings.Review_SinceLineComment, who, when, comment.Path, first),
+                ActivityCommentKind.Review => string.Format(Strings.Review_SinceReviewText, who, when, first),
+                _ => string.Format(Strings.Review_SinceComment, who, when, first),
+            };
+            var block = new TextBlock { Text = line, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 1, 0, 1), ToolTip = comment.Text.Trim() };
+            AutomationProperties.SetName(block, line);
+            SinceRows.Children.Add(block);
+        }
+        SinceRows.Visibility = since.Since.IsEmpty ? Visibility.Collapsed : Visibility.Visible;
+        SinceLink.Visibility = since.Since.Commits.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+        SincePanel.Visibility = Visibility.Visible;
+
+        // The why line says the author has pushed since, once a commit other than a merge follows the review.
+        if (since.Since.HasFix && WhyText.Text == Strings.Review_Why_ChangesRequested) WhyText.Text = Strings.Review_Why_ChangesPushed;
+    }
+
+    private void SinceLink_Click(object sender, RoutedEventArgs e)
+    {
+        if (_selected is not { } pr || _since is not { } since || since.Number != pr.Number) return;
+        Shell.OpenUrl(ReviewActivity.ChangesUrl(pr.Url, since.Since.Review.CommitOid, since.HeadOid));
     }
 
     /// <summary>Fills the detail card from what the list already knows; the files come afterwards.</summary>
@@ -491,6 +581,9 @@ public partial class ReviewScreen : ScreenBase
         foreach (var tag in TagsFor(pr)) { tag.Margin = new Thickness(0, 2, 6, 2); DetailTags.Children.Add(tag); }
         WhyText.Text = StateText(pr);
         WhyText.Foreground = UiHelpers.Brush(ReviewRules.CanMerge(pr) ? "SuccessBrush" : "TextSecondaryBrush");
+        // What has happened since changes were requested stays through a re-read of the same pull request (issue 201).
+        if (_since?.Number != pr.Number) _since = null;
+        ShowSince(pr);
         // A re-read while checks run keeps the files already shown; they don't change with the checks.
         if (!keepFiles)
         {

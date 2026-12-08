@@ -544,6 +544,40 @@ public sealed partial class GitHubService(ICommandRunner runner, Func<Repository
             System.Globalization.DateTimeStyles.AdjustToUniversal | System.Globalization.DateTimeStyles.AssumeUniversal, out var when) ? when : null;
     }
 
+    private const string ActivityQuery = "query($owner: String!, $name: String!, $number: Int!) { repository(owner: $owner, name: $name) { pullRequest(number: $number) {"
+        + " headRefOid"
+        + " reviews(last: 100) { nodes { id state submittedAt body author { login } commit { oid } comments(first: 100) { nodes { createdAt body path author { login } } } } }"
+        + " commits(last: 100) { nodes { commit { oid messageHeadline committedDate parents(first: 2) { totalCount } author { name user { login } } } } }"
+        + " comments(last: 100) { nodes { createdAt body author { login } } }"
+        + " } } }";
+
+    /// <summary>
+    /// What has happened on a pull request since its latest changes-requested review (issue 201), from one GraphQL
+    /// call, with the head commit for the link to the changes since. Null when no review requested changes or the read
+    /// failed: Review then shows the pull request as before.
+    /// </summary>
+    public async Task<(SinceReview Since, string HeadOid)?> ActivitySinceReviewAsync(int number, CancellationToken ct)
+    {
+        if (Repo.OwnerAndName.Length == 0) return null;
+        var r = await ApiAsync(ct, "graphql", "-f", "query=" + ActivityQuery, "-f", "owner=" + Repo.Owner, "-f", "name=" + Repo.Name,
+            "-F", "number=" + number, "--jq", ".data.repository.pullRequest").ConfigureAwait(false);
+        if (!r.Ok || !r.Output.TrimStart().StartsWith('{')) return null;
+        GhPullRequestActivity? read;
+        try { read = System.Text.Json.JsonSerializer.Deserialize<GhPullRequestActivity>(r.Output, GhJson.Options); }
+        catch (System.Text.Json.JsonException) { return null; }
+        if (read is null) return null;
+
+        var reviews = read.Reviews.Nodes.Select(v => new ActivityReview(v.Id, v.Author?.Login ?? "", v.State, v.SubmittedAt ?? default, v.Commit?.Oid ?? "")).ToList();
+        var commits = read.Commits.Nodes.Select(n => n.Commit)
+            .Select(c => new ActivityCommit(c.Oid, c.MessageHeadline, c.Author?.User?.Login is { Length: > 0 } login ? login : c.Author?.Name ?? "", c.CommittedDate, c.Parents.TotalCount > 1)).ToList();
+        var comments = read.Comments.Nodes.Select(c => new ActivityComment(ActivityCommentKind.Conversation, c.Author?.Login ?? "", c.CreatedAt, c.Body, "", ""))
+            // A pending review's comments are a draft only its writer sees.
+            .Concat(read.Reviews.Nodes.Where(v => v.SubmittedAt is not null).SelectMany(v => v.Comments.Nodes.Select(c => new ActivityComment(ActivityCommentKind.Line, c.Author?.Login ?? "", c.CreatedAt, c.Body, c.Path, v.Id))))
+            .Concat(read.Reviews.Nodes.Where(v => v.Body.Trim().Length > 0 && v.SubmittedAt is not null)
+                .Select(v => new ActivityComment(ActivityCommentKind.Review, v.Author?.Login ?? "", v.SubmittedAt!.Value, v.Body, "", v.Id)));
+        return ReviewActivity.Since(reviews, commits, comments) is { } since ? (since, read.HeadRefOid) : null;
+    }
+
     /// <summary>
     /// The checks the default branch's rules require: a ruleset's required status checks, else classic branch
     /// protection's, read only when the rules name none (issue 119). Empty when neither requires one or they can't be read.
