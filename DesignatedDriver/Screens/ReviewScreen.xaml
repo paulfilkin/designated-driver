@@ -66,6 +66,15 @@
                 <ContentControl x:Name="ChecksBannerHost" Focusable="False"/>
                 <TextBlock x:Name="WhyText" Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,0,0,12" AutomationProperties.LiveSetting="Polite"/>
 
+                <!-- With changes requested (issue 201): the commits and comments since the review, and a link to the changes since on GitHub. -->
+                <StackPanel x:Name="SincePanel" Margin="0,0,0,12" Visibility="Collapsed">
+                    <TextBlock Text="{x:Static res:Strings.Review_SinceCard}" Style="{StaticResource LabelText}" Margin="0,0,0,2"/>
+                    <TextBlock x:Name="SinceText" Style="{StaticResource HelperText}" TextWrapping="Wrap" Margin="0,0,0,4"/>
+                    <StackPanel x:Name="SinceRows" AutomationProperties.Name="{x:Static res:Strings.Review_SinceCard}"/>
+                    <Button x:Name="SinceLink" Content="{x:Static res:Strings.Review_SinceOpen}" Style="{StaticResource LinkButton}" HorizontalAlignment="Left" Margin="0,4,0,0" Click="SinceLink_Click"
+                            AutomationProperties.Name="{x:Static res:Strings.Review_SinceOpen}" AutomationProperties.HelpText="{x:Static res:Strings.Review_SinceOpenHelp}"/>
+                </StackPanel>
+
                 <TextBlock Text="{x:Static res:Strings.Review_FilesCard}" Style="{StaticResource LabelText}"/>
                 <TextBlock x:Name="FilesSummary" Style="{StaticResource HelperText}" Margin="0,0,0,4"/>
                 <StackPanel x:Name="FilesPanel" AutomationProperties.Name="{x:Static res:Strings.Review_FilesCard}"/>

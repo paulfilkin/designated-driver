@@ -129,6 +129,74 @@ public sealed class GhCommentConnection
     public List<GhIssueComment> Nodes { get; set; } = [];
 }
 
+/// <summary>
+/// A pull request from Review's GraphQL read of what has happened since changes were requested (issue 201): its
+/// head commit, reviews with their line comments, commits and conversation comments.
+/// </summary>
+public sealed class GhPullRequestActivity
+{
+    public string HeadRefOid { get; set; } = "";
+    public GhNodes<GhActivityReview> Reviews { get; set; } = new();
+    public GhNodes<GhActivityCommitNode> Commits { get; set; } = new();
+    public GhNodes<GhActivityComment> Comments { get; set; } = new();
+}
+
+/// <summary>A GraphQL connection's nodes.</summary>
+public sealed class GhNodes<T>
+{
+    public List<T> Nodes { get; set; } = [];
+}
+
+public sealed class GhActivityReview
+{
+    public string Id { get; set; } = "";
+    public string State { get; set; } = "";
+    public DateTime? SubmittedAt { get; set; }
+    public string Body { get; set; } = "";
+    public GhUser? Author { get; set; }
+    public GhOid? Commit { get; set; }
+    public GhNodes<GhActivityComment> Comments { get; set; } = new();
+}
+
+public sealed class GhActivityComment
+{
+    public DateTime CreatedAt { get; set; }
+    public string Body { get; set; } = "";
+    public string Path { get; set; } = "";
+    public GhUser? Author { get; set; }
+}
+
+public sealed class GhActivityCommitNode
+{
+    public GhActivityCommit Commit { get; set; } = new();
+}
+
+public sealed class GhActivityCommit
+{
+    public string Oid { get; set; } = "";
+    public string MessageHeadline { get; set; } = "";
+    public DateTime CommittedDate { get; set; }
+    public GhTotal Parents { get; set; } = new();
+    public GhGitActor? Author { get; set; }
+}
+
+public sealed class GhOid
+{
+    public string Oid { get; set; } = "";
+}
+
+public sealed class GhTotal
+{
+    public int TotalCount { get; set; }
+}
+
+/// <summary>A commit's author as Git records it, with the GitHub user when GitHub can match one.</summary>
+public sealed class GhGitActor
+{
+    public string Name { get; set; } = "";
+    public GhUser? User { get; set; }
+}
+
 /// <summary>gh repo view --json viewerPermission,defaultBranchRef and, for the scan, the GraphQL-only fields.</summary>
 public sealed class GhRepository
 {

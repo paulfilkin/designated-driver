@@ -647,6 +647,19 @@ Go ahead?</value></data>
   <data name="Review_Why_Draft" xml:space="preserve"><value>This is a draft. The author marks it ready for review on GitHub first.</value></data>
   <data name="Review_Why_NotApproved" xml:space="preserve"><value>Nobody has approved it yet. Approve it, or merge with bypass if it is yours or there is no one else to approve.</value></data>
   <data name="Review_Why_ChangesRequested" xml:space="preserve"><value>Changes were requested. The author pushes a fix, then it can be approved.</value></data>
+  <data name="Review_Why_ChangesPushed" xml:space="preserve"><value>Changes were requested, and commits have been pushed since. Read them, then approve it or request changes again.</value></data>
+  <data name="Review_SinceCard" xml:space="preserve"><value>Since changes were requested</value></data>
+  <data name="Review_SinceIntro" xml:space="preserve"><value>{0} requested changes on {1}.</value></data>
+  <data name="Review_SinceNothing" xml:space="preserve"><value>The author hasn't pushed or replied since the review.</value></data>
+  <data name="Review_SinceCommit" xml:space="preserve"><value>{0}, by {1} on {2}</value></data>
+  <data name="Review_SinceCommitOpen" xml:space="preserve"><value>Open commit {0} on GitHub</value></data>
+  <data name="Review_SinceMerge" xml:space="preserve"><value>merge</value></data>
+  <data name="Review_SinceMergeHelp" xml:space="preserve"><value>A merge commit, such as main brought into the branch, not a fix</value></data>
+  <data name="Review_SinceComment" xml:space="preserve"><value>{0} commented on {1}: {2}</value></data>
+  <data name="Review_SinceLineComment" xml:space="preserve"><value>{0} commented on {1} in {2}: {3}</value></data>
+  <data name="Review_SinceReviewText" xml:space="preserve"><value>{0} reviewed on {1}: {2}</value></data>
+  <data name="Review_SinceOpen" xml:space="preserve"><value>See the changes since the review on GitHub</value></data>
+  <data name="Review_SinceOpenHelp" xml:space="preserve"><value>Opens the pull request's files on GitHub, showing only what changed after the review</value></data>
   <data name="Review_Why_ChecksFailed" xml:space="preserve"><value>The checks failed. The author fixes the branch and pushes; the checks run again by themselves.</value></data>
   <data name="Review_Why_ChecksRunning" xml:space="preserve"><value>The checks are still running, so the merge waits for them.</value></data>
   <data name="Review_ChecksWait" xml:space="preserve"><value>Merge and merge with bypass wait until they finish. Review looks again every 20 seconds.</value></data>
