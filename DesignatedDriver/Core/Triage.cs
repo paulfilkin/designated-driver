@@ -77,6 +77,26 @@ public static partial class Triage
             || activity.GetValueOrDefault(r.Issue.Number) is not { } a
             || a.Count > 0 && !a.LastAuthor.Equals(login, StringComparison.OrdinalIgnoreCase))];
 
+    /// <summary>
+    /// Whether an issue matches the filter box (issue 202): every word typed appears in its number, written with #,
+    /// its title or its labels, without regard to case, by the Repositories filter's rule. Empty text matches all.
+    /// </summary>
+    public static bool MatchesText(GhIssue issue, string text)
+        => RepositoryFilter.MatchesWords($"#{issue.Number} {issue.Title} {string.Join(" ", issue.LabelNames)}", text);
+
+    /// <summary>
+    /// The line under the list's sources while a filter is on (issue 202): how many of the listed issues are shown,
+    /// and which filter narrows them. Empty when neither is on.
+    /// </summary>
+    public static string ShowingText(int shown, int total, bool waitingOnly, bool textFilter)
+        => (waitingOnly, textFilter) switch
+        {
+            (true, true) => string.Format(Strings.Triage_ShowingBoth, shown, total),
+            (true, false) => string.Format(Strings.Triage_Showing, shown, total),
+            (false, true) => string.Format(Strings.Triage_ShowingMatches, shown, total),
+            _ => "",
+        };
+
     /// <summary>A row's comment line, with the date already written as the screen writes dates; empty when the comments weren't read.</summary>
     public static string ActivityText(TriageActivity? activity, string lastDate)
     {

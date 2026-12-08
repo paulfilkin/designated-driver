@@ -110,15 +110,20 @@ public partial class TriageScreen : ScreenBase
         }
     }
 
+    /// <summary>The filter box has text in it (issue 202).</summary>
+    private bool TextFiltered => FilterBox.Text.Trim().Length > 0;
+
     /// <summary>
-    /// The list, or with the tick only the issues waiting on your reply. The filter is worked out here alone, so a row
-    /// stays after you reply until the next Refresh or tick.
+    /// The list, or with the tick only the issues waiting on your reply, and only those matching the filter box's
+    /// text (issue 202). The tick's filter is worked out here alone, so a row stays after you reply until the next
+    /// Refresh or tick.
     /// </summary>
     private void ShowIssues()
     {
         IssueList.Items.Clear();
         _activityLines.Clear();
-        foreach (var row in Filtered ? Triage.WaitingOnYou(_rows, _activity, Workspace.Login) : _rows)
+        var text = FilterBox.Text;
+        foreach (var row in (Filtered ? Triage.WaitingOnYou(_rows, _activity, Workspace.Login) : _rows).Where(r => Triage.MatchesText(r.Issue, text)))
         {
             var item = new ListBoxItem { Content = RowContent(row), Tag = row };
             AutomationProperties.SetName(item, $"#{row.Issue.Number} {row.Issue.Title}");
@@ -133,22 +138,40 @@ public partial class TriageScreen : ScreenBase
         // The navigation's badge follows the list (issue 114), counting every issue whether shown or not (issue 147).
         Shell.ShowCount(Screen.Triage, _rows.Count);
         var shown = IssueList.Items.Count;
-        EmptyText.Text = _rows.Count == 0 ? Strings.Triage_Empty : Strings.Triage_EmptyWaiting;
+        // With text typed, an empty list is the filter's doing; else the tick's (issue 202).
+        EmptyText.Text = _rows.Count == 0 ? Strings.Triage_Empty : TextFiltered ? Strings.Triage_NoneMatch : Strings.Triage_EmptyWaiting;
         EmptyText.Visibility = shown == 0 ? Visibility.Visible : Visibility.Collapsed;
         IssueList.Visibility = shown == 0 ? Visibility.Collapsed : Visibility.Visible;
-        bool note = Filtered && _rows.Count > 0;
-        ShowingNote.Text = note ? string.Format(Strings.Triage_Showing, shown, _rows.Count) : "";
-        ShowingNote.Visibility = note ? Visibility.Visible : Visibility.Collapsed;
+        ShowingNote.Text = _rows.Count > 0 ? Triage.ShowingText(shown, _rows.Count, Filtered, TextFiltered) : "";
+        ShowingNote.Visibility = ShowingNote.Text.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
     }
 
-    /// <summary>
-    /// Filters the list in place from the comment lines already read, with no call to GitHub. The picked issue stays
-    /// picked, its card and boxes as they were, while it is still listed.
-    /// </summary>
     private void Waiting_Changed(object sender, RoutedEventArgs e)
     {
         _waitingOnly = WaitingBox.IsChecked == true;
         if (!IsLoaded || !_listed) return;
+        Rebuild();
+        if (ShowingNote.Text.Length > 0) Shell.Announce(ShowingNote.Text);
+    }
+
+    /// <summary>
+    /// Narrows the list as the text is typed (issue 202). The count is announced when it changes, not on every key,
+    /// and when the box is cleared the list is whole again.
+    /// </summary>
+    private void Filter_Changed(object sender, TextChangedEventArgs e)
+    {
+        if (!IsLoaded || !_listed) return;
+        var before = ShowingNote.Text;
+        Rebuild();
+        if (ShowingNote.Text != before && ShowingNote.Text.Length > 0) Shell.Announce(ShowingNote.Text);
+    }
+
+    /// <summary>
+    /// Filters the list in place from the comment lines already read and the text typed, with no call to GitHub. The
+    /// picked issue stays picked, its card and boxes as they were, while it is still listed.
+    /// </summary>
+    private void Rebuild()
+    {
         var keep = _pickedNumber;
         _rebuilding = true;
         try
@@ -165,7 +188,6 @@ public partial class TriageScreen : ScreenBase
             _rebuilding = false;
         }
         if (IssueList.SelectedItem is null) ShowIssueCard(null);
-        if (ShowingNote.Text.Length > 0) Shell.Announce(ShowingNote.Text);
     }
 
     /// <summary>A row: number, title, why it is listed, labels, comment line, and its column on the right.</summary>

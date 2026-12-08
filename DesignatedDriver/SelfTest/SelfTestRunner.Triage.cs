@@ -64,6 +64,20 @@ public static partial class SelfTestRunner
         check(Triage.WaitingOnYou(ordered, waiting, "").Count == ordered.Count && Triage.WaitingOnYou([], waiting, "carol").Count == 0,
             "Triage: with no login known the filter keeps every issue, and an empty list stays empty");
 
+        // The filter box (issue 202): number, title or labels, every word, without regard to case.
+        var filtered = new GhIssue { Number = 42, Title = "Export the feedback report", Labels = [new GhLabel { Name = "needs decision" }, new GhLabel { Name = "feature" }] };
+        check(Triage.MatchesText(filtered, "") && Triage.MatchesText(filtered, "   "), "Triage filter: empty text matches every issue");
+        check(Triage.MatchesText(filtered, "FEEDBACK") && Triage.MatchesText(filtered, "port"), "Triage filter: a word in the title matches, without regard to case");
+        check(Triage.MatchesText(filtered, "decision") && Triage.MatchesText(filtered, "Feature"), "Triage filter: a word in a label matches");
+        check(Triage.MatchesText(filtered, "42") && Triage.MatchesText(filtered, "#42") && !Triage.MatchesText(filtered, "#43"),
+            "Triage filter: the number matches with or without #");
+        check(Triage.MatchesText(filtered, "export decision #42") && !Triage.MatchesText(filtered, "export bug"),
+            "Triage filter: every word typed must match, in the title, the labels or the number");
+        check(!Triage.MatchesText(filtered, "import") && !Triage.MatchesText(Issue(7, day), "feature"), "Triage filter: an issue without the text is left out");
+        check(Triage.ShowingText(3, 8, false, false) == "" && Triage.ShowingText(3, 8, true, false) == string.Format(Strings.Triage_Showing, 3, 8)
+            && Triage.ShowingText(3, 8, false, true) == string.Format(Strings.Triage_ShowingMatches, 3, 8) && Triage.ShowingText(0, 8, true, true) == string.Format(Strings.Triage_ShowingBoth, 0, 8),
+            "Triage filter: the line under the list says how many of how many are shown, and by which filter");
+
         check(Triage.ActivityText(null, "") == "" && Triage.ActivityText(new(0, "", default), "") == Strings.Triage_NoComments
             && Triage.ActivityText(new(1, "bob", day), "1 December 2026") == "1 comment, last by bob on 1 December 2026"
             && Triage.ActivityText(new(3, "", day), "1 December 2026") == "3 comments, last by Someone on 1 December 2026",
