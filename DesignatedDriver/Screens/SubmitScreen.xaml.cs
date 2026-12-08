@@ -280,23 +280,22 @@ public partial class SubmitScreen : ScreenBase
     }
 
     /// <summary>
-    /// When the repository's profile names an In review column, the issue's card moves there once its pull request
-    /// is open. A failure is noted, not raised: the pull request is already open.
+    /// The issue's card moves to the In review column once its pull request is open: the one the repository's profile
+    /// names, else the board's own In review when it has one (issue 200). A failure is noted, not raised: the pull
+    /// request is already open. A board without In review is noted only when the profile names the column.
     /// </summary>
     private async Task MoveToReviewAsync(int issueNumber, CancellationToken ct)
     {
-        var column = Repo.InReviewColumn;
-        if (column.Length == 0 || Workspace.Board is null) return;
+        if (Workspace.Board is null) return;
         try
         {
-            // One call by the issue's URL; the board's items are read only when that is refused (issue 125).
-            if (await Workspace.GitHub.MoveCardByUrlAsync(GitHubService.IssueUrlOf(Repo.OwnerAndName, issueNumber), column, ct)) return;
-            var item = (await Workspace.GitHub.ProjectItemsAsync(ct)).Items.FirstOrDefault(i => i.IsIssue && i.Number == issueNumber);
-            if (item is null) { Workspace.Runner.Note(string.Format(Strings.StartWork_IssueNotOnBoard, issueNumber)); return; }
-            if (!await Workspace.GitHub.MoveCardAsync(item.Id, column, ct)) Workspace.Runner.Note(string.Format(Strings.Submit_NoReviewColumn, column));
+            var (move, column) = await Workspace.GitHub.MoveToReviewAsync(GitHubService.IssueUrlOf(Repo.OwnerAndName, issueNumber), issueNumber, Repo.InReviewColumn, ct);
+            if (move == ReviewMove.NotOnBoard) Workspace.Runner.Note(string.Format(Strings.StartWork_IssueNotOnBoard, issueNumber));
+            else if (move == ReviewMove.NoColumn) Workspace.Runner.Note(string.Format(Strings.Submit_NoReviewColumn, column));
         }
         catch (CommandFailedException ex)
         {
+            var column = BoardColumns.InReviewFor(Repo.InReviewColumn, BoardColumns.InReviewNames);
             Workspace.Runner.Note(string.Format(Strings.Submit_ReviewMoveFailed, issueNumber, column, ex.Message));
         }
     }
