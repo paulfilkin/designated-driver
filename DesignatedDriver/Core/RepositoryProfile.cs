@@ -112,6 +112,13 @@ public static class BoardColumns
         => profileColumn.Trim().Length > 0 ? profileColumn.Trim() : Find(boardOptions, PickUpNames);
 
     /// <summary>
+    /// The column Submit moves a card to when the pull request opens (issue 200): the profile's, else the board's own
+    /// spelling of In review; empty when it has none, so nothing moves.
+    /// </summary>
+    public static string InReviewFor(string profileColumn, IEnumerable<string> boardOptions)
+        => profileColumn.Trim().Length > 0 ? profileColumn.Trim() : Find(boardOptions, InReviewNames);
+
+    /// <summary>
     /// The columns named in the profile that the board doesn't have, matched without regard to case, so Status can
     /// say the profile is out of step with the board (issue 100). Empty names are the convention's and aren't checked.
     /// </summary>
@@ -122,6 +129,12 @@ public static class BoardColumns
             .Distinct(StringComparer.OrdinalIgnoreCase)];
     }
 }
+
+/// <summary>
+/// What Submit's move to In review did (issue 200): moved; nothing, as the settings name no column and the board has
+/// no In review; the board lacks the column the settings name; or the issue isn't on the board.
+/// </summary>
+public enum ReviewMove { Moved, NoneOnBoard, NoColumn, NotOnBoard }
 
 /// <summary>The settings a profile fills.</summary>
 public enum ProfileField { DefaultBranch, RequiredCheck, Board, ReadyColumn, InProgressColumn, InReviewColumn, BacklogColumn, SelfTestCommand }

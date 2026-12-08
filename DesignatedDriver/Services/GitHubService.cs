@@ -378,6 +378,25 @@ public sealed partial class GitHubService(ICommandRunner runner, Func<Repository
         }
     }
 
+    /// <summary>
+    /// Submit's move of the issue's card once its pull request is open (issues 100, 125, 200): to the column the
+    /// settings name, else to the board's own spelling of In review, read from its Status options only then, and
+    /// nowhere on a board without it. One call by the issue's URL; the board's items are read only when that is refused.
+    /// </summary>
+    public async Task<(ReviewMove Move, string Column)> MoveToReviewAsync(string issueUrl, int issueNumber, string settingsColumn, CancellationToken ct)
+    {
+        var column = settingsColumn.Trim();
+        if (column.Length == 0)
+        {
+            column = BoardColumns.InReviewFor("", (await ProjectFieldsAsync(ct).ConfigureAwait(false)).StatusOptions);
+            if (column.Length == 0) return (ReviewMove.NoneOnBoard, "");
+        }
+        if (await MoveCardByUrlAsync(issueUrl, column, ct).ConfigureAwait(false)) return (ReviewMove.Moved, column);
+        var item = (await ProjectItemsAsync(ct).ConfigureAwait(false)).Items.FirstOrDefault(i => i.IsIssue && i.Number == issueNumber);
+        if (item is null) return (ReviewMove.NotOnBoard, column);
+        return (await MoveCardAsync(item.Id, column, ct).ConfigureAwait(false) ? ReviewMove.Moved : ReviewMove.NoColumn, column);
+    }
+
     /// <summary>An issue's URL on GitHub, for moving its card by URL.</summary>
     public static string IssueUrlOf(string ownerAndName, int number) => $"https://github.com/{ownerAndName}/issues/{number}";
 
