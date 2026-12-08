@@ -92,6 +92,45 @@ public static partial class SelfTestRunner
             && edit.Arguments.SkipWhile(a => a != "--single-select-option-id").Skip(1).FirstOrDefault() == backlogOption,
             "New issue: the new item is set to the board's Backlog option, by id (issue 100)");
 
+        // Submit's move to In review (issue 200): the settings' column, else the board's In review, else nowhere.
+        check(BoardColumns.InReviewFor("", ["Todo", "in review", "Done"]) == "in review" && BoardColumns.InReviewFor("", ["Todo", "Done"]) == ""
+            && BoardColumns.InReviewFor(" Waiting ", ["Todo", "In review"]) == "Waiting",
+            "Columns: Submit moves to the profile's in-review column, else the board's own In review, else nowhere (issue 200)");
+        const string issueUrl = "https://github.com/example-org/example-app/issues/5";
+        const string noReviewFields = """{"fields":[{"id":"PVTSSF_s","name":"Status","type":"ProjectV2SingleSelectField","options":[{"id":"o1","name":"Todo"},{"id":"o2","name":"Done"}]}],"totalCount":1}""";
+        (ReviewMove Move, string Column, RecordingRunner Runner) Review(string settingsColumn, string fieldList, bool byUrl)
+        {
+            var runner = new RecordingRunner
+            {
+                Respond = (exe, a) =>
+                    a[0] == "project" && a[1] == "view" ? RecordingRunner.Ok(exe, a, "{\"id\":\"PVT_board\",\"number\":9,\"title\":\"example\"}")
+                    : a[0] == "project" && a[1] == "field-list" ? RecordingRunner.Ok(exe, a, fieldList)
+                    : a[0] == "project" && a[1] == "item-list" ? RecordingRunner.Ok(exe, a, Sample("project-item-list.json"))
+                    : a[0] == "project" && a[1] == "item-edit" && a.Contains("--url") && !byUrl ? RecordingRunner.Fail(exe, a, "unknown flag: --url")
+                    : null,
+            };
+            var (move, column) = GitHubFor(runner, SampleRepository(), new BoardReference("paulfilkin", 9)).MoveToReviewAsync(issueUrl, 5, settingsColumn, CancellationToken.None).GetAwaiter().GetResult();
+            return (move, column, runner);
+        }
+        var byDefault = Review("", Sample("project-field-list.json"), byUrl: true);
+        var urlEdit = byDefault.Runner.Calls.FirstOrDefault(c => c.Is("project", "item-edit"));
+        check(byDefault.Move == ReviewMove.Moved && byDefault.Column == "In review" && byDefault.Runner.Calls[0].Is("project", "field-list")
+            && urlEdit is not null && urlEdit.Arguments.SkipWhile(a => a != "--value").Skip(1).FirstOrDefault() == "In review"
+            && urlEdit.Arguments.SkipWhile(a => a != "--url").Skip(1).FirstOrDefault() == issueUrl && !byDefault.Runner.Calls.Any(c => c.Is("project", "item-list")),
+            "Submit: with no in-review column in the settings, the card moves to the board's In review by the issue's URL (issue 200)");
+        var noColumn = Review("", noReviewFields, byUrl: true);
+        check(noColumn.Move == ReviewMove.NoneOnBoard && noColumn.Runner.Calls.Count == 1 && noColumn.Runner.Calls[0].Is("project", "field-list"),
+            "Submit: with no in-review column in the settings and none on the board, only the columns are read and nothing moves (issue 200)");
+        var named = Review("Waiting", Sample("project-field-list.json"), byUrl: false);
+        var namedUrl = named.Runner.Calls.FirstOrDefault(c => c.Is("project", "item-edit"));
+        check(named.Move == ReviewMove.NoColumn && named.Column == "Waiting" && namedUrl is not null && namedUrl.Arguments.SkipWhile(a => a != "--value").Skip(1).FirstOrDefault() == "Waiting"
+            && named.Runner.Calls.Any(c => c.Is("project", "item-list")) && named.Runner.Calls.Count(c => c.Is("project", "item-edit")) == 1,
+            "Submit: a column the settings name is used as typed, and a board without it is reported so Submit can note it (issue 200)");
+        var namedHas = Review("in review", Sample("project-field-list.json"), byUrl: false);
+        var idEdit = namedHas.Runner.Calls.LastOrDefault(c => c.Is("project", "item-edit"));
+        check(namedHas.Move == ReviewMove.Moved && idEdit is not null && idEdit.Arguments.SkipWhile(a => a != "--id").Skip(1).FirstOrDefault() == "PVTI_lADOAAAAAA4AAAAAzgAAAAU",
+            "Submit: when the move by URL is refused, the card is found on the board and moved by its ids, the column matched without regard to case");
+
         // A read fills, and asks before replacing a value of the user's.
         var defaults = new Dictionary<ProfileField, string> { [ProfileField.DefaultBranch] = "main", [ProfileField.RequiredCheck] = RepositorySettings.DefaultRequiredCheck };
         var (firstFill, firstAsk) = ProfileComparison.Compare(defaults, profile, firstRead: true);
