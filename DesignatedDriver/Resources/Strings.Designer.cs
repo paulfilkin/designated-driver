@@ -3361,6 +3361,12 @@ public static class Strings
     /// <summary>None of these issues is waiting on your reply.</summary>
     public static string Triage_EmptyWaiting => Get("Triage_EmptyWaiting");
 
+    /// <summary>Filter</summary>
+    public static string Triage_Filter => Get("Triage_Filter");
+
+    /// <summary>Type part of a number, a title or a label to narrow the list</summary>
+    public static string Triage_FilterHelp => Get("Triage_FilterHelp");
+
     /// <summary>Listed: issues in the board&apos;s {0} column, issues labelled {1} and issues that mention you.</summary>
     public static string Triage_FromBoardAndLabel => Get("Triage_FromBoardAndLabel");
 
@@ -3409,6 +3415,9 @@ public static class Strings
     /// <summary>No comments</summary>
     public static string Triage_NoComments => Get("Triage_NoComments");
 
+    /// <summary>No issue matches the filter.</summary>
+    public static string Triage_NoneMatch => Get("Triage_NoneMatch");
+
     /// <summary>No priority</summary>
     public static string Triage_NoPriority => Get("Triage_NoPriority");
 
@@ -3450,6 +3459,12 @@ public static class Strings
 
     /// <summary>Showing {0} of {1}: those whose last comment is by someone else.</summary>
     public static string Triage_Showing => Get("Triage_Showing");
+
+    /// <summary>Showing {0} of {1}: those that match the filter and whose last comment is by someone else.</summary>
+    public static string Triage_ShowingBoth => Get("Triage_ShowingBoth");
+
+    /// <summary>Showing {0} of {1}: those that match the filter.</summary>
+    public static string Triage_ShowingMatches => Get("Triage_ShowingMatches");
 
     /// <summary>Triage</summary>
     public static string Triage_Title => Get("Triage_Title");

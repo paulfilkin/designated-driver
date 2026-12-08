@@ -31,6 +31,16 @@
                               AutomationProperties.Name="{x:Static res:Strings.Triage_WaitingOnly}" AutomationProperties.HelpText="{x:Static res:Strings.Triage_WaitingOnlyHelp}"/>
                 </Grid>
                 <TextBlock x:Name="SourcesNote" Style="{StaticResource HelperText}" TextWrapping="Wrap" Margin="0,0,0,8"/>
+                <!-- The filter box (issue 202): number, title or labels, as the Repositories screen's box matches. -->
+                <Grid Margin="0,0,0,8">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="{x:Static res:Strings.Triage_Filter}" Style="{StaticResource LabelText}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                    <TextBox Grid.Column="1" x:Name="FilterBox" Style="{StaticResource ModernTextBox}" TextChanged="Filter_Changed"
+                             AutomationProperties.Name="{x:Static res:Strings.Triage_Filter}" AutomationProperties.HelpText="{x:Static res:Strings.Triage_FilterHelp}"/>
+                </Grid>
                 <TextBlock x:Name="ShowingNote" Style="{StaticResource HelperText}" TextWrapping="Wrap" Margin="0,0,0,8" Visibility="Collapsed"/>
                 <ListBox x:Name="IssueList" MaxHeight="360" SelectionChanged="IssueList_SelectionChanged"
                          AutomationProperties.Name="{x:Static res:Strings.Triage_ListCard}" AutomationProperties.HelpText="{x:Static res:Strings.Triage_ListHelp}"/>

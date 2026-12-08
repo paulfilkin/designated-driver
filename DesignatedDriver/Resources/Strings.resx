@@ -288,6 +288,11 @@ Replace them with GitHub's values? No keeps yours.</value></data>
   <data name="Triage_WaitingOnlyHelp" xml:space="preserve"><value>Show only the issues whose last comment is by someone else. Issues with no comments are left out.</value></data>
   <data name="Triage_Showing" xml:space="preserve"><value>Showing {0} of {1}: those whose last comment is by someone else.</value></data>
   <data name="Triage_EmptyWaiting" xml:space="preserve"><value>None of these issues is waiting on your reply.</value></data>
+  <data name="Triage_Filter" xml:space="preserve"><value>Filter</value></data>
+  <data name="Triage_FilterHelp" xml:space="preserve"><value>Type part of a number, a title or a label to narrow the list</value></data>
+  <data name="Triage_ShowingMatches" xml:space="preserve"><value>Showing {0} of {1}: those that match the filter.</value></data>
+  <data name="Triage_ShowingBoth" xml:space="preserve"><value>Showing {0} of {1}: those that match the filter and whose last comment is by someone else.</value></data>
+  <data name="Triage_NoneMatch" xml:space="preserve"><value>No issue matches the filter.</value></data>
   <data name="Triage_InBacklog" xml:space="preserve"><value>in the backlog</value></data>
   <data name="Triage_OpenQuestions" xml:space="preserve"><value>open questions</value></data>
   <data name="Triage_MentionsYou" xml:space="preserve"><value>mentions you</value></data>

@@ -9,11 +9,16 @@ public static class RepositoryFilter
 {
     /// <summary>True when the text is empty or every word of it appears in the owner, the name or the folder.</summary>
     public static bool MatchesText(RepositorySettings repo, string text)
+        => MatchesWords(repo.OwnerAndName + " " + repo.Folder, text);
+
+    /// <summary>
+    /// The matching rule every filter box uses: true when the text is empty or every word of it appears in the
+    /// haystack, without regard to case. Triage's filter uses it too (issue 202).
+    /// </summary>
+    public static bool MatchesWords(string haystack, string text)
     {
         var words = text.Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-        if (words.Length == 0) return true;
-        var haystack = repo.OwnerAndName + " " + repo.Folder;
-        return words.All(w => haystack.Contains(w, StringComparison.OrdinalIgnoreCase));
+        return words.Length == 0 || words.All(w => haystack.Contains(w, StringComparison.OrdinalIgnoreCase));
     }
 
     /// <summary>True when the repository is in the starred set; the set holds owner/name as GitHub gives it.</summary>
