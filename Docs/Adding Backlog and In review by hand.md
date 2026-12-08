@@ -2,7 +2,7 @@
 
 This guide adds the **Backlog** and **In review** columns to a GitHub project board on GitHub's own pages, then sets the board's two workflows and tells Designated Driver about the new columns.  It takes about ten minutes, once per board.
 
-From v0.9.0 the app does part A itself: set-up adds the columns to a board it creates, and Scan, Check and the set-up wizard offer **Add Backlog and In review to board N** for a board already in use.  Use this guide when you would rather make the change yourself, or with an older version of the app.  Parts B and C are by hand in every version.
+From v0.9.0 the app does part A itself: set-up adds the columns to a board it creates, and Scan, Check and the set-up wizard offer **Add Backlog and In review to board N** for a board already in use.  Use this guide when you would rather make the change yourself, or with an older version of the app.  Part B is by hand in every version; part C is needed only up to v0.9.0.
 
 ## Before you start
 
@@ -61,12 +61,16 @@ Auto-add takes issues opened or changed from now on.  It doesn't add the issues 
 
 ## Part C: tell Designated Driver
 
+After v0.9.0 there is nothing to do here.  With the **New issues** and **In review** boxes in the repository's Settings empty, New issue uses the board's Backlog and Submit uses its In review, matched by name without regard to case.  Type a name in a box only for a column named differently.
+
+Up to v0.9.0, Submit moves a card to In review only when the box names the column:
+
 1. Open the repository's **Settings** in Designated Driver.
 2. If **Read from GitHub** is shown, press it.  It fills the column boxes from the board.  It is shown only for a repository the app did not set up.
 3. If it isn't shown, type `In review` in the **In review** box.  The **New issues** box can stay empty: the app uses Backlog when the board has one.
 4. Check the **In review** box reads `In review`, then press **Save**.
 
-Without this, Submit opens the pull request but doesn't move the issue's card to In review.
+Without this, Submit in those versions opens the pull request but doesn't move the issue's card to In review.
 
 ## Check the result
 

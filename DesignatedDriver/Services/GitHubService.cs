@@ -378,6 +378,25 @@ public sealed partial class GitHubService(ICommandRunner runner, Func<Repository
         }
     }
 
+    /// <summary>
+    /// Submit's move of the issue's card once its pull request is open (issues 100, 125, 200): to the column the
+    /// settings name, else to the board's own spelling of In review, read from its Status options only then, and
+    /// nowhere on a board without it. One call by the issue's URL; the board's items are read only when that is refused.
+    /// </summary>
+    public async Task<(ReviewMove Move, string Column)> MoveToReviewAsync(string issueUrl, int issueNumber, string settingsColumn, CancellationToken ct)
+    {
+        var column = settingsColumn.Trim();
+        if (column.Length == 0)
+        {
+            column = BoardColumns.InReviewFor("", (await ProjectFieldsAsync(ct).ConfigureAwait(false)).StatusOptions);
+            if (column.Length == 0) return (ReviewMove.NoneOnBoard, "");
+        }
+        if (await MoveCardByUrlAsync(issueUrl, column, ct).ConfigureAwait(false)) return (ReviewMove.Moved, column);
+        var item = (await ProjectItemsAsync(ct).ConfigureAwait(false)).Items.FirstOrDefault(i => i.IsIssue && i.Number == issueNumber);
+        if (item is null) return (ReviewMove.NotOnBoard, column);
+        return (await MoveCardAsync(item.Id, column, ct).ConfigureAwait(false) ? ReviewMove.Moved : ReviewMove.NoColumn, column);
+    }
+
     /// <summary>An issue's URL on GitHub, for moving its card by URL.</summary>
     public static string IssueUrlOf(string ownerAndName, int number) => $"https://github.com/{ownerAndName}/issues/{number}";
 
@@ -523,6 +542,40 @@ public sealed partial class GitHubService(ICommandRunner runner, Func<Repository
         var r = await RunAsync(ct, InRepo("pr", "view", number.ToString(), "--json", "commits", "--jq", ".commits[-1].committedDate")).ConfigureAwait(false);
         return r.Succeeded && DateTime.TryParse(r.StandardOutput.Trim(), System.Globalization.CultureInfo.InvariantCulture,
             System.Globalization.DateTimeStyles.AdjustToUniversal | System.Globalization.DateTimeStyles.AssumeUniversal, out var when) ? when : null;
+    }
+
+    private const string ActivityQuery = "query($owner: String!, $name: String!, $number: Int!) { repository(owner: $owner, name: $name) { pullRequest(number: $number) {"
+        + " headRefOid"
+        + " reviews(last: 100) { nodes { id state submittedAt body author { login } commit { oid } comments(first: 100) { nodes { createdAt body path author { login } } } } }"
+        + " commits(last: 100) { nodes { commit { oid messageHeadline committedDate parents(first: 2) { totalCount } author { name user { login } } } } }"
+        + " comments(last: 100) { nodes { createdAt body author { login } } }"
+        + " } } }";
+
+    /// <summary>
+    /// What has happened on a pull request since its latest changes-requested review (issue 201), from one GraphQL
+    /// call, with the head commit for the link to the changes since. Null when no review requested changes or the read
+    /// failed: Review then shows the pull request as before.
+    /// </summary>
+    public async Task<(SinceReview Since, string HeadOid)?> ActivitySinceReviewAsync(int number, CancellationToken ct)
+    {
+        if (Repo.OwnerAndName.Length == 0) return null;
+        var r = await ApiAsync(ct, "graphql", "-f", "query=" + ActivityQuery, "-f", "owner=" + Repo.Owner, "-f", "name=" + Repo.Name,
+            "-F", "number=" + number, "--jq", ".data.repository.pullRequest").ConfigureAwait(false);
+        if (!r.Ok || !r.Output.TrimStart().StartsWith('{')) return null;
+        GhPullRequestActivity? read;
+        try { read = System.Text.Json.JsonSerializer.Deserialize<GhPullRequestActivity>(r.Output, GhJson.Options); }
+        catch (System.Text.Json.JsonException) { return null; }
+        if (read is null) return null;
+
+        var reviews = read.Reviews.Nodes.Select(v => new ActivityReview(v.Id, v.Author?.Login ?? "", v.State, v.SubmittedAt ?? default, v.Commit?.Oid ?? "")).ToList();
+        var commits = read.Commits.Nodes.Select(n => n.Commit)
+            .Select(c => new ActivityCommit(c.Oid, c.MessageHeadline, c.Author?.User?.Login is { Length: > 0 } login ? login : c.Author?.Name ?? "", c.CommittedDate, c.Parents.TotalCount > 1)).ToList();
+        var comments = read.Comments.Nodes.Select(c => new ActivityComment(ActivityCommentKind.Conversation, c.Author?.Login ?? "", c.CreatedAt, c.Body, "", ""))
+            // A pending review's comments are a draft only its writer sees.
+            .Concat(read.Reviews.Nodes.Where(v => v.SubmittedAt is not null).SelectMany(v => v.Comments.Nodes.Select(c => new ActivityComment(ActivityCommentKind.Line, c.Author?.Login ?? "", c.CreatedAt, c.Body, c.Path, v.Id))))
+            .Concat(read.Reviews.Nodes.Where(v => v.Body.Trim().Length > 0 && v.SubmittedAt is not null)
+                .Select(v => new ActivityComment(ActivityCommentKind.Review, v.Author?.Login ?? "", v.SubmittedAt!.Value, v.Body, "", v.Id)));
+        return ReviewActivity.Since(reviews, commits, comments) is { } since ? (since, read.HeadRefOid) : null;
     }
 
     /// <summary>

@@ -36,6 +36,10 @@ public static class IssueBodyView
     public static string Date(DateTime when)
         => when == default ? "" : when.ToLocalTime().ToString("d MMMM yyyy", System.Globalization.CultureInfo.GetCultureInfo("en-GB"));
 
+    /// <summary>A date and time as Review's activity since a review shows them: 3 December 2026, 16:05, in local time; empty when unknown.</summary>
+    public static string DateAndTime(DateTime when)
+        => when == default ? "" : when.ToLocalTime().ToString("d MMMM yyyy, HH:mm", System.Globalization.CultureInfo.GetCultureInfo("en-GB"));
+
     /// <summary>One block of the body as WPF: headings bolder, lists and task lines indented with their marks, code in a box, No response greyed.</summary>
     public static FrameworkElement Element(BodyBlock block)
     {

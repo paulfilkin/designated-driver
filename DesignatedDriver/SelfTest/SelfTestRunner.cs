@@ -36,6 +36,7 @@ public static partial class SelfTestRunner
             CommandLineChecks(Check);
             ReviewRuleChecks(Check);
             ReviewConfirmChecks(Check);
+            ReviewActivityChecks(Check);
             UpdateBranchChecks(Check);
             BypassSettingChecks(Check);
             MergeRereadChecks(Check);
@@ -51,6 +52,7 @@ public static partial class SelfTestRunner
         UndoCommitChecks(Check);
         NextStepChecks(Check);
             BranchUpdateChecks(Check);
+            WorktreeChecks(Check);
             KeepBothChecks(Check);
             AfterMergeChecks(Check);
             SharedFilesChecks(Check);
