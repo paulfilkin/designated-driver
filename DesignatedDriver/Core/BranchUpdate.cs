@@ -53,18 +53,5 @@ public static class BranchUpdate
     /// worktree is a "worktree &lt;path&gt;" line followed by a "branch refs/heads/&lt;name&gt;" line unless detached.
     /// </summary>
     public static HashSet<string> OtherWorktreeBranches(string porcelain, string thisFolder)
-    {
-        static string Normal(string path) => path.Replace('\\', '/').TrimEnd('/').ToLowerInvariant();
-        var here = Normal(thisFolder);
-        var branches = new HashSet<string>(StringComparer.Ordinal);
-        string? path = null;
-        foreach (var raw in porcelain.Replace("\r\n", "\n").Split('\n'))
-        {
-            var line = raw.Trim();
-            if (line.StartsWith("worktree ", StringComparison.Ordinal)) path = line["worktree ".Length..];
-            else if (line.StartsWith("branch refs/heads/", StringComparison.Ordinal) && path is not null && Normal(path) != here)
-                branches.Add(line["branch refs/heads/".Length..]);
-        }
-        return branches;
-    }
+        => Worktrees.OtherByBranch(Worktrees.Parse(porcelain), thisFolder).Keys.ToHashSet(StringComparer.Ordinal);
 }
