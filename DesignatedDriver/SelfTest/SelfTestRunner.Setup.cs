@@ -92,6 +92,13 @@ public static partial class SelfTestRunner
         check(rendered["CONTRIBUTING.md"].Contains("https://github.com/users/paulfilkin/projects/7", StringComparison.Ordinal) && rendered["CONTRIBUTING.md"].Contains("dotnet run --project app\\Example.csproj -- --self-test", StringComparison.Ordinal), "CONTRIBUTING.md: the board link and the check command");
         check(rendered["CONTRIBUTING.md"].Contains("in Backlog, until someone has read it", StringComparison.Ordinal) && rendered["CONTRIBUTING.md"].Contains("Pull requests stay off the board", StringComparison.Ordinal),
             "CONTRIBUTING.md: new issues wait in Backlog, and pull requests stay off the board (issue 100)");
+        // Working with others, and what an assistant checks and says before it acts (issue 211).
+        var guide = rendered["Docs/Working with Git.md"];
+        check(guide.Contains("## 10. Working with others", StringComparison.Ordinal) && guide.Contains("## 11. Working with Claude Code", StringComparison.Ordinal)
+            && guide.Contains("git worktree add ..\\example-43 -b feature/43-short-description origin/main", StringComparison.Ordinal)
+            && rendered["CONTRIBUTING.md"].Contains("**For the assistant.**", StringComparison.Ordinal) && rendered["CONTRIBUTING.md"].Contains("10 (\"Working with others\")", StringComparison.Ordinal)
+            && rendered["CONTRIBUTING.md"].Contains("git worktree list", StringComparison.Ordinal),
+            "Working with others: the guide's section and its worktree command name the repository, and CONTRIBUTING.md points the assistant to it");
 
         // Other languages and the choices
         var node = new SetupAnswers { Owner = "paulfilkin", Name = "web", Language = ProjectLanguage.Node, BuildCommand = "npm run build", TestCommand = "npm test", Checklist = ["one-issue", "no-secrets"] };
