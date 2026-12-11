@@ -63,10 +63,13 @@ public static partial class SelfTestRunner
             && string.Format(Strings.Tidy_UpdateFetchFailed, error).StartsWith("Couldn't fetch", StringComparison.Ordinal),
             "Status after a fetch: a fetch that fails gives its message for the activity panel, and the status is still read");
 
-        var conflict = string.Format(Strings.Tidy_UpdateConflict, "fix/7-dates", "main");
+        // The conflict's first line names the branch; the line after the files names the way through (issue 210).
+        var conflict = BranchUpdater.Describe(new BranchUpdateResult("fix/7-dates", BranchUpdateOutcome.Conflict), "main");
         check(conflict.Contains("fix/7-dates", StringComparison.Ordinal) && conflict.Contains(Strings.Tidy_BranchesCard, StringComparison.Ordinal) && conflict.Contains(Strings.Tidy_Title, StringComparison.Ordinal)
-            && conflict.Contains(Strings.Fix_UpdateWithPr, StringComparison.Ordinal) && conflict.Contains(Strings.Fix_Title, StringComparison.Ordinal) && !conflict.Contains("Submit", StringComparison.Ordinal),
-            "Branch switch: the message after a conflict in the update names Tidy up's Local branches and Fix a problem's update, and not Submit");
+            && conflict.Contains(Strings.Fix_UpdateWithPr, StringComparison.Ordinal) && conflict.Contains(Strings.Fix_Title, StringComparison.Ordinal) && conflict.Contains(Strings.Fix_ConflictCard, StringComparison.Ordinal)
+            && conflict.Contains("Claude Code", StringComparison.Ordinal) && conflict.Contains("Auto-fix", StringComparison.Ordinal) && conflict.Contains("don't switch branches", StringComparison.Ordinal)
+            && !conflict.Contains("Submit", StringComparison.Ordinal),
+            "Branch switch: the message after a conflict in the update names Tidy up's Local branches, Fix a problem's update and Conflict card, the branch's Claude Code session and Auto-fix, warns against switching, and doesn't name Submit");
         check(Strings.Tidy_UpdateNotInClone.Contains(Strings.Tidy_FetchAndSwitch, StringComparison.Ordinal) && Strings.Tidy_UpdateNotInClone.Contains(Strings.Tidy_BranchesCard, StringComparison.Ordinal)
             && Strings.Tidy_BranchesIntro.StartsWith(Strings.Tidy_Switch, StringComparison.Ordinal),
             "Branch switch: a branch that can't be updated because it isn't in the clone names Fetch and switch, and the card's intro names Switch");

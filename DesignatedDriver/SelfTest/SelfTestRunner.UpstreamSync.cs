@@ -101,16 +101,20 @@ public static partial class SelfTestRunner
         {
             if (a.Count > 0 && a[0] == "rev-list")
                 return RecordingRunner.Ok(exe, a, a[^1].Contains("feature/behind", StringComparison.Ordinal) ? "0\t2\n" : a[^1].Contains("feature/diverged", StringComparison.Ordinal) ? "1\t3\n" : "0\t0\n");
+            // No merge under way in the checkout (issue 210).
+            if (a.Count > 0 && a[0] == "rev-parse" && a.Contains("MERGE_HEAD")) return RecordingRunner.Fail(exe, a, "");
             return null;
         };
         git = new GitService(recorder, () => Path.GetTempPath());
         var results = new BranchUpdater(git).UpdateAsync(["feature/behind", "feature/diverged", "feature/level"], "main", CancellationToken.None).GetAwaiter().GetResult();
         var commands = recorder.Calls.Select(c => string.Join(" ", c.Arguments)).ToList();
         static string Count(string branch) => $"rev-list --left-right --count refs/heads/{branch}...refs/remotes/origin/{branch}";
+        const string Read = "status --porcelain=v2 --branch";
+        const string Merging = "rev-parse --quiet --verify MERGE_HEAD";
         check(commands.SequenceEqual([
-                Count("feature/behind"), "switch feature/behind", "merge --ff-only origin/feature/behind", "merge origin/main", "push -u origin feature/behind",
-                Count("feature/diverged"),
-                Count("feature/level"), "switch feature/level", "merge origin/main", "push -u origin feature/level",
+                Read, Merging, Count("feature/behind"), "switch feature/behind", "merge --ff-only origin/feature/behind", "merge origin/main", "push -u origin feature/behind",
+                Read, Merging, Count("feature/diverged"),
+                Read, Merging, Count("feature/level"), "switch feature/level", "merge origin/main", "push -u origin feature/level",
                 "switch main"]),
             "Update branches: a branch behind its copy on GitHub is fast-forwarded before main is merged in, and a diverged one is not switched to or changed");
         check(results.Select(r => r.Outcome).SequenceEqual([BranchUpdateOutcome.Updated, BranchUpdateOutcome.Diverged, BranchUpdateOutcome.Updated])

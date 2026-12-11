@@ -265,6 +265,12 @@ git push
 
 **Expect conflicts where everyone adds.**  The end of a document's notes, a changelog's unreleased heading and the end of a strings file are where most changes add a line, so two open pull requests often both add there.  The conflict shows both additions; keep both, `{{defaultBranch}}`'s first, and remove the markers.  Designated Driver does this for you: Tidy up's update keeps both by itself, and Fix a problem offers **Keep both** on each such file.
 
+**Read what each side did before you choose.**  Where one side changed or removed lines, Tidy up's update undoes the merge and says, for each file, what `{{defaultBranch}}` did and what your branch did.  Look for "still has the old copy": one side rewrote a paragraph and the other added a paragraph next to the old version of it.  Keep the rewritten paragraph and the added one, not the old copy, or the stale text comes back.  Resolve it on the branch with Fix a problem, whose Conflict card shows the same words, or hand it to the Claude Code session that works on the branch; with Auto-fix on for the pull request in the Claude desktop app, it merges `{{defaultBranch}}` in and resolves the conflict by itself.
+
+**One tool at a time in a checkout.**  While Claude Code or another tool is resolving a merge in a folder, don't switch branches or run Tidy up there.  Tidy up's update stops by itself when it finds uncommitted changes or a merge under way.
+
+**Someone else's conflict is theirs to resolve.**  On Review, a pull request in conflict that isn't yours offers **Ask the author to update**, which posts a comment; only the author's clone or session can resolve it.
+
 **Change only what you mean to.**  A Markdown paragraph is usually one line, so two edits anywhere in the same paragraph conflict.  Don't rewrap a paragraph or reword sentences your change doesn't need.
 
 ## 10. Working with Claude Code

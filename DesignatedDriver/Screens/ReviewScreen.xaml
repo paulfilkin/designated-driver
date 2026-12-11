@@ -65,6 +65,8 @@
                 <!-- While the pull request's checks run (issue 117). -->
                 <ContentControl x:Name="ChecksBannerHost" Focusable="False"/>
                 <TextBlock x:Name="WhyText" Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,0,0,12" AutomationProperties.LiveSetting="Polite"/>
+                <!-- On the user's own pull request in conflict: Fix a problem when its branch is checked out here, else Tidy up to switch to it (issue 210). -->
+                <Button x:Name="ConflictLink" Style="{StaticResource LinkButton}" HorizontalAlignment="Left" Margin="0,-6,0,12" Click="ConflictLink_Click" Visibility="Collapsed"/>
 
                 <!-- With changes requested (issue 201): the commits and comments since the review, and a link to the changes since on GitHub. -->
                 <StackPanel x:Name="SincePanel" Margin="0,0,0,12" Visibility="Collapsed">
@@ -97,7 +99,7 @@
                 <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
                     <Button x:Name="MergeButton" Content="{x:Static res:Strings.Review_Merge}" Style="{StaticResource ModernButton}" Click="Merge_Click"
                             AutomationProperties.Name="{x:Static res:Strings.Review_Merge}" AutomationProperties.HelpText="{x:Static res:Strings.Review_MergeHelp}"/>
-                    <!-- On someone else's pull request behind main: a comment instead of a push to their branch (issue 96). -->
+                    <!-- On someone else's pull request behind main: a comment instead of a push to their branch (issue 96); in conflict with it, the same (issue 210). -->
                     <Button x:Name="AskAuthorButton" Content="{x:Static res:Strings.Review_AskAuthor}" Style="{StaticResource SecondaryButton}" Click="AskAuthor_Click" Visibility="Collapsed"
                             AutomationProperties.Name="{x:Static res:Strings.Review_AskAuthor}" AutomationProperties.HelpText="{x:Static res:Strings.Review_AskAuthorHelp}"/>
                     <Button x:Name="UpdateBranchButton" Content="{x:Static res:Strings.Review_UpdateBranch}" Style="{StaticResource SecondaryButton}" Click="UpdateBranch_Click" Visibility="Collapsed"

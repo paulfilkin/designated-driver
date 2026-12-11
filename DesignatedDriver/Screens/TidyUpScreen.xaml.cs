@@ -19,6 +19,8 @@ public partial class TidyUpScreen : ScreenBase
     private GitStatus _status = new();
     private readonly List<CheckBox> _branchBoxes = [];
     private readonly List<CheckBox> _updateBoxes = [];
+    // Each listed branch's pull request, for the words after the update (issue 210).
+    private readonly Dictionary<string, int> _updatePullRequests = new(StringComparer.Ordinal);
     private Dictionary<string, WorktreeState> _worktrees = new(StringComparer.Ordinal);
 
     public TidyUpScreen(IShell shell) : base(shell)
@@ -247,8 +249,10 @@ public partial class TidyUpScreen : ScreenBase
         var rows = BranchUpdate.Rows(mine, localSet, elsewhere, behind, Repo.DefaultBranch, cost);
         UpdatePanel.Children.Clear();
         _updateBoxes.Clear();
+        _updatePullRequests.Clear();
         foreach (var row in rows)
         {
+            _updatePullRequests[row.Branch] = row.PullRequest;
             var lines = new StackPanel();
             lines.Children.Add(new TextBlock { Text = row.Branch, Style = (Style)FindResource("MonoText") });
             var detail = row.Behind is int n
@@ -285,10 +289,11 @@ public partial class TidyUpScreen : ScreenBase
         if (!_status.IsClean) { Shell.ShowError(string.Format(Strings.Tidy_UpdateUncommitted, _status.Changes.Count)); return; }
         if (!Shell.Confirm(string.Format(Strings.Tidy_ConfirmUpdate, Repo.DefaultBranch, string.Join("\n", branches)), Strings.Tidy_UpdateTicked)) return;
 
+        var pullRequests = new Dictionary<string, int>(_updatePullRequests, StringComparer.Ordinal);
         _ = Shell.RunAsync(async ct =>
         {
             var results = await new BranchUpdater(Workspace.Git).UpdateAsync(branches, Repo.DefaultBranch, ct);
-            var lines = results.Select(r => BranchUpdater.Describe(r, Repo.DefaultBranch)).ToList();
+            var lines = results.Select(r => BranchUpdater.Describe(r, Repo.DefaultBranch, pullRequests.TryGetValue(r.Branch, out var n) ? n : null)).ToList();
             int updated = results.Count(r => r.Outcome == BranchUpdateOutcome.Updated);
             Shell.Announce(string.Format(Strings.Tidy_UpdateDone, updated, branches.Count));
             await RefreshAsync(ct);

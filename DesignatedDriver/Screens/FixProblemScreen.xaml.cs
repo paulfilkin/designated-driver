@@ -24,6 +24,8 @@ public partial class FixProblemScreen : ScreenBase
     private readonly List<CheckBox> _discardBoxes = [];
     // Conflicted files where both sides only added lines, resolved ready for Keep both (issue 132).
     private readonly Dictionary<string, KeptBothFile> _keepBoth = new(StringComparer.Ordinal);
+    // What each side did in each conflicted file, while the merge brings main in (issue 210).
+    private readonly Dictionary<string, string> _conflictText = new(StringComparer.Ordinal);
 
     public FixProblemScreen(IShell shell) : base(shell)
     {
@@ -40,10 +42,14 @@ public partial class FixProblemScreen : ScreenBase
         _mergeInProgress = await Workspace.Git.IsMergeInProgressAsync(ct);
         // Keep both is offered only while the file still has its markers, so edits made by hand are never overwritten.
         _keepBoth.Clear();
+        _conflictText.Clear();
         if (_mergeInProgress)
         {
             foreach (var file in _status.Changes.Where(c => c.Code == "UU" && StillMarked(c.Path)))
                 if (await Workspace.Git.KeepBothAsync(file.Path, Repo.DefaultBranch, ct) is { } kept) _keepBoth[file.Path] = kept;
+            // Each file in words, only when the other side is main's, so "main" in them is true (issue 210).
+            if (_status.Changes.Any(c => c.IsConflict) && await Workspace.Git.IsMergingDefaultBranchAsync(Repo.DefaultBranch, ct))
+                foreach (var described in await Workspace.Git.DescribeConflictsAsync(Repo.DefaultBranch, ct)) _conflictText[described.Path] = described.Description;
         }
         await Workspace.Git.FetchAsync(ct);
         _aheadBehind = await Workspace.Git.AheadBehindAsync(Repo.DefaultBranch, ct);
@@ -148,6 +154,13 @@ public partial class FixProblemScreen : ScreenBase
             row.Children.Add(path); row.Children.Add(actions);
             AutomationProperties.SetName(row, $"{Strings.Save_FileConflict} {file.Path}");
             ConflictFilesPanel.Children.Add(row);
+            // What each side did in the file, under its row (issue 210).
+            if (_conflictText.TryGetValue(file.Path, out var said))
+            {
+                var described = new TextBlock { Text = said, Style = (Style)FindResource("HelperText"), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 4) };
+                AutomationProperties.SetName(described, $"{file.Path}: {said}");
+                ConflictFilesPanel.Children.Add(described);
+            }
         }
     }
 

@@ -60,6 +60,21 @@ public static partial class SelfTestRunner
         check(ReviewRules.AskAuthorComment("contributor", "main") == "@contributor, this branch is behind main. Please merge main into it so it can be reviewed and merged.\n",
             "Ask the author: the comment names the author and the branch to merge in");
 
+        // A pull request in conflict (issue 210): someone else's points to its author, the user's own to where it is resolved.
+        var dirty = Pr("DIRTY", "contributor");
+        check(ReviewRules.OffersAskAuthor(dirty, "paul") && !ReviewRules.OffersAskAuthor(Pr("DIRTY", "paul"), "paul") && !ReviewRules.OffersUpdateBranch(dirty)
+            && ReviewRules.AskAuthorComment("contributor", "main", conflicts: true) == "@contributor, this branch conflicts with main. Please merge main into it and resolve the conflicts so it can be reviewed and merged.\n",
+            "Conflicts: someone else's pull request in conflict offers Ask the author, whose comment says it conflicts, and no update; your own doesn't");
+        check(ReviewRules.ConflictRouteFor(Pr("DIRTY", "paul"), "paul", hasFolder: true, "feature/41-test") == ConflictRoute.FixProblem
+            && ReviewRules.ConflictRouteFor(Pr("DIRTY", "paul"), "paul", hasFolder: true, "main") == ConflictRoute.TidyUp
+            && ReviewRules.ConflictRouteFor(Pr("DIRTY", "paul"), "paul", hasFolder: false, "") == ConflictRoute.None
+            && ReviewRules.ConflictRouteFor(dirty, "paul", hasFolder: true, "feature/41-test") == ConflictRoute.None
+            && ReviewRules.ConflictRouteFor(Pr("BEHIND", "paul"), "paul", hasFolder: true, "feature/41-test") == ConflictRoute.None,
+            "Conflicts: your own pull request in conflict links to Fix a problem when its branch is checked out, to Tidy up otherwise, and nowhere without a folder, for someone else's or when it doesn't conflict");
+        check(string.Format(Strings.Review_Why_ConflictsOwn, "main").Contains(Strings.Fix_ConflictCard, StringComparison.Ordinal) && string.Format(Strings.Review_Why_ConflictsOwn, "main").Contains("Auto-fix", StringComparison.Ordinal)
+            && string.Format(Strings.Review_Why_ConflictsOthers, "main").Contains(Strings.Review_AskAuthor, StringComparison.Ordinal) && string.Format(Strings.Review_Why_ConflictsOthers, "trunk").Contains("trunk", StringComparison.Ordinal),
+            "Conflicts: the why line names the Conflict card and Auto-fix on your own, and Ask the author on someone else's");
+
         var recorder = new RecordingRunner();
         var gh = GitHubFor(recorder, SampleRepository("example-org", "example-app"));
         gh.CommentOnPullRequestAsync(41, ReviewRules.AskAuthorComment("contributor", "main"), CancellationToken.None).GetAwaiter().GetResult();

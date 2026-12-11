@@ -379,6 +379,48 @@ public static class Strings
     /// <summary>Update the branch in {0}</summary>
     public static string Confirm_UpdateBranchIn => Get("Confirm_UpdateBranchIn");
 
+    /// <summary>{0} added lines here</summary>
+    public static string Conflict_Added => Get("Conflict_Added");
+
+    /// <summary>{0} and {1} both added lines at the same place</summary>
+    public static string Conflict_BothAdded => Get("Conflict_BothAdded");
+
+    /// <summary>{0} and {1} both added a file with this name.</summary>
+    public static string Conflict_BothAddedFile => Get("Conflict_BothAddedFile");
+
+    /// <summary>{0} changed these lines</summary>
+    public static string Conflict_Changed => Get("Conflict_Changed");
+
+    /// <summary>{0} changed this file and {1} deleted it.</summary>
+    public static string Conflict_ChangedDeleted => Get("Conflict_ChangedDeleted");
+
+    /// <summary>Keep {0}&apos;s version and the lines {1} added, not the old copy</summary>
+    public static string Conflict_KeepNewAndAdded => Get("Conflict_KeepNewAndAdded");
+
+    /// <summary>{0} still has the old copy of these lines and added lines above it</summary>
+    public static string Conflict_KeptAbove => Get("Conflict_KeptAbove");
+
+    /// <summary>{0} still has the old copy of these lines and added lines above and below it</summary>
+    public static string Conflict_KeptAround => Get("Conflict_KeptAround");
+
+    /// <summary>{0} still has the old copy of these lines and added lines below it</summary>
+    public static string Conflict_KeptBelow => Get("Conflict_KeptBelow");
+
+    /// <summary>Git can&apos;t show this conflict line by line; open the file to see it.</summary>
+    public static string Conflict_Other => Get("Conflict_Other");
+
+    /// <summary>{0} places: {1}</summary>
+    public static string Conflict_Places => Get("Conflict_Places");
+
+    /// <summary>{0} removed these lines</summary>
+    public static string Conflict_Removed => Get("Conflict_Removed");
+
+    /// <summary>{0} left these lines as they were</summary>
+    public static string Conflict_Unchanged => Get("Conflict_Unchanged");
+
+    /// <summary>your branch</summary>
+    public static string Conflict_YourBranch => Get("Conflict_YourBranch");
+
     /// <summary>Diff text</summary>
     public static string Diff_ContentName => Get("Diff_ContentName");
 
@@ -1156,6 +1198,12 @@ public static class Strings
     /// <summary>Update #{0}, {1}, from {2}? This pushes a merge commit to {3}&apos;s branch {4} as you, so y...</summary>
     public static string Review_ConfirmUpdateBranch => Get("Review_ConfirmUpdateBranch");
 
+    /// <summary>Resolve it on Fix a problem</summary>
+    public static string Review_ConflictsFix => Get("Review_ConflictsFix");
+
+    /// <summary>Switch to {0} on Tidy up first</summary>
+    public static string Review_ConflictsSwitch => Get("Review_ConflictsSwitch");
+
     /// <summary>Approved #{0}.</summary>
     public static string Review_DidApprove => Get("Review_DidApprove");
 
@@ -1360,8 +1408,11 @@ public static class Strings
     /// <summary>GitHub is still working out whether the branch merges cleanly, as it does for a few sec...</summary>
     public static string Review_Why_Computing => Get("Review_Why_Computing");
 
-    /// <summary>The branch conflicts with main. The author updates it from Fix a problem and resolves t...</summary>
-    public static string Review_Why_Conflicts => Get("Review_Why_Conflicts");
+    /// <summary>The branch conflicts with {0}, and a bypass can&apos;t merge conflicts. Only its author can ...</summary>
+    public static string Review_Why_ConflictsOthers => Get("Review_Why_ConflictsOthers");
+
+    /// <summary>The branch conflicts with {0}, and a bypass can&apos;t merge conflicts. Bring {0} into it an...</summary>
+    public static string Review_Why_ConflictsOwn => Get("Review_Why_ConflictsOwn");
 
     /// <summary>This is a draft. The author marks it ready for review on GitHub first.</summary>
     public static string Review_Why_Draft => Get("Review_Why_Draft");
@@ -3301,11 +3352,23 @@ public static class Strings
     /// <summary>Update branch {0}</summary>
     public static string Tidy_UpdateBranchName => Get("Tidy_UpdateBranchName");
 
+    /// <summary>{0}: not updated, and nor were the branches after it. This checkout has uncommitted cha...</summary>
+    public static string Tidy_UpdateBusy => Get("Tidy_UpdateBusy");
+
     /// <summary>Update your other branches</summary>
     public static string Tidy_UpdateCard => Get("Tidy_UpdateCard");
 
-    /// <summary>{0}: conflicts with {1}, so the merge was undone and the branch left as it was. Switch ...</summary>
+    /// <summary>{0}: conflicts with {1}, so the merge was undone and the branch left as it was.</summary>
     public static string Tidy_UpdateConflict => Get("Tidy_UpdateConflict");
+
+    /// <summary>- {0}: {1}</summary>
+    public static string Tidy_UpdateConflictFile => Get("Tidy_UpdateConflictFile");
+
+    /// <summary>To resolve it, either switch to the branch under Local branches on Tidy up, then press ...</summary>
+    public static string Tidy_UpdateConflictNext => Get("Tidy_UpdateConflictNext");
+
+    /// <summary>{0} (#{2}): conflicts with {1}, so the merge was undone and the branch left as it was.</summary>
+    public static string Tidy_UpdateConflictPr => Get("Tidy_UpdateConflictPr");
 
     /// <summary>{0}: {1} merged in and pushed.</summary>
     public static string Tidy_UpdatedBranch => Get("Tidy_UpdatedBranch");

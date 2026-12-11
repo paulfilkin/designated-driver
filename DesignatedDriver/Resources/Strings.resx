@@ -581,7 +581,25 @@ Go ahead?</value></data>
 {1}</value></data>
   <data name="Tidy_UpdatedBranch" xml:space="preserve"><value>{0}: {1} merged in and pushed.</value></data>
   <data name="Tidy_UpdatedKeptBoth" xml:space="preserve"><value>{0}: {1} merged in and pushed. Both sides only added lines in {2}, so both were kept, {1}'s first.</value></data>
-  <data name="Tidy_UpdateConflict" xml:space="preserve"><value>{0}: conflicts with {1}, so the merge was undone and the branch left as it was. Switch to it under Local branches on Tidy up, then press Update on GitHub, then pull on Fix a problem: the conflict is left for its Conflict card.</value></data>
+  <data name="Tidy_UpdateConflict" xml:space="preserve"><value>{0}: conflicts with {1}, so the merge was undone and the branch left as it was.</value></data>
+  <data name="Tidy_UpdateConflictPr" xml:space="preserve"><value>{0} (#{2}): conflicts with {1}, so the merge was undone and the branch left as it was.</value></data>
+  <data name="Tidy_UpdateConflictFile" xml:space="preserve"><value>- {0}: {1}</value></data>
+  <data name="Tidy_UpdateConflictNext" xml:space="preserve"><value>To resolve it, either switch to the branch under Local branches on Tidy up, then press Update on GitHub, then pull on Fix a problem: the conflict is left for its Conflict card, which says the same about each file. Or ask the Claude Code session that works on the branch to merge {0} in and resolve the conflict; with Auto-fix on for the pull request in the Claude desktop app it does that by itself, and you only wait for the pull request to show as mergeable. While another tool is resolving a merge in this checkout, don't switch branches or tidy up here.</value></data>
+  <data name="Tidy_UpdateBusy" xml:space="preserve"><value>{0}: not updated, and nor were the branches after it. This checkout has uncommitted changes or a merge under way, so another tool, such as a Claude Code session, may be working in it. It was left on the branch it is on; run the update again once that work is finished.</value></data>
+  <data name="Conflict_YourBranch" xml:space="preserve"><value>your branch</value></data>
+  <data name="Conflict_Added" xml:space="preserve"><value>{0} added lines here</value></data>
+  <data name="Conflict_Changed" xml:space="preserve"><value>{0} changed these lines</value></data>
+  <data name="Conflict_Removed" xml:space="preserve"><value>{0} removed these lines</value></data>
+  <data name="Conflict_KeptAbove" xml:space="preserve"><value>{0} still has the old copy of these lines and added lines above it</value></data>
+  <data name="Conflict_KeptBelow" xml:space="preserve"><value>{0} still has the old copy of these lines and added lines below it</value></data>
+  <data name="Conflict_KeptAround" xml:space="preserve"><value>{0} still has the old copy of these lines and added lines above and below it</value></data>
+  <data name="Conflict_Unchanged" xml:space="preserve"><value>{0} left these lines as they were</value></data>
+  <data name="Conflict_BothAdded" xml:space="preserve"><value>{0} and {1} both added lines at the same place</value></data>
+  <data name="Conflict_KeepNewAndAdded" xml:space="preserve"><value>Keep {0}'s version and the lines {1} added, not the old copy</value></data>
+  <data name="Conflict_Places" xml:space="preserve"><value>{0} places: {1}</value></data>
+  <data name="Conflict_BothAddedFile" xml:space="preserve"><value>{0} and {1} both added a file with this name.</value></data>
+  <data name="Conflict_ChangedDeleted" xml:space="preserve"><value>{0} changed this file and {1} deleted it.</value></data>
+  <data name="Conflict_Other" xml:space="preserve"><value>Git can't show this conflict line by line; open the file to see it.</value></data>
   <data name="Tidy_UpdateFailed" xml:space="preserve"><value>{0}: not updated: {1}</value></data>
   <data name="Tidy_UpdateDiverged" xml:space="preserve"><value>{0}: left as it was. It has {1} commit(s) that GitHub doesn't have, and GitHub has {2} that it doesn't have. On that branch, Pull from GitHub on Save and share brings the two together.</value></data>
   <data name="Tidy_UpdatePickedUp" xml:space="preserve"><value>{0} commit(s) were picked up from the branch's copy on GitHub first.</value></data>
@@ -689,7 +707,10 @@ Go ahead?</value></data>
   <data name="Checks_NoneAfterLimit" xml:space="preserve"><value>No checks have started after {0} minutes.</value></data>
   <data name="Review_Why_NotStarted" xml:space="preserve"><value>The checks the rules require haven't started yet, so the merge waits for them.</value></data>
   <data name="Review_NoneAfterLimit" xml:space="preserve"><value>The rules require checks, but none has started. Merge with bypass is offered again, in case they never start.</value></data>
-  <data name="Review_Why_Conflicts" xml:space="preserve"><value>The branch conflicts with main. The author updates it from Fix a problem and resolves the conflicts. A bypass can't merge conflicts.</value></data>
+  <data name="Review_Why_ConflictsOwn" xml:space="preserve"><value>The branch conflicts with {0}, and a bypass can't merge conflicts. Bring {0} into it and resolve the conflict on Fix a problem's Conflict card, or ask the Claude Code session that works on the branch to do it; with Auto-fix on for the pull request in the Claude desktop app it does that by itself.</value></data>
+  <data name="Review_Why_ConflictsOthers" xml:space="preserve"><value>The branch conflicts with {0}, and a bypass can't merge conflicts. Only its author can resolve that, in their own clone or Claude Code session. Ask the author to update posts a comment asking them to.</value></data>
+  <data name="Review_ConflictsFix" xml:space="preserve"><value>Resolve it on Fix a problem</value></data>
+  <data name="Review_ConflictsSwitch" xml:space="preserve"><value>Switch to {0} on Tidy up first</value></data>
   <data name="Review_Why_Behind" xml:space="preserve"><value>The branch is behind main. Update it, wait for the checks, then merge.</value></data>
   <data name="Review_Why_Blocked" xml:space="preserve"><value>GitHub's rules block the merge: a required review or check is missing. Merge with bypass if there is a reason to.</value></data>
   <data name="Review_FilesCard" xml:space="preserve"><value>Changed files</value></data>
