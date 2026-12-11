@@ -32,6 +32,8 @@ public partial class ReviewScreen : ScreenBase
     private int? _justMerged;
     // What has happened since the latest changes-requested review on the picked pull request, with its head commit (issue 201).
     private (int Number, SinceReview Since, string HeadOid)? _since;
+    // The branch checked out in this folder, read on each load, for where a conflict on the user's own pull request is resolved (issue 210).
+    private string _currentBranch = "";
 
     public ReviewScreen(IShell shell) : base(shell)
     {
@@ -155,6 +157,14 @@ public partial class ReviewScreen : ScreenBase
         }
         // The checks those rules require, else classic protection's, for a pull request with none yet (issue 119).
         _requiredChecks = await Workspace.GitHub.RequiredChecksAsync(_rules, Repo.OwnerAndName, Repo.DefaultBranch, ct);
+
+        // Only when one of the user's own pull requests is in conflict: whether its branch is checked out here (issue 210).
+        _currentBranch = "";
+        if (Repo.HasFolder && _pullRequests.Any(p => ReviewRules.HasConflicts(p) && ReviewRules.IsOwn(p, Workspace.Login)))
+        {
+            try { _currentBranch = (await Workspace.Git.StatusAsync(ct)).Branch; }
+            catch (Services.CommandFailedException) { }
+        }
 
         // Rebuilding the list raises SelectionChanged; that is this load reselecting, not the user choosing.
         _rebuilding = true;
@@ -337,7 +347,8 @@ public partial class ReviewScreen : ScreenBase
             int updated = results.Count(r => r.Outcome == Services.BranchUpdateOutcome.Updated);
             Shell.Announce(string.Format(Strings.Tidy_UpdateDone, updated, ready.Count));
             await RefreshAsync(ct);
-            Shell.ShowInfo(string.Join("\n\n", results.Select(r => Services.BranchUpdater.Describe(r, Repo.DefaultBranch))));
+            // Each with its pull request, so a conflict names it (issue 210).
+            Shell.ShowInfo(string.Join("\n\n", results.Select(r => Services.BranchUpdater.Describe(r, Repo.DefaultBranch, named.FirstOrDefault(p => p.HeadRefName == r.Branch)?.Number))));
         });
     }
 
@@ -412,7 +423,7 @@ public partial class ReviewScreen : ScreenBase
          : WaitFor(pr) == ChecksWait.NotStarted ? Strings.Review_Why_NotStarted
          : BlockerText(pr);
 
-    private static string BlockerText(GhPullRequest pr) => ReviewRules.Blocker(pr) switch
+    private string BlockerText(GhPullRequest pr) => ReviewRules.Blocker(pr) switch
     {
         MergeBlocker.None => Strings.Review_Why_None,
         MergeBlocker.Draft => Strings.Review_Why_Draft,
@@ -420,7 +431,8 @@ public partial class ReviewScreen : ScreenBase
         MergeBlocker.ChangesRequested => Strings.Review_Why_ChangesRequested,
         MergeBlocker.ChecksFailed => Strings.Review_Why_ChecksFailed,
         MergeBlocker.ChecksRunning => Strings.Review_Why_ChecksRunning,
-        MergeBlocker.Conflicts => Strings.Review_Why_Conflicts,
+        // The user's own resolves it here or in a Claude Code session; someone else's only its author can (issue 210).
+        MergeBlocker.Conflicts => string.Format(ReviewRules.IsOwn(pr, Workspace.Login) ? Strings.Review_Why_ConflictsOwn : Strings.Review_Why_ConflictsOthers, Repo.DefaultBranch),
         MergeBlocker.Behind => Strings.Review_Why_Behind,
         MergeBlocker.Computing => Strings.Review_Why_Computing,
         _ => Strings.Review_Why_Blocked,
@@ -618,6 +630,7 @@ public partial class ReviewScreen : ScreenBase
         MergeButton.IsEnabled = ReviewRules.CanMerge(pr);
         UpdateBranchButton.Visibility = ReviewRules.OffersUpdateBranch(pr) ? Visibility.Visible : Visibility.Collapsed;
         AskAuthorButton.Visibility = ReviewRules.OffersAskAuthor(pr, Workspace.Login) ? Visibility.Visible : Visibility.Collapsed;
+        ShowConflictLink(pr);
         // The bypass needs admin rights as well as the repository's setting (issues 74 and 81); where either rules it
         // out, a line says which.
         bool roleAllows = Roles.CanBypass(Workspace.Role);
@@ -628,6 +641,27 @@ public partial class ReviewScreen : ScreenBase
         BypassOwnText.Visibility = own ? Visibility.Visible : Visibility.Collapsed;
         UpdateBypassButton();
     }
+
+    /// <summary>
+    /// The link under the why line for the user's own pull request in conflict (issue 210): to Fix a problem when its
+    /// branch is checked out here, else to Tidy up, whose Local branches switches to it. Hidden otherwise.
+    /// </summary>
+    private void ShowConflictLink(GhPullRequest pr)
+    {
+        var route = ReviewRules.ConflictRouteFor(pr, Workspace.Login, Repo.HasFolder, _currentBranch);
+        var label = route switch
+        {
+            ConflictRoute.FixProblem => Strings.Review_ConflictsFix,
+            ConflictRoute.TidyUp => string.Format(Strings.Review_ConflictsSwitch, pr.HeadRefName),
+            _ => "",
+        };
+        ConflictLink.Content = label;
+        ConflictLink.Tag = route == ConflictRoute.FixProblem ? Screen.FixProblem : Screen.TidyUp;
+        AutomationProperties.SetName(ConflictLink, label);
+        ConflictLink.Visibility = route == ConflictRoute.None ? Visibility.Collapsed : Visibility.Visible;
+    }
+
+    private void ConflictLink_Click(object sender, RoutedEventArgs e) => OpenNextStep(sender);
 
     private void CommentBox_TextChanged(object sender, TextChangedEventArgs e) => UpdateCommentButtons();
     private void ReasonBox_TextChanged(object sender, TextChangedEventArgs e) => UpdateBypassButton();
@@ -750,7 +784,7 @@ public partial class ReviewScreen : ScreenBase
     private void AskAuthor_Click(object sender, RoutedEventArgs e)
     {
         if (_selected is not { } pr || pr.Author?.Login is not { Length: > 0 } author) return;
-        var comment = ReviewRules.AskAuthorComment(author, Repo.DefaultBranch);
+        var comment = ReviewRules.AskAuthorComment(author, Repo.DefaultBranch, ReviewRules.HasConflicts(pr));
         if (!ConfirmAction(ReviewAction.AskAuthor, string.Format(Strings.Review_ConfirmAskAuthor, pr.Number, comment.Trim()))) return;
         _ = Shell.RunAsync(async ct =>
         {

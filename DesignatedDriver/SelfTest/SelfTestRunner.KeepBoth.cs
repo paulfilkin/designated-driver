@@ -1,5 +1,6 @@
 using System.IO;
 using DesignatedDriver.Core;
+using DesignatedDriver.Resources;
 using DesignatedDriver.Services;
 
 namespace DesignatedDriver.SelfTest;
@@ -27,7 +28,49 @@ public static partial class SelfTestRunner
             && KeepBoth.Resolve("<<<<<<< branch\nb\n||||||| base\n=======\nm\n") is null,
             "Keep both: a file with no conflict, markers not in diff3 form or a conflict that doesn't close isn't resolved");
 
+        ConflictSidesChecks(check);
         RealGitKeepBothCheck(check);
+    }
+
+    /// <summary>What each side did in a conflict Keep both can't resolve, in words (issue 210).</summary>
+    private static void ConflictSidesChecks(Action<bool, string> check)
+    {
+        static string Hunk(string branch, string original, string main) => $"Intro.\n<<<<<<< branch\n{branch}||||||| base\n{original}=======\n{main}>>>>>>> main\nEnd.\n";
+
+        check(ConflictSides.Read(Hunk("", "", "Main para.\n")) is [{ Main: SideChange.Added, Branch: SideChange.Unchanged }],
+            "Conflict sides: lines added only by main are added on main's side and unchanged on the branch's");
+        check(ConflictSides.Read(Hunk("Intro from the branch.\n", "Intro.\n", "Intro.\n")) is [{ Main: SideChange.Unchanged, Branch: SideChange.Changed }]
+            && ConflictSides.Read(Hunk("Intro from the branch.\n", "Intro.\n", "Intro from main.\n")) is [{ Main: SideChange.Changed, Branch: SideChange.Changed }]
+            && ConflictSides.Read(Hunk("", "Intro.\n", "Intro from main.\n")) is [{ Main: SideChange.Changed, Branch: SideChange.Removed }],
+            "Conflict sides: lines changed by the branch, by both, and removed by one while the other changed them");
+        check(ConflictSides.Read(Hunk("New para.\n\nOld para.\n", "Old para.\n", "Rewritten para.\n")) is [{ Main: SideChange.Changed, Branch: SideChange.KeptAddedAbove }]
+            && ConflictSides.Read(Hunk("Old para.\n\nNew para.\n\n", "\nOld para.\n", "Rewritten.\n")) is [{ Branch: SideChange.KeptAddedBelow }]
+            && ConflictSides.Read(Hunk("Top.\nOld para.\nFoot.\n", "Old para.\n", "Rewritten.\n")) is [{ Branch: SideChange.KeptAddedAround }],
+            "Conflict sides: a side that still has the original lines with new ones above, below or round them kept the old copy, blank lines at the edges aside");
+
+        var oldCopy = ConflictSides.Describe(new ConflictHunk(SideChange.Changed, SideChange.KeptAddedAbove), "main");
+        check(oldCopy == "main changed these lines; your branch still has the old copy of these lines and added lines above it. Keep main's version and the lines your branch added, not the old copy",
+            "Conflict sides: main rewrote the lines and the branch kept the old copy with a paragraph above it, and the words say which parts to keep");
+        check(ConflictSides.Describe(new ConflictHunk(SideChange.KeptAddedAbove, SideChange.Changed), "main")
+                == "main still has the old copy of these lines and added lines above it; your branch changed these lines. Keep your branch's version and the lines main added, not the old copy"
+            && ConflictSides.Describe(new ConflictHunk(SideChange.Changed, SideChange.Changed), "main") == "main changed these lines; your branch changed these lines"
+            && ConflictSides.Describe(new ConflictHunk(SideChange.Added, SideChange.Added), "main") == "main and your branch both added lines at the same place"
+            && ConflictSides.Describe(new ConflictHunk(SideChange.Added, SideChange.Unchanged), "trunk") == "trunk added lines here; your branch left these lines as they were",
+            "Conflict sides: main's side comes first, the branch is your branch, and the default branch is named as it is");
+
+        check(ConflictSides.DescribeFile(Hunk("b\n", "o\n", "m\n"), "main") == "main changed these lines; your branch changed these lines."
+            && ConflictSides.DescribeFile("a\n<<<<<<< branch\nb\n||||||| base\no\n=======\nm\n>>>>>>> main\nc\n<<<<<<< branch\n||||||| base\no2\n=======\nm2\n>>>>>>> main\n", "main")
+                == "2 places: main changed these lines; your branch changed these lines. main changed these lines; your branch removed these lines."
+            && ConflictSides.DescribeFile("x\r\n<<<<<<< branch\r\nb\r\n||||||| base\r\no\r\n=======\r\nm\r\n>>>>>>> main\r\ny", "main") == "main changed these lines; your branch changed these lines.",
+            "Conflict sides: a file is one line, with how many places when there are several, and Windows line endings read the same");
+        check(ConflictSides.DescribeFile("no conflict\n", "main") is null && ConflictSides.DescribeFile("<<<<<<< HEAD\nb\n=======\nm\n>>>>>>> main\n", "main") is null
+            && ConflictSides.Read("<<<<<<< branch\nb\n||||||| base\n=======\nm\n") is null,
+            "Conflict sides: no conflict, markers not in diff3 form or a conflict that doesn't close gives nothing");
+        check(ConflictSides.DescribeStatus("AA", "main") == "main and your branch both added a file with this name."
+            && ConflictSides.DescribeStatus("UD", "main") == "your branch changed this file and main deleted it."
+            && ConflictSides.DescribeStatus("DU", "main") == "main changed this file and your branch deleted it."
+            && ConflictSides.DescribeStatus("DD", "main") == Strings.Conflict_Other,
+            "Conflict sides: a file without three versions is worded from its status: added by both, or changed on one side and deleted on the other");
     }
 
     /// <summary>Tidy up's update with real Git and a local bare repository as origin; nothing leaves the machine.</summary>
@@ -63,22 +106,32 @@ public static partial class SelfTestRunner
             Must(work, "switch", "--quiet", "-c", "feature/2-changed", "main");
             Write("Intro from the branch.\n\n**First** para.\n\n### Next\n");
             Must(work, "commit", "--quiet", "-am", "Change the intro"); Must(work, "push", "--quiet", "-u", "origin", "feature/2-changed");
+            // A paragraph added directly above the intro, which main rewrites (issue 210).
+            Must(work, "switch", "--quiet", "-c", "feature/3-above", "main");
+            Write("**Top** para.\n\nIntro.\n\n**First** para.\n\n### Next\n");
+            Must(work, "commit", "--quiet", "-am", "Add a paragraph above the intro"); Must(work, "push", "--quiet", "-u", "origin", "feature/3-above");
             Must(work, "switch", "--quiet", "main");
             Write("Intro from main.\n\n**First** para.\n\n**Main** para.\n\n### Next\n");
             Must(work, "commit", "--quiet", "-am", "Change the intro and add a paragraph"); Must(work, "push", "--quiet", "origin", "main");
             var changedBefore = Head("origin/feature/2-changed");
 
-            var results = new BranchUpdater(git).UpdateAsync(["feature/1-added", "feature/2-changed"], "main", CancellationToken.None).GetAwaiter().GetResult();
+            var results = new BranchUpdater(git).UpdateAsync(["feature/1-added", "feature/2-changed", "feature/3-above"], "main", CancellationToken.None).GetAwaiter().GetResult();
             Must(work, "fetch", "--quiet");
 
-            check(results.Count == 2 && results[0] is { Outcome: BranchUpdateOutcome.Updated, KeptBoth: ["doc.md"] }
+            check(results.Count == 3 && results[0] is { Outcome: BranchUpdateOutcome.Updated, KeptBoth: ["doc.md"] }
                 && Show("origin/feature/1-added:doc.md") == "Intro from main.\n\n**First** para.\n\n**Main** para.\n\n**Branch** para.\n\n### Next\n"
                 && git.RunAsync(CancellationToken.None, "merge-base", "--is-ancestor", "origin/main", "origin/feature/1-added").GetAwaiter().GetResult().Succeeded,
                 "Keep both, with real Git: Tidy up's update keeps both added paragraphs, main's first, commits the merge and pushes it");
-            check(results.Count == 2 && results[1].Outcome == BranchUpdateOutcome.Conflict && Head("origin/feature/2-changed") == changedBefore
+            check(results.Count == 3 && results[1].Outcome == BranchUpdateOutcome.Conflict && Head("origin/feature/2-changed") == changedBefore
                 && !git.IsMergeInProgressAsync(CancellationToken.None).GetAwaiter().GetResult()
                 && git.StatusAsync(CancellationToken.None).GetAwaiter().GetResult() is { Branch: "main", IsClean: true },
                 "Keep both, with real Git: a branch whose conflict changes an original line is undone and left as it was, and the update ends on a clean main");
+            // What each side did, read before the merge was undone (issue 210).
+            check(results.Count == 3 && results[1].Conflicts is [{ Path: "doc.md", Description: "main changed these lines; your branch changed these lines." }],
+                "Conflict sides, with real Git: a conflict both sides changed is described in the update's result");
+            check(results.Count == 3 && results[2] is { Outcome: BranchUpdateOutcome.Conflict, Conflicts: [{ Path: "doc.md" } above] }
+                && above.Description == ConflictSides.Describe(new ConflictHunk(SideChange.Changed, SideChange.KeptAddedAbove), "main") + ".",
+                "Conflict sides, with real Git: main rewrote a paragraph and the branch added one directly above its old copy, and the words say to keep main's version and the branch's paragraph");
         }
         finally
         {

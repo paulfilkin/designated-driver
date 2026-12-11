@@ -134,12 +134,27 @@ public static class ReviewRules
 
     public static bool OffersUpdateBranch(GhPullRequest pr) => pr.MergeStateStatus.Equals("BEHIND", StringComparison.OrdinalIgnoreCase);
 
+    /// <summary>True when GitHub reports the branch in conflict with the default branch.</summary>
+    public static bool HasConflicts(GhPullRequest pr) => pr.MergeStateStatus.Equals("DIRTY", StringComparison.OrdinalIgnoreCase);
+
     /// <summary>
     /// Ask the author to update, on someone else's pull request that is behind main (issue 96): a comment instead
-    /// of a push to their branch, which the branch's rules may make costly for the reviewer.
+    /// of a push to their branch, which the branch's rules may make costly for the reviewer. Also on one in conflict
+    /// with main, which only its author can resolve (issue 210).
     /// </summary>
     public static bool OffersAskAuthor(GhPullRequest pr, string login)
-        => OffersUpdateBranch(pr) && !IsOwn(pr, login) && (pr.Author?.Login ?? "").Length > 0;
+        => (OffersUpdateBranch(pr) || HasConflicts(pr)) && !pr.IsDraft && !IsOwn(pr, login) && (pr.Author?.Login ?? "").Length > 0;
+
+    /// <summary>
+    /// Where Review sends the user for their own pull request in conflict (issue 210): Fix a problem when its branch
+    /// is checked out in this folder, Tidy up's Local branches to switch to it otherwise, and nowhere for someone
+    /// else's pull request, one not in conflict or a repository with no folder.
+    /// </summary>
+    public static ConflictRoute ConflictRouteFor(GhPullRequest pr, string login, bool hasFolder, string currentBranch)
+    {
+        if (!HasConflicts(pr) || pr.IsDraft || !IsOwn(pr, login) || !hasFolder || pr.HeadRefName.Length == 0) return ConflictRoute.None;
+        return string.Equals(currentBranch, pr.HeadRefName, StringComparison.Ordinal) ? ConflictRoute.FixProblem : ConflictRoute.TidyUp;
+    }
 
     /// <summary>
     /// Whether Update the branch from main asks first: on someone else's pull request it pushes to their branch as
@@ -160,12 +175,17 @@ public static class ReviewRules
     }
 
     /// <summary>
-    /// The comment Ask the author posts: the author named, and the branch to merge in. Repository content, so
-    /// English and not in the resources.
+    /// The comment Ask the author posts: the author named, and the branch to merge in; for a branch in conflict, that
+    /// it conflicts and the conflicts need resolving (issue 210). Repository content, so English and not in the resources.
     /// </summary>
-    public static string AskAuthorComment(string author, string defaultBranch)
-        => $"@{author}, this branch is behind {defaultBranch}. Please merge {defaultBranch} into it so it can be reviewed and merged.\n";
+    public static string AskAuthorComment(string author, string defaultBranch, bool conflicts = false)
+        => conflicts
+            ? $"@{author}, this branch conflicts with {defaultBranch}. Please merge {defaultBranch} into it and resolve the conflicts so it can be reviewed and merged.\n"
+            : $"@{author}, this branch is behind {defaultBranch}. Please merge {defaultBranch} into it so it can be reviewed and merged.\n";
 }
+
+/// <summary>Where Review sends the user for their own pull request in conflict (issue 210).</summary>
+public enum ConflictRoute { None, FixProblem, TidyUp }
 
 /// <summary>
 /// What updating someone else's branch costs the reviewer: with last-push approval they can't approve afterwards,
