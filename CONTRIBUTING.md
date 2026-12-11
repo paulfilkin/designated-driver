@@ -93,6 +93,16 @@ Claude Code, Copilot and similar tools are allowed, with these conditions:
 - Don't paste personal data or secrets into an assistant.
 - If you use Claude Code, the conventions in this file are the ones to give it.
 
+**For the assistant.**  Follow `Docs\Working with Git.md`, sections 9 ("Several pull requests at once") and 10 ("Working with others").  Before you act, check the open pull requests, the local branches and `git worktree list`, and tell the user first, with what you suggest, when:
+
+- the work would start a second branch while another is open, or change files an open pull request changes: suggest finishing that one first;
+- the work covers more than one issue: suggest one branch for each;
+- you would switch branches, merge or reset in a folder that another tool or session may be using: suggest a worktree;
+- a merge stops on a conflict: say what each side did in each file and which lines you would keep, and wait where one side rewrote lines the other side still has an old copy of;
+- the branch or pull request is someone else's: don't push to it, rebase it or close it; suggest asking the author.
+
+Never force-push, rebase a pushed branch, or merge a pull request unless the user asks.
+
 ## 9. What the reviewer checks
 
 - It does what the pull request says, and nothing else.

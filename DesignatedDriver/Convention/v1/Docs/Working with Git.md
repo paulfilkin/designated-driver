@@ -273,11 +273,42 @@ git push
 
 **Change only what you mean to.**  A Markdown paragraph is usually one line, so two edits anywhere in the same paragraph conflict.  Don't rewrap a paragraph or reword sentences your change doesn't need.
 
-## 10. Working with Claude Code
+## 10. Working with others
 
-Claude Code can run these steps for you.  Tell it to follow `CONTRIBUTING.md`, and to propose each commit message and wait for your approval.  Some prompts that work:
+With collaborators, or with more than one Claude Code session, most trouble comes from two pieces of work in the same files or the same folder at once.  These habits keep each piece of work apart.
+
+**One issue, one branch, one pull request.**  Don't put two issues on one branch, even small ones that touch the same files.  Each pull request is then one commit on `{{defaultBranch}}` that can be reviewed, reverted or traced back to its issue on its own.
+
+**Say what you are working on before you start.**  Check the board's **In Progress** column and the open pull requests, then assign the issue to yourself and move its card, so nobody starts the same work.  Designated Driver's Start work does both and says who else has the issue.
+
+**Work in sequence where you can.**  Merge one branch before you start the next.  Run two at once only when they change different files (section 9, "Look before you start").  A branch that waits behind another one changing the same files only gathers conflicts.
+
+**Keep branches short.**  Small issues, merged within days.  A branch open for weeks drifts from `{{defaultBranch}}`, and Guard fails a pull request more than {{behindLimit}} commits behind it.
+
+**Never change someone else's branch.**  Don't push to it, rebase it or close its pull request.  If it is behind `{{defaultBranch}}` or in conflict with it, ask the author: Designated Driver's Review has **Ask the author to update**, which posts a comment.  Updating it yourself makes you its last pusher, and under some rules you can't then approve it.
+
+**Never rewrite history others have seen.**  Bring `{{defaultBranch}}` into a pushed branch by merging, never by rebasing, and never force-push.
+
+**One tool per folder.**  A folder has one branch checked out at a time, so two tools in one folder, you and a Claude Code session or two sessions, switch branches under each other.  Give each piece of work that runs alongside another its own worktree, a second folder on the same clone:
+
+```powershell
+git worktree add ..\{{name}}-43 -b feature/43-short-description origin/{{defaultBranch}}
+```
+
+Work and commit in that folder as usual.  Once the pull request is merged, remove it; Designated Driver's Tidy up does this before it deletes a merged branch.
+
+```powershell
+git worktree remove ..\{{name}}-43
+```
+
+**Hand over when you stop.**  Push the branch, and comment on the issue with what is done, what is left and anything decided, so the next person, or the next session, starts from there.
+
+## 11. Working with Claude Code
+
+Claude Code can run these steps for you.  Tell it to follow `CONTRIBUTING.md`, and to propose each commit message and wait for your approval.  Section 8 of `CONTRIBUTING.md` tells it when to stop and ask you first, following section 10 here.  Some prompts that work:
 
 - Starting: "Read issue 42, check git status, pull {{defaultBranch}}, then create a branch for it."
+- Before a second piece of work: "Check the open pull requests and branches for files issue 43 would change, and tell me whether to wait or use a worktree."
 - Finishing: "Run the checks, propose a commit message, and once I approve it, push the branch and open a pull request with the template filled in and Closes #42."
 - After a merge: "Switch to {{defaultBranch}}, pull, and delete my local branch."
 
