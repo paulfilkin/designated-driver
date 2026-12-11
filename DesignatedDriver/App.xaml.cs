@@ -14,6 +14,11 @@ public partial class App : Application
     {
         base.OnStartup(e);
 
+        // Stopping a command kills git with its hidden console, and a helper git is starting at that moment (ssh,
+        // git-remote-https) fails to start. Without this, Windows shows an "unable to start correctly (0xc0000142)"
+        // box for it. Commands inherit the error mode, so the stopped command ends without one.
+        SetErrorMode(GetErrorMode() | SemFailCriticalErrors);
+
         // --self-test: run the built-in checks, print PASS or FAIL per check, and exit with the number of failures.
         if (e.Args.Contains("--self-test", StringComparer.OrdinalIgnoreCase))
         {
@@ -139,6 +144,14 @@ public partial class App : Application
         if (handle == IntPtr.Zero || handle == new IntPtr(-1)) return false;
         return GetFileType(handle) != FileTypeUnknown;
     }
+
+    private const uint SemFailCriticalErrors = 0x0001;
+
+    [DllImport("kernel32.dll")]
+    private static extern uint SetErrorMode(uint mode);
+
+    [DllImport("kernel32.dll")]
+    private static extern uint GetErrorMode();
 
     private const int StdOutputHandle = -11;
     private const uint FileTypeUnknown = 0;
