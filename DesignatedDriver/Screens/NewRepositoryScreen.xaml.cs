@@ -49,6 +49,7 @@ public partial class NewRepositoryScreen : ScreenBase
             AutomationProperties.SetName(box, item.Text);
             ChecklistPanel.Children.Add(box);
         }
+        NoBuildBox.Text = ConventionNoBuildText;
         ShowPage(0);
     }
 
@@ -368,6 +369,10 @@ public partial class NewRepositoryScreen : ScreenBase
         // A rerun keeps the files the secrets check already allows, rather than dropping them (issue 94).
         if (AllowedSecretsBox.Text.Trim().Length == 0 && facts.Manifest?.Answers?.AllowedSecretFiles is { Count: > 0 } allowed)
             AllowedSecretsBox.Text = string.Join(Environment.NewLine, allowed);
+        // A rerun keeps the repository's own list of changes that don't need a build, even an empty one, while the box
+        // still holds the convention's (issue 221).
+        if (NoBuildBox.Text == ConventionNoBuildText && facts.Manifest?.Answers?.NoBuildPaths is { } noBuild)
+            NoBuildBox.Text = string.Join(Environment.NewLine, noBuild);
         if (DescriptionBox.Text.Trim().Length == 0 && facts.Details is { Description.Length: > 0 } d) DescriptionBox.Text = d.Description;
 
         // A repository that already publishes releases another way would get a second release from each tag, so the
@@ -413,6 +418,9 @@ public partial class NewRepositoryScreen : ScreenBase
     /// <summary>True while the release workflow is unticked because the last scan found releases made another way.</summary>
     private bool _releaseLeftOff;
 
+    /// <summary>The convention's list of changes that don't need a build, as the wizard's box shows it.</summary>
+    private static string ConventionNoBuildText => string.Join(Environment.NewLine, BuildSkip.ConventionPaths);
+
     private static bool IsDotNetProject(string path)
         => path.EndsWith(".csproj", StringComparison.OrdinalIgnoreCase) || path.EndsWith(".fsproj", StringComparison.OrdinalIgnoreCase) || path.EndsWith(".vbproj", StringComparison.OrdinalIgnoreCase);
 
@@ -440,8 +448,15 @@ public partial class NewRepositoryScreen : ScreenBase
         // Exact paths only, so an exemption can't quietly widen (issue 94).
         var (allowedSecrets, refused) = SecretsCheck.Parse(AllowedSecretsBox.Text);
         if (refused.Count > 0) { Shell.ShowError(string.Format(Strings.Setup_AllowedSecretsWildcard, string.Join(", ", refused))); return; }
+        // A workflow change always needs a run, so no pattern may cover the workflows (issue 221).
+        var (noBuild, covering) = BuildSkip.Parse(NoBuildBox.Text);
+        if (covering.Count > 0) { Shell.ShowError(string.Format(Strings.Setup_NoBuildWorkflows, string.Join(", ", covering))); return; }
         var answers = Answers(behind);
         answers.AllowedSecretFiles = allowedSecrets;
+        answers.NoBuildPaths = noBuild;
+        // A project file that uses a file inside the list would have a change to it skip a build that needs it.
+        var uses = ProjectFilesUsing(answers.Folder, noBuild);
+        if (uses.Count > 0 && !Shell.Confirm(string.Format(Strings.Setup_NoBuildProjectUses, string.Join(Environment.NewLine, uses)), Strings.Setup_NoBuild)) return;
         // The protocol is a tool-wide choice: remembered for the next repository.
         if (!Workspace.Settings.GitProtocol.Equals(answers.GitProtocol, StringComparison.OrdinalIgnoreCase) || !Workspace.Settings.SshHost.Equals(answers.SshHost, StringComparison.OrdinalIgnoreCase))
         {
@@ -452,6 +467,22 @@ public partial class NewRepositoryScreen : ScreenBase
         _plan = _setup.Build(answers, _facts);
         ShowPlan(_plan);
         ShowPage(2);
+    }
+
+    /// <summary>
+    /// The items the repository's .NET project files include from inside the patterns, from the files the scan listed
+    /// and read from the folder; nothing for a repository that isn't on this machine yet.
+    /// </summary>
+    private List<string> ProjectFilesUsing(string folder, IReadOnlyList<string> patterns)
+    {
+        var uses = new List<string>();
+        if (patterns.Count == 0 || _facts is null || !Directory.Exists(folder)) return uses;
+        foreach (var project in _facts.Files.Where(BuildSkip.IsProjectFile))
+        {
+            try { uses.AddRange(BuildSkip.ProjectUses(project, File.ReadAllText(Path.Combine(folder, project.Replace('/', '\\'))), patterns)); }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+        }
+        return uses;
     }
 
     private SetupAnswers Answers(int behindLimit) => new()

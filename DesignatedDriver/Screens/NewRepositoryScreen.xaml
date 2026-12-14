@@ -161,6 +161,12 @@
                          AutomationProperties.Name="{x:Static res:Strings.Setup_AllowedSecrets}" AutomationProperties.HelpText="{x:Static res:Strings.Setup_AllowedSecretsHelp}"/>
                 <TextBlock Text="{x:Static res:Strings.Setup_AllowedSecretsHelp}" Style="{StaticResource HelperText}" TextWrapping="Wrap"/>
 
+                <!-- Patterns for changes that don't need a build, one per line (issue 221); filled with the convention's list. -->
+                <TextBlock Text="{x:Static res:Strings.Setup_NoBuild}" Style="{StaticResource LabelText}"/>
+                <TextBox x:Name="NoBuildBox" Style="{StaticResource MonoTextBox}" AcceptsReturn="True" MinHeight="56" MaxWidth="640" HorizontalAlignment="Stretch"
+                         AutomationProperties.Name="{x:Static res:Strings.Setup_NoBuild}" AutomationProperties.HelpText="{x:Static res:Strings.Setup_NoBuildHelp}"/>
+                <TextBlock Text="{x:Static res:Strings.Setup_NoBuildHelp}" Style="{StaticResource HelperText}" TextWrapping="Wrap"/>
+
                 <TextBlock Text="{x:Static res:Strings.Setup_BoardToken}" Style="{StaticResource LabelText}"/>
                 <TextBlock Text="{x:Static res:Strings.Setup_BoardTokenHelp}" Style="{StaticResource HelperText}" Margin="0,0,0,6"/>
                 <StackPanel Orientation="Horizontal">

@@ -57,6 +57,7 @@ public static partial class SelfTestRunner
             AfterMergeChecks(Check);
             SharedFilesChecks(Check);
             SecretsCheckChecks(Check);
+            BuildSkipChecks(Check);
             SettingsChecks(Check);
             ManifestChecks(Check);
             CapabilityChecks(Check);

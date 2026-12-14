@@ -47,6 +47,8 @@ public sealed class SetupAnswers
     public List<string> Topics { get; set; } = [];
     /// <summary>Exact paths CI's committed-secrets check allows, such as a strong-name key that must stay stable (issue 94).</summary>
     public List<string> AllowedSecretFiles { get; set; } = [];
+    /// <summary>Patterns for changes that don't need a build (issue 221); the convention's list unless changed, empty for none.</summary>
+    public List<string> NoBuildPaths { get; set; } = [.. BuildSkip.ConventionPaths];
     /// <summary>Workflows other than the convention's to remove in the set-up pull request, ticked in the wizard; a one-off, not kept in the manifest.</summary>
     public List<string> RemoveWorkflows { get; set; } = [];
     /// <summary>
@@ -104,6 +106,8 @@ public sealed class SetupAnswers
             BehindLimit = a?.BehindLimit ?? 10,
             Topics = a?.Topics is { } t ? [.. t] : [],
             AllowedSecretFiles = a?.AllowedSecretFiles is { } s ? [.. s] : [],
+            // A manifest written before the list existed gets the convention's (issue 221).
+            NoBuildPaths = a?.NoBuildPaths is { } n ? [.. n] : [.. BuildSkip.ConventionPaths],
         };
     }
 }
