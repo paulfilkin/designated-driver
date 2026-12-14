@@ -44,6 +44,7 @@ Every pull request runs two workflows on GitHub.  Both must pass before a merge.
 
 - It fails if a data file, key, certificate or `.env` file is in the repository.
 - It builds the project with warnings treated as errors, then runs the tests and the self-test where the project has them.
+- It skips the build and the tests when every file the pull request changes is inside `Docs/**`, `*.md`, `LICENSE`, `.github/ISSUE_TEMPLATE/**` or `.github/pull_request_template.md`.  The check for data and keys still runs, and the check passes, so a change to the documents doesn't wait for a build.  `*` matches within a folder and `**` across folders; the list is kept in `.github/designated-driver.json`.
 
 **Guard** (`.github/workflows/guard.yml`):
 

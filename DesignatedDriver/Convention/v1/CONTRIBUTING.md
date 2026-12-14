@@ -21,7 +21,7 @@ Every pull request runs two workflows on GitHub.  Both must pass before a merge.
 **{{requiredCheck}}** (`.github/workflows/ci.yml`):
 
 - It fails if a data file, key, certificate or `.env` file is in the repository.
-- It builds the project with warnings treated as errors, then runs the tests and the self-test where the project has them.
+- It builds the project with warnings treated as errors, then runs the tests and the self-test where the project has them.{{buildSkipLine}}
 
 **Guard** (`.github/workflows/guard.yml`):
 

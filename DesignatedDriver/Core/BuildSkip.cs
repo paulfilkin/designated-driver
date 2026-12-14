@@ -127,6 +127,21 @@ public static class BuildSkip
             "\n";
     }
 
+    /// <summary>
+    /// What follows the required check's build line in CONTRIBUTING.md (issue 232): a bullet naming the patterns and
+    /// saying which pull requests pass without a build. Nothing when skipping is off, so the file is as it always was.
+    /// The convention's files are English, so the list is joined here rather than from the app's strings.
+    /// </summary>
+    public static string ContributingLine(IReadOnlyList<string> patterns)
+    {
+        if (patterns.Count == 0) return "";
+        var quoted = patterns.Select(p => "`" + p + "`").ToList();
+        var list = quoted.Count == 1 ? quoted[0] : string.Join(", ", quoted.Take(quoted.Count - 1)) + " or " + quoted[^1];
+        return $"\n- It skips the build and the tests when every file the pull request changes is inside {list}.  "
+            + "The check for data and keys still runs, and the check passes, so a change to the documents doesn't wait for a build.  "
+            + "`*` matches within a folder and `**` across folders; the list is kept in `.github/designated-driver.json`.";
+    }
+
     /// <summary>The language's build steps, each made to run only when the changes need a build; unchanged when skipping is off.</summary>
     public static string GuardSteps(string steps, IReadOnlyList<string> patterns)
     {
