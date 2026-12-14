@@ -1329,6 +1329,7 @@ Fix the cause and press Retry. Steps already done are not repeated.</value></dat
   <data name="Status_Actions" xml:space="preserve"><value>Actions this month</value></data>
   <data name="Status_ActionsOnGitHub" xml:space="preserve"><value>GitHub shows the month's minutes on its billing page.</value></data>
   <data name="Status_OpenBilling" xml:space="preserve"><value>Open billing on GitHub</value></data>
+  <data name="Status_OpenRepositoryHelp" xml:space="preserve"><value>Open the repository on GitHub.</value></data>
   <data name="Status_OpenBillingHelp" xml:space="preserve"><value>Opens the billing page on GitHub, where the month's Actions usage is shown</value></data>
   <data name="Status_ActionsFree" xml:space="preserve"><value>Public repository: Actions minutes are free here.</value></data>
   <data name="Status_AddMissing" xml:space="preserve"><value>Add missing issues</value></data>

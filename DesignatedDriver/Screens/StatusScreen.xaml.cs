@@ -28,6 +28,8 @@ public partial class StatusScreen : ScreenBase
     private void Refresh_Click(object sender, RoutedEventArgs e) => _ = Shell.RunRefreshAsync(RefreshAsync);
 
     private void ChangeFolder_Click(object sender, RoutedEventArgs e) => Shell.Navigate(Screen.Repositories);
+    private void OpenRepository_Click(object sender, RoutedEventArgs e) { if (Repo.OwnerAndName.Length > 0) Shell.OpenUrl($"https://github.com/{Repo.OwnerAndName}"); }
+    private void OpenBoard_Click(object sender, RoutedEventArgs e) => OpenBoard();
 
     protected override async Task LoadAsync(CancellationToken ct)
     {
@@ -49,6 +51,7 @@ public partial class StatusScreen : ScreenBase
         if (Repo.HasFolder) await Workspace.ReadOriginAsync(ct);
         Workspace.ReadManifest();
         OwnerRepoText.Text = Repo.OwnerAndName.Length > 0 ? Repo.OwnerAndName : Strings.Status_Unknown;
+        RepositoryLink.Visibility = Repo.OwnerAndName.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
         if (report.Auth.SignedIn) await Workspace.RefreshIdentityAsync(ct);
         UserRoleText.Text = Workspace.IdentityKnown
             ? string.Format(Strings.Status_UserAndRole, Workspace.Login, Workspace.IsAdmin ? Strings.Role_Admin : Strings.Role_Contributor, Workspace.Permission)
@@ -60,6 +63,8 @@ public partial class StatusScreen : ScreenBase
             : Strings.Status_NoConvention;
         CheckLink.Visibility = Workspace.Manifest is not null && !Repo.KeepsOwnConventions ? Visibility.Visible : Visibility.Collapsed;
         BoardText.Text = Workspace.Board is { } b ? string.Format(Strings.Status_BoardLine, b.Owner, b.Number) : Strings.Status_NoBoard;
+        // Shown as soon as a board is named, without waiting for the Automation card to read it (issue 225).
+        ShowBoardLink(BoardLink);
 
         // 3. What the plan allows, from the repository's visibility and a probe of the branch rules endpoint.
         CapabilitiesPanel.Children.Clear();
