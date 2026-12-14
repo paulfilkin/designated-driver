@@ -439,6 +439,8 @@ All four phases were built on 20 November 2026 and released as v0.1.0, with two 
 
 **Triage and Start work link to the board** (5).  Both screens show each issue's column, but the board itself, to reorder cards or change fields the app doesn't edit, had to be found on GitHub by hand.  **Open the board** sits in the header of the card that lists the issues, after Triage's Only those waiting on me and before Start work's Refresh.  It shows whenever the repository names a board (`ScreenBase.ShowBoardLink`), even when the board couldn't be read, since the browser may be signed in where the app lacks the project scope.  Pressing it reads whether the board's owner is a user or an organisation (`GitHubService.OwnerTypeAsync`, one REST call) and opens `BoardFeed.BoardUrl`, under `users/` or `orgs/`, so loading the screen reads nothing more.  `BoardFeed.WorkflowsUrl` is now that URL with `/workflows` added.  The board link the convention writes into CONTRIBUTING.md is still always under `users/`, so repositories already set up see no change in Check.
 
+**Status links to the repository and the board** (5).  Status's Repository card named the repository and the board as text only.  **Open on GitHub** on the GitHub repository row opens `https://github.com/<owner>/<name>` when the owner and name are known, and **Open the board** on the Board row is Triage's link, shown as soon as a board is named, without waiting for the Automation card to read it.  Both sit in the card's third column, as Change does on the Folder row.
+
 ### 12.3 Releases
 
 | Version | Date | What it added |
