@@ -1191,6 +1191,14 @@ The clone and the repository on GitHub are not touched.</value></data>
   <data name="Setup_ChecklistHelp" xml:space="preserve"><value>Written into the pull request template. Untick what does not apply to this project.</value></data>
   <data name="Setup_AllowedSecrets" xml:space="preserve"><value>Files the secrets check allows</value></data>
   <data name="Setup_AllowedSecretsHelp" xml:space="preserve"><value>CI fails on any tracked key, certificate, .env or data file. Name here, one exact path per line, a file the repository tracks on purpose, such as a strong-name key that must stay the same. Every other match still fails. Wildcards aren't accepted.</value></data>
+  <data name="Setup_NoBuild" xml:space="preserve"><value>Changes that don't need a build</value></data>
+  <data name="Setup_NoBuildHelp" xml:space="preserve"><value>A pull request or push that changes only files inside these paths passes the required check without building or testing. One pattern per line, from the repository's root: * matches within a folder and ** across folders, so *.md is the Markdown at the root and Docs/** everything under Docs. Empty the box to build every change. The workflows can't be listed.</value></data>
+  <data name="Setup_NoBuildWorkflows" xml:space="preserve"><value>A change to a workflow always needs a build, so these can't be in the changes that don't need one: {0}</value></data>
+  <data name="Setup_NoBuildProjectUses" xml:space="preserve"><value>These project files use files in the changes that don't need a build, so a change to one of them would skip a build that needs it:
+
+{0}
+
+Go on with this list?</value></data>
   <data name="Setup_AllowedSecretsWildcard" xml:space="preserve"><value>The files the secrets check allows must be exact paths, without * ? or [: {0}</value></data>
   <data name="Setup_BoardToken" xml:space="preserve"><value>Board token</value></data>
   <data name="Setup_BoardTokenHelp" xml:space="preserve"><value>The board workflow adds new issues and pull requests to the board; GitHub&apos;s own automations then move them. It needs a classic personal access token with the repo and project scopes, stored as the PROJECT_TOKEN secret for Actions and for Dependabot. Optional: without it the workflow is written but adds nothing, and the tool adds issues to the board as it creates them. The board&apos;s own Auto-add workflow does the same job with no token.</value></data>

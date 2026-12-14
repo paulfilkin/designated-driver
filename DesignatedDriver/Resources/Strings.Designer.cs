@@ -2446,6 +2446,18 @@ public static class Strings
     /// <summary>Next</summary>
     public static string Setup_Next => Get("Setup_Next");
 
+    /// <summary>Changes that don&apos;t need a build</summary>
+    public static string Setup_NoBuild => Get("Setup_NoBuild");
+
+    /// <summary>A pull request or push that changes only files inside these paths passes the required c...</summary>
+    public static string Setup_NoBuildHelp => Get("Setup_NoBuildHelp");
+
+    /// <summary>These project files use files in the changes that don&apos;t need a build, so a change to on...</summary>
+    public static string Setup_NoBuildProjectUses => Get("Setup_NoBuildProjectUses");
+
+    /// <summary>A change to a workflow always needs a build, so these can&apos;t be in the changes that don&apos;...</summary>
+    public static string Setup_NoBuildWorkflows => Get("Setup_NoBuildWorkflows");
+
     /// <summary>No token is held. Go back to Options and enter one, or start over without the secret step.</summary>
     public static string Setup_NoToken => Get("Setup_NoToken");
 

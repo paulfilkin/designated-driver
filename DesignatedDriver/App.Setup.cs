@@ -43,6 +43,14 @@ public partial class App
             return 3;
         }
         answers.AllowedSecretFiles = allowedSecrets;
+        // The wizard's rule for changes that don't need a build: none may cover the workflows (issue 221).
+        var (noBuild, covering) = BuildSkip.Parse(string.Join("\n", answers.NoBuildPaths));
+        if (covering.Count > 0)
+        {
+            Console.Error.WriteLine(string.Format(Strings.Setup_NoBuildWorkflows, string.Join(", ", covering)));
+            return 3;
+        }
+        answers.NoBuildPaths = noBuild;
 
         var workspace = new Workspace(Settings.Load());
         workspace.Runner.Activity += (_, entry) =>

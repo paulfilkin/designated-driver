@@ -28,6 +28,11 @@ public sealed class ManifestAnswers
     public List<string> Topics { get; set; } = [];
     /// <summary>Exact paths CI's committed-secrets check allows (issue 94); empty for none, and for a manifest written before.</summary>
     public List<string> AllowedSecretFiles { get; set; } = [];
+    /// <summary>
+    /// Patterns for changes that don't need a build (issue 221). Null in a manifest written before, which means the
+    /// convention's list; empty turns skipping off.
+    /// </summary>
+    public List<string>? NoBuildPaths { get; set; }
 }
 
 /// <summary>
