@@ -2965,6 +2965,9 @@ public static class Strings
     /// <summary>Open pull request {0} on GitHub</summary>
     public static string Status_OpenPullRequest => Get("Status_OpenPullRequest");
 
+    /// <summary>Open the repository on GitHub.</summary>
+    public static string Status_OpenRepositoryHelp => Get("Status_OpenRepositoryHelp");
+
     /// <summary>Prerequisites</summary>
     public static string Status_Prerequisites => Get("Status_Prerequisites");
 

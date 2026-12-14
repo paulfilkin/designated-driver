@@ -54,6 +54,9 @@
                             AutomationProperties.Name="{x:Static res:Strings.Status_ChangeHelp}"/>
                     <TextBlock Grid.Row="1" Text="{x:Static res:Strings.Status_GitHubRepository}" Style="{StaticResource LabelText}" Margin="0,2,0,2"/>
                     <TextBlock Grid.Row="1" Grid.Column="1" x:Name="OwnerRepoText" VerticalAlignment="Center"/>
+                    <!-- The repository and its board on GitHub (issue 225). -->
+                    <Button Grid.Row="1" Grid.Column="2" x:Name="RepositoryLink" Content="{x:Static res:Strings.Common_OpenOnGitHub}" Style="{StaticResource LinkButton}" Click="OpenRepository_Click" Visibility="Collapsed"
+                            AutomationProperties.Name="{x:Static res:Strings.Common_OpenOnGitHub}" AutomationProperties.HelpText="{x:Static res:Strings.Status_OpenRepositoryHelp}"/>
                     <TextBlock Grid.Row="2" Text="{x:Static res:Strings.Status_SignedInAs}" Style="{StaticResource LabelText}" Margin="0,2,0,2"/>
                     <TextBlock Grid.Row="2" Grid.Column="1" x:Name="UserRoleText" VerticalAlignment="Center"/>
                     <TextBlock Grid.Row="3" Text="{x:Static res:Strings.Status_Convention}" Style="{StaticResource LabelText}" Margin="0,2,0,2"/>
@@ -63,6 +66,8 @@
                     </StackPanel>
                     <TextBlock Grid.Row="4" Text="{x:Static res:Strings.Status_Board}" Style="{StaticResource LabelText}" Margin="0,2,0,2"/>
                     <TextBlock Grid.Row="4" Grid.Column="1" x:Name="BoardText" VerticalAlignment="Center"/>
+                    <Button Grid.Row="4" Grid.Column="2" x:Name="BoardLink" Content="{x:Static res:Strings.Common_OpenBoard}" Style="{StaticResource LinkButton}" Click="OpenBoard_Click" Visibility="Collapsed"
+                            AutomationProperties.Name="{x:Static res:Strings.Common_OpenBoard}" AutomationProperties.HelpText="{x:Static res:Strings.Common_OpenBoardHelp}"/>
                 </Grid>
             </StackPanel>
         </Border>
