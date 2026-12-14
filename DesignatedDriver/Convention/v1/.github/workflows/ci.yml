@@ -19,7 +19,7 @@ jobs:
     timeout-minutes: 20
     steps:
       - name: Check out
-        uses: actions/checkout@v7
+        uses: actions/checkout@v7{{checkoutDepth}}
 
       - name: Check that no data, keys or certificates are committed
         shell: pwsh
@@ -31,4 +31,4 @@ jobs:
           }
           Write-Host "No data, keys or certificates found."
 
-{{languageSteps}}
+{{buildChangesStep}}{{languageSteps}}

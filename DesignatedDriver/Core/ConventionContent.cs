@@ -141,7 +141,11 @@ public static partial class ConventionContent
         };
         values["testStep"] = TestStep(a);
         values["selfTestStep"] = a.SelfTestCommand.Length > 0 ? Step("Self-test", a.SelfTestCommand) : "";
-        values["languageSteps"] = Fill(ConventionResources.Read($"languages/{LanguageFolder(a.Language)}/ci-steps.yml"), values).TrimEnd('\n');
+        // Changes that don't need a build (issue 221): the step that decides, and the build's steps made to wait on it.
+        // With no list, ci.yml is as it always was.
+        values["checkoutDepth"] = BuildSkip.CheckoutLines(a.NoBuildPaths);
+        values["buildChangesStep"] = BuildSkip.StepLines(a.NoBuildPaths);
+        values["languageSteps"] = BuildSkip.GuardSteps(Fill(ConventionResources.Read($"languages/{LanguageFolder(a.Language)}/ci-steps.yml"), values).TrimEnd('\n'), a.NoBuildPaths);
         values["workflowSection"] = WorkflowSection.Text(values);
         return values;
     }
@@ -277,7 +281,8 @@ public static partial class ConventionContent
             && m.Options.ReleaseWorkflow == a.ReleaseWorkflow && m.Options.CodeQl == a.CodeQl && m.Options.Discussions == a.Discussions && m.Options.ReviewRequired == a.ReviewRequired
             && r.Description == a.Description && r.ProjectFile == a.ProjectFile && r.TestProject == a.TestProject && r.BuildCommand == a.BuildCommand && r.TestCommand == a.TestCommand
             && r.BehindLimit == a.BehindLimit && r.Checklist.SequenceEqual(a.Checklist) && r.Topics.SequenceEqual(a.Topics)
-            && r.AllowedSecretFiles.SequenceEqual(a.AllowedSecretFiles);
+            && r.AllowedSecretFiles.SequenceEqual(a.AllowedSecretFiles)
+            && (r.NoBuildPaths ?? BuildSkip.ConventionPaths).SequenceEqual(a.NoBuildPaths);
     }
 
     /// <summary>The manifest for these answers, the board and what this plan did not allow.</summary>
@@ -307,6 +312,7 @@ public static partial class ConventionContent
                 Description = a.Description, ProjectFile = a.ProjectFile, TestProject = a.TestProject, BuildCommand = a.BuildCommand, TestCommand = a.TestCommand,
                 Checklist = [.. a.Checklist], BehindLimit = a.BehindLimit, Topics = [.. a.Topics],
                 AllowedSecretFiles = [.. a.AllowedSecretFiles],
+                NoBuildPaths = [.. a.NoBuildPaths],
             },
         };
     }
