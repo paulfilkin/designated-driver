@@ -49,9 +49,13 @@ public static class BoardFeed
     /// <summary>True when the board gets every new issue.</summary>
     public static bool IsFed(BoardFeedKind kind) => kind is BoardFeedKind.AutoAdd or BoardFeedKind.Token;
 
+    /// <summary>The board itself on GitHub (issues 224 and 225); a user's board or an organisation's.</summary>
+    public static string BoardUrl(BoardReference board, bool organisation)
+        => $"https://github.com/{(organisation ? "orgs" : "users")}/{board.Owner}/projects/{board.Number}";
+
     /// <summary>The board's Workflows page, where Auto-add is turned on; a user's board or an organisation's.</summary>
     public static string WorkflowsUrl(BoardReference board, bool organisation)
-        => $"https://github.com/{(organisation ? "orgs" : "users")}/{board.Owner}/projects/{board.Number}/workflows";
+        => BoardUrl(board, organisation) + "/workflows";
 
     /// <summary>One line saying what feeds the board, or that nothing does and how to fix it.</summary>
     public static string Text(BoardFeedKind kind) => kind switch

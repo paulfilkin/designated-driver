@@ -337,6 +337,12 @@ public static class Strings
     /// <summary>Something went wrong</summary>
     public static string Common_Error => Get("Common_Error");
 
+    /// <summary>Open the board</summary>
+    public static string Common_OpenBoard => Get("Common_OpenBoard");
+
+    /// <summary>Open the repository&apos;s project board on GitHub.</summary>
+    public static string Common_OpenBoardHelp => Get("Common_OpenBoardHelp");
+
     /// <summary>Open on GitHub</summary>
     public static string Common_OpenOnGitHub => Get("Common_OpenOnGitHub");
 

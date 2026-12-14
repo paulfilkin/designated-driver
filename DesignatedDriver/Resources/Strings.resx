@@ -117,6 +117,8 @@
   <data name="Common_Refresh" xml:space="preserve"><value>Refresh</value></data>
   <data name="Common_Error" xml:space="preserve"><value>Something went wrong</value></data>
   <data name="Common_OpenOnGitHub" xml:space="preserve"><value>Open on GitHub</value></data>
+  <data name="Common_OpenBoard" xml:space="preserve"><value>Open the board</value></data>
+  <data name="Common_OpenBoardHelp" xml:space="preserve"><value>Open the repository&apos;s project board on GitHub.</value></data>
   <data name="Error_CommandFailed" xml:space="preserve"><value>The command failed:
 
 {0}

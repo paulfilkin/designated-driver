@@ -48,9 +48,12 @@ public partial class TriageScreen : ScreenBase
 
     private void Refresh_Click(object sender, RoutedEventArgs e) => _ = Shell.RunRefreshAsync(RefreshAsync);
     private void OpenIssue_Click(object sender, RoutedEventArgs e) { if (_pickedUrl.Length > 0) Shell.OpenUrl(_pickedUrl); }
+    private void OpenBoard_Click(object sender, RoutedEventArgs e) => OpenBoard();
 
     protected override async Task LoadAsync(CancellationToken ct)
     {
+        ShowBoardLink(BoardLink);
+
         var keep = _pickedNumber;
 
         // The open issues, the board's columns where there is a board, and the issues that mention the user.

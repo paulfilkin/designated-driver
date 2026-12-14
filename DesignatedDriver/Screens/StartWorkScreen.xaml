@@ -73,11 +73,15 @@
                         <ColumnDefinition Width="*"/>
                         <ColumnDefinition Width="Auto"/>
                         <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
                     <TextBlock x:Name="IssuesTitle" Text="{x:Static res:Strings.StartWork_ReadyIssues}" Style="{StaticResource CardTitle}" Margin="0"/>
                     <CheckBox Grid.Column="1" x:Name="ShowAllBox" Content="{x:Static res:Strings.StartWork_ShowAll}" Margin="12,0" VerticalAlignment="Center" Checked="ShowAll_Changed" Unchecked="ShowAll_Changed"
                               AutomationProperties.Name="{x:Static res:Strings.StartWork_ShowAll}" AutomationProperties.HelpText="{x:Static res:Strings.StartWork_ShowAllHelp}"/>
-                    <Button Grid.Column="2" Content="{x:Static res:Strings.Common_Refresh}" Style="{StaticResource LinkButton}" Click="Refresh_Click" VerticalAlignment="Center"
+                    <!-- The board itself on GitHub (issue 224). -->
+                    <Button Grid.Column="2" x:Name="BoardLink" Content="{x:Static res:Strings.Common_OpenBoard}" Style="{StaticResource LinkButton}" Margin="0,0,12,0" VerticalAlignment="Center" Click="OpenBoard_Click" Visibility="Collapsed"
+                            AutomationProperties.Name="{x:Static res:Strings.Common_OpenBoard}" AutomationProperties.HelpText="{x:Static res:Strings.Common_OpenBoardHelp}"/>
+                    <Button Grid.Column="3" Content="{x:Static res:Strings.Common_Refresh}" Style="{StaticResource LinkButton}" Click="Refresh_Click" VerticalAlignment="Center"
                             AutomationProperties.Name="{x:Static res:Strings.Common_Refresh}"/>
                 </Grid>
                 <TextBlock x:Name="IssuesNote" Style="{StaticResource HelperText}" Margin="0,0,0,8"/>

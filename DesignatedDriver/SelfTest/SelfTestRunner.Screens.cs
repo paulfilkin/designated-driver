@@ -21,7 +21,11 @@ public static partial class SelfTestRunner
         public Window Window => _window ??= new Window();
         public bool IsBusy => false;
         public bool IsActionRunning => false;
-        public Task RunAsync(Func<CancellationToken, Task> work) => Task.CompletedTask;
+        /// <summary>Runs an action's work instead of dropping it, for checks that follow a click through.</summary>
+        public bool RunsActions { get; init; }
+        /// <summary>The URLs opened, in order.</summary>
+        public List<string> Opened { get; } = [];
+        public Task RunAsync(Func<CancellationToken, Task> work) => RunsActions ? work(CancellationToken.None) : Task.CompletedTask;
         public Task RunRefreshAsync(Func<CancellationToken, Task> work) => Task.CompletedTask;
         public Task RunPickAsync(Func<CancellationToken, Task> work) => Task.CompletedTask;
         public void Navigate(Screen screen, int? pullRequest = null) { }
@@ -34,7 +38,7 @@ public static partial class SelfTestRunner
         public bool Confirm(string message, string title) => false;
         public void ShowError(string message) { }
         public void ShowInfo(string message) { }
-        public void OpenUrl(string url) { }
+        public void OpenUrl(string url) => Opened.Add(url);
         public void Announce(string message) { }
         public Dictionary<Screen, int> Counts { get; } = [];
         public void ShowCount(Screen screen, int count) => Counts[screen] = count;
