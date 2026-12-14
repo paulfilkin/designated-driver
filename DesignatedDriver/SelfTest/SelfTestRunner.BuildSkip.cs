@@ -84,6 +84,23 @@ public static partial class SelfTestRunner
             && BuildSkip.IsProjectFile("app/Example.csproj") && BuildSkip.IsProjectFile("Directory.Build.props") && !BuildSkip.IsProjectFile("app/Program.cs"),
             "Build skip: a project file's items inside the list are found, wildcards and Update included, properties and paths outside the repository skipped");
 
+        // CONTRIBUTING.md says which changes skip the build (issue 232), and nothing when none do.
+        var contributingFile = ConventionContent.FilesFor(DotNetAnswers(), isPublic: false).Single(f => f.Path == "CONTRIBUTING.md");
+        string Contributing(SetupAnswers answers) => ConventionContent.Render(contributingFile, answers, ConventionContent.ValuesFor(answers, board, "<Project><PropertyGroup><TargetFramework>net10.0</TargetFramework></PropertyGroup></Project>"));
+        const string buildLine = "then runs the tests and the self-test where the project has them.";
+        var quiet = Contributing(off);
+        var told = Contributing(on);
+        var own = Contributing(OverrideAnswers());
+        check(quiet.Contains(buildLine + "\n\n**Guard**", StringComparison.Ordinal) && !quiet.Contains("skips the build", StringComparison.Ordinal),
+            "Build skip: with an empty list, CONTRIBUTING.md is exactly as before");
+        check(told.Contains(buildLine + "\n- It skips the build and the tests when every file the pull request changes is inside `Docs/**`, `*.md`, `LICENSE`, `.github/ISSUE_TEMPLATE/**` or `.github/pull_request_template.md`.  The check for data and keys still runs", StringComparison.Ordinal)
+            && told.Contains("the list is kept in `.github/designated-driver.json`.\n\n**Guard**", StringComparison.Ordinal)
+            && own.Contains("is inside `site/**`.  The check", StringComparison.Ordinal) && !ConventionContent.HasUnfilled(told),
+            "Build skip: CONTRIBUTING.md names the repository's own patterns under the required check, joined with or");
+        var oldContributing = new Dictionary<string, string>(actual, StringComparer.OrdinalIgnoreCase) { ["CONTRIBUTING.md"] = quiet };
+        check(Drift(facts, expected, oldContributing).Items.Any(i => i.IsActionable && i.Key.Contains("CONTRIBUTING.md", StringComparison.Ordinal)),
+            "Build skip: Check reports CONTRIBUTING.md as changed for a repository set up before the line");
+
         BuildSkipRunChecks(check, Ci(on), Ci(OverrideAnswers()));
     }
 

@@ -145,6 +145,8 @@ public static partial class ConventionContent
         // With no list, ci.yml is as it always was.
         values["checkoutDepth"] = BuildSkip.CheckoutLines(a.NoBuildPaths);
         values["buildChangesStep"] = BuildSkip.StepLines(a.NoBuildPaths);
+        // CONTRIBUTING.md says which changes skip the build (issue 232); nothing when none do.
+        values["buildSkipLine"] = BuildSkip.ContributingLine(a.NoBuildPaths);
         values["languageSteps"] = BuildSkip.GuardSteps(Fill(ConventionResources.Read($"languages/{LanguageFolder(a.Language)}/ci-steps.yml"), values).TrimEnd('\n'), a.NoBuildPaths);
         values["workflowSection"] = WorkflowSection.Text(values);
         return values;
