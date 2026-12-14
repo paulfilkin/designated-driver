@@ -20,15 +20,18 @@
         <!-- The issues waiting on triage: the backlog column, the open-questions label and mentions (issue 112). -->
         <Border Style="{StaticResource CardStyle}">
             <StackPanel>
-                <!-- Only the issues waiting on your reply (issue 147). -->
+                <!-- Only the issues waiting on your reply (issue 147), and the board itself on GitHub (issue 224). -->
                 <Grid Margin="0,0,0,8">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
                     <TextBlock Text="{x:Static res:Strings.Triage_ListCard}" Style="{StaticResource CardTitle}" Margin="0"/>
                     <CheckBox Grid.Column="1" x:Name="WaitingBox" Content="{x:Static res:Strings.Triage_WaitingOnly}" Margin="12,0,0,0" VerticalAlignment="Center" Checked="Waiting_Changed" Unchecked="Waiting_Changed"
                               AutomationProperties.Name="{x:Static res:Strings.Triage_WaitingOnly}" AutomationProperties.HelpText="{x:Static res:Strings.Triage_WaitingOnlyHelp}"/>
+                    <Button Grid.Column="2" x:Name="BoardLink" Content="{x:Static res:Strings.Common_OpenBoard}" Style="{StaticResource LinkButton}" Margin="12,0,0,0" VerticalAlignment="Center" Click="OpenBoard_Click" Visibility="Collapsed"
+                            AutomationProperties.Name="{x:Static res:Strings.Common_OpenBoard}" AutomationProperties.HelpText="{x:Static res:Strings.Common_OpenBoardHelp}"/>
                 </Grid>
                 <TextBlock x:Name="SourcesNote" Style="{StaticResource HelperText}" TextWrapping="Wrap" Margin="0,0,0,8"/>
                 <!-- The filter box (issue 202): number, title or labels, as the Repositories screen's box matches. -->

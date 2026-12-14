@@ -101,6 +101,7 @@ public static partial class SelfTestRunner
             ScanBoardLineChecks(Check);
             BoardColumnsChecks(Check);
             BoardFeedChecks(Check);
+            BoardLinkChecks(Check);
             NearbyCloneChecks(Check);
             StatusReadChecks(Check);
         }

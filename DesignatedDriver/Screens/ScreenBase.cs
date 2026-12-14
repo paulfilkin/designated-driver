@@ -72,6 +72,26 @@ public abstract class ScreenBase : UserControl
     }
 
     /// <summary>
+    /// Shows a screen's link to the repository's board whenever one is named (issues 224 and 225), even when the board
+    /// couldn't be read: the browser may be signed in where the app lacks the project scope.
+    /// </summary>
+    protected void ShowBoardLink(UIElement link) => link.Visibility = Workspace.Board is null ? Visibility.Collapsed : Visibility.Visible;
+
+    /// <summary>
+    /// Opens the repository's board on GitHub. Whether its owner is a user or an organisation is read only when the
+    /// link is pressed, so loading a screen reads nothing more.
+    /// </summary>
+    protected void OpenBoard()
+    {
+        if (Workspace.Board is not { } board) return;
+        _ = Shell.RunAsync(async ct =>
+        {
+            bool organisation = string.Equals(await Workspace.GitHub.OwnerTypeAsync(board.Owner, ct), "Organization", StringComparison.OrdinalIgnoreCase);
+            Shell.OpenUrl(BoardFeed.BoardUrl(board, organisation));
+        });
+    }
+
+    /// <summary>
     /// Called on the shown screen when work in the busy strip ends, so buttons worked out while it ran are worked out
     /// again (issue 141).
     /// </summary>

@@ -38,9 +38,12 @@ public partial class StartWorkScreen : ScreenBase
     private void GoToSave_Click(object sender, RoutedEventArgs e) => Shell.Navigate(Screen.SaveAndShare);
     private void GoToFix_Click(object sender, RoutedEventArgs e) => Shell.Navigate(Screen.FixProblem);
     private void GoToTidy_Click(object sender, RoutedEventArgs e) => Shell.Navigate(Screen.TidyUp);
+    private void OpenBoard_Click(object sender, RoutedEventArgs e) => OpenBoard();
 
     protected override async Task LoadAsync(CancellationToken ct)
     {
+        ShowBoardLink(BoardLink);
+
         // 1. Stop if there are uncommitted changes.
         var status = await Workspace.Git.StatusAsync(ct);
         _clean = status.IsClean;
