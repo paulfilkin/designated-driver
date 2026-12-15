@@ -142,6 +142,37 @@ public static class BuildSkip
             + "`*` matches within a folder and `**` across folders; the list is kept in `.github/designated-driver.json`.";
     }
 
+    /// <summary>
+    /// What follows the pull request trigger's branches line in codeql.yml (issue 234): a paths-ignore filter with the
+    /// patterns, so a pull request that changes only files inside them doesn't start the analysis. Nothing when
+    /// skipping is off, so the file is as it always was. The push and schedule triggers are left unfiltered, so every
+    /// commit on the default branch keeps an analysis for pull requests to be compared with.
+    /// </summary>
+    public static string CodeQlPathsIgnore(IReadOnlyList<string> patterns)
+    {
+        if (patterns.Count == 0) return "";
+        var sb = new StringBuilder("\n    # Changes only inside these paths don't start the analysis. The list is kept in .github/designated-driver.json.\n    paths-ignore:");
+        foreach (var p in patterns) sb.Append("\n      - '").Append(ToGitHubFilter(p).Replace("'", "''")).Append('\'');
+        return sb.ToString();
+    }
+
+    /// <summary>
+    /// A pattern as GitHub's path filters read it. *, ** and ? mean the same there; [, ], + and a leading ! are
+    /// special there but literal here, so they are escaped with a backslash and both workflows agree on what a pattern
+    /// covers.
+    /// </summary>
+    public static string ToGitHubFilter(string pattern)
+    {
+        var sb = new StringBuilder();
+        for (int i = 0; i < pattern.Length; i++)
+        {
+            char c = pattern[i];
+            if (c is '[' or ']' or '+' || (c == '!' && i == 0)) sb.Append('\\');
+            sb.Append(c);
+        }
+        return sb.ToString();
+    }
+
     /// <summary>The language's build steps, each made to run only when the changes need a build; unchanged when skipping is off.</summary>
     public static string GuardSteps(string steps, IReadOnlyList<string> patterns)
     {
