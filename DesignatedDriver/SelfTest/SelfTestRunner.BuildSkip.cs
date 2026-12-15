@@ -2,13 +2,14 @@ using System.ComponentModel;
 using System.Diagnostics;
 using System.IO;
 using DesignatedDriver.Core;
+using DesignatedDriver.Models;
 
 namespace DesignatedDriver.SelfTest;
 
 /// <summary>
 /// Changes that don't need a build (issue 221): the wizard's patterns, the rule rendered into ci.yml, the manifest's
 /// list and its default for older manifests, Check's drift, the project-file warning, and the rendered step itself
-/// run with pwsh over sample changes in a scratch Git repository.
+/// run with pwsh over sample changes in a scratch Git repository. CodeQL's filter from the same list (issue 234).
 /// </summary>
 public static partial class SelfTestRunner
 {
@@ -101,7 +102,50 @@ public static partial class SelfTestRunner
         check(Drift(facts, expected, oldContributing).Items.Any(i => i.IsActionable && i.Key.Contains("CONTRIBUTING.md", StringComparison.Ordinal)),
             "Build skip: Check reports CONTRIBUTING.md as changed for a repository set up before the line");
 
+        CodeQlSkipChecks(check, board);
+
         BuildSkipRunChecks(check, Ci(on), Ci(OverrideAnswers()));
+    }
+
+    /// <summary>
+    /// codeql.yml skips the analysis for pull requests of changes that don't need a build (issue 234): a paths-ignore
+    /// filter on the pull request trigger only, from the same list, nothing with an empty list, and Check offers it.
+    /// </summary>
+    private static void CodeQlSkipChecks(Action<bool, string> check, BoardReference board)
+    {
+        static SetupAnswers Public(SetupAnswers a) { a.IsPrivate = false; a.CodeQl = true; return a; }
+        var off = Public(DotNetAnswers());
+        off.NoBuildPaths = [];
+        var on = Public(DotNetAnswers());
+        var codeqlFile = ConventionContent.FilesFor(on, isPublic: true).Single(f => f.Path == ".github/workflows/codeql.yml");
+        string CodeQl(SetupAnswers answers) => ConventionContent.Render(codeqlFile, answers, ConventionContent.ValuesFor(answers, board));
+        var plain = CodeQl(off);
+        check(plain.Contains("  pull_request:\n    branches: [main]\n  schedule:\n", StringComparison.Ordinal) && !plain.Contains("paths-ignore", StringComparison.Ordinal),
+            "CodeQL skip: with an empty list, codeql.yml is exactly as before (issue 234)");
+        var filtered = CodeQl(on);
+        check(filtered.Contains("  push:\n    branches: [main]\n  pull_request:\n    branches: [main]\n    # Changes only inside these paths don't start the analysis.", StringComparison.Ordinal)
+            && filtered.Contains("    paths-ignore:\n      - 'Docs/**'\n      - '*.md'\n      - 'LICENSE'\n      - '.github/ISSUE_TEMPLATE/**'\n      - '.github/pull_request_template.md'\n  schedule:\n    - cron:", StringComparison.Ordinal)
+            && filtered.Split('\n').Count(l => l.Trim() == "paths-ignore:") == 1 && !ConventionContent.HasUnfilled(filtered) && !filtered.Contains("${{", StringComparison.Ordinal),
+            "CodeQL skip: the pull request trigger ignores the convention's list, and push and the schedule are unfiltered (issue 234)");
+        var own = CodeQl(Public(OverrideAnswers()));
+        check(own.Contains("    paths-ignore:\n      - 'site/**'\n  schedule:", StringComparison.Ordinal) && !own.Contains("'Docs/**'", StringComparison.Ordinal),
+            "CodeQL skip: a repository's own list replaces the convention's (issue 234)");
+        check(BuildSkip.ToGitHubFilter("notes/[draft]+c.md") == "notes/\\[draft\\]\\+c.md" && BuildSkip.ToGitHubFilter("!keep.md") == "\\!keep.md" && BuildSkip.ToGitHubFilter("a!b/**/?.md") == "a!b/**/?.md"
+            && BuildSkip.CodeQlPathsIgnore(["it's/**"]).EndsWith("\n      - 'it''s/**'", StringComparison.Ordinal) && BuildSkip.CodeQlPathsIgnore([]) == "",
+            "CodeQL skip: [, ], + and a leading ! are escaped for GitHub's filter, *, ** and ? are not, and a quote is doubled for YAML (issue 234)");
+
+        // Check: a public repository set up before this has the old codeql.yml, so Check offers the new one.
+        var (facts, expected, actual) = TidyRepository();
+        facts.Details = GhJson.ParseRest<GhRepositoryDetails>(Sample("repo-details.json").Replace("paulfilkin/tidy", "paulfilkin/example"));
+        expected[codeqlFile.Path] = filtered;
+        DriftReport Assess(string codeql) => DriftRules.Assess(new DriftInput
+        {
+            Facts = facts, Manifest = facts.Manifest!, Expected = expected, Rulesets = [], Answers = on,
+            Actual = new Dictionary<string, string>(actual, StringComparer.OrdinalIgnoreCase) { [codeqlFile.Path] = codeql },
+        });
+        check(facts.IsPublic && Assess(plain).Items.Any(i => i.IsActionable && i.Key == "file:" + codeqlFile.Path)
+            && !Assess(filtered).Items.Any(i => i.Key == "file:" + codeqlFile.Path),
+            "CodeQL skip: Check reports codeql.yml as changed for a public repository set up before the filter, and not once it is taken (issue 234)");
     }
 
     private static SetupAnswers OverrideAnswers()
