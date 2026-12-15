@@ -105,6 +105,7 @@ public static partial class SelfTestRunner
             BoardLinkChecks(Check);
             NearbyCloneChecks(Check);
             StatusReadChecks(Check);
+            WizardAnswersChecks(Check);
         }
         catch (Exception ex)
         {

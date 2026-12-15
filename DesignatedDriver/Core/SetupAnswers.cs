@@ -71,6 +71,17 @@ public sealed class SetupAnswers
     public bool UsesProjectFile => Language == ProjectLanguage.DotNet;
 
     /// <summary>
+    /// Empties the answers the language doesn't use (issue 237): the project files unless it is .NET, the build and test
+    /// commands when it is. The wizard keeps both sets of boxes, and a manifest written before this may hold both.
+    /// </summary>
+    public SetupAnswers KeepLanguageAnswers()
+    {
+        if (UsesProjectFile) { BuildCommand = ""; TestCommand = ""; }
+        else { ProjectFile = ""; TestProject = ""; }
+        return this;
+    }
+
+    /// <summary>
     /// The visibility GitHub already has: true for private, false for public. Null when the user chooses, because
     /// set-up creates the repository: a new one, or a folder the scan found no GitHub repository for. Set-up never
     /// changes an existing repository's visibility, so the wizard shows GitHub's and the answers use it.
@@ -108,7 +119,7 @@ public sealed class SetupAnswers
             AllowedSecretFiles = a?.AllowedSecretFiles is { } s ? [.. s] : [],
             // A manifest written before the list existed gets the convention's (issue 221).
             NoBuildPaths = a?.NoBuildPaths is { } n ? [.. n] : [.. BuildSkip.ConventionPaths],
-        };
+        }.KeepLanguageAnswers();
     }
 }
 

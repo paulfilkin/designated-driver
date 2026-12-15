@@ -26,6 +26,8 @@ public partial class NewRepositoryScreen : ScreenBase
     private SetupPlan? _plan;
     private readonly Dictionary<PlanStep, (TextBlock Mark, TextBlock Message)> _rows = [];
     private bool _running;
+    /// <summary>True once a set-up has succeeded: Back is off, so the next repository begins with Start over (issue 237).</summary>
+    private bool _finished;
 
     private static readonly string[] Languages = [ProjectLanguage.DotNet, ProjectLanguage.Node, ProjectLanguage.Python, ProjectLanguage.Go, ProjectLanguage.Rust, ProjectLanguage.Java, ProjectLanguage.Other];
 
@@ -200,7 +202,7 @@ public partial class NewRepositoryScreen : ScreenBase
 
     private void Back_Click(object sender, RoutedEventArgs e)
     {
-        if (_running || _page == 0) return;
+        if (_running || _finished || _page == 0) return;
         ShowPage(_page - 1);
     }
 
@@ -221,12 +223,39 @@ public partial class NewRepositoryScreen : ScreenBase
     {
         _facts = null;
         _plan = null;
+        _finished = false;
         _rows.Clear();
         PlanPanel.Children.Clear();
         ResultNotice.Visibility = Visibility.Collapsed;
         ScanNotice.Visibility = Visibility.Collapsed;
         StartButton.Content = Strings.Setup_Start;
+        ClearRepositoryAnswers();
         ShowPage(0);
+    }
+
+    /// <summary>
+    /// Empties the answers that belong to one repository, so the next one doesn't start from them (issue 237). The scan
+    /// fills only empty boxes, so it could not replace them. Owner, parent folder and protocol are the user's and stay.
+    /// </summary>
+    private void ClearRepositoryAnswers()
+    {
+        DescriptionBox.Text = "";
+        ProjectBox.Text = "";
+        TestProjectBox.Text = "";
+        BuildBox.Text = "";
+        TestBox.Text = "";
+        SelfTestBox.Text = "";
+        AllowedSecretsBox.Text = "";
+        NoBuildBox.Text = ConventionNoBuildText;
+        if (_releaseLeftOff && ReleaseBox.IsEnabled) ReleaseBox.IsChecked = true;
+        ReleaseNote.Visibility = Visibility.Collapsed;
+        _releaseLeftOff = false;
+        RemoveWorkflowsPanel.Children.Clear();
+        RemoveWorkflowsSection.Visibility = Visibility.Collapsed;
+        BoardColumnsBox.IsChecked = false;
+        BoardColumnsSection.Visibility = Visibility.Collapsed;
+        // Back to the first language, .NET; the scan's guess replaces it.
+        LanguageCombo.SelectedIndex = 0;
     }
 
     private void ShowPage(int page)
@@ -235,7 +264,7 @@ public partial class NewRepositoryScreen : ScreenBase
         WherePage.Visibility = page == 0 ? Visibility.Visible : Visibility.Collapsed;
         OptionsPage.Visibility = page == 1 ? Visibility.Visible : Visibility.Collapsed;
         CreatePage.Visibility = page == 2 ? Visibility.Visible : Visibility.Collapsed;
-        BackButton.IsEnabled = page > 0 && !_running;
+        BackButton.IsEnabled = page > 0 && !_running && !_finished;
         NextButton.Visibility = page < 2 ? Visibility.Visible : Visibility.Collapsed;
         StartButton.Visibility = page == 2 ? Visibility.Visible : Visibility.Collapsed;
         StartButton.IsEnabled = !_running;
@@ -485,7 +514,7 @@ public partial class NewRepositoryScreen : ScreenBase
         return uses;
     }
 
-    private SetupAnswers Answers(int behindLimit) => new()
+    private SetupAnswers Answers(int behindLimit) => new SetupAnswers
     {
         Source = Source,
         Owner = OwnerBox.Text.Trim().TrimStart('@'),
@@ -514,7 +543,7 @@ public partial class NewRepositoryScreen : ScreenBase
         HasBoardToken = !string.IsNullOrEmpty(_setup.BoardToken),
         GitProtocol = SshOption.IsChecked == true ? RemoteUrl.Ssh : RemoteUrl.Https,
         SshHost = SshHostBox.Text.Trim().Length > 0 ? SshHostBox.Text.Trim() : "github.com",
-    };
+    }.KeepLanguageAnswers();
 
     // Page 3
 
@@ -605,6 +634,7 @@ public partial class NewRepositoryScreen : ScreenBase
 
     private void ShowResult(bool ok, string workflowsUrl = "")
     {
+        if (ok) _finished = true;
         ShowPage(2);
         ResultLinks.Children.Clear();
         ResultNotice.Style = (Style)FindResource(ok ? "SuccessNoticeStyle" : "DangerNoticeStyle");
