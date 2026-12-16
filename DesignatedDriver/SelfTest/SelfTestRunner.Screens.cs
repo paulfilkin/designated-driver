@@ -108,7 +108,7 @@ public static partial class SelfTestRunner
         // The wizard's own pieces: the pages, the language list and the checklist.
         var wizard = new NewRepositoryScreen(shell);
         check(wizard.FindName("WherePage") is FrameworkElement where && where.Visibility == Visibility.Visible && wizard.FindName("OptionsPage") is FrameworkElement options && options.Visibility == Visibility.Collapsed, "Wizard: starts on the Where page");
-        check(wizard.FindName("LanguageCombo") is System.Windows.Controls.ComboBox combo && combo.Items.Count == 7, "Wizard: seven languages to choose from");
+        check(wizard.FindName("LanguageCombo") is System.Windows.Controls.ComboBox combo && combo.Items.Count == 8, "Wizard: eight languages to choose from, PHP / WordPress among them (issue 235)");
         check(wizard.FindName("ChecklistPanel") is System.Windows.Controls.Panel panel && panel.Children.Count == ChecklistItems.All.Count, "Wizard: one checkbox per checklist item");
 
         // From Scan: a public repository's clone opens with GitHub's visibility, fixed, and its description.

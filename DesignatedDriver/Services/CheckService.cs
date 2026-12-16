@@ -36,7 +36,7 @@ public sealed class CheckService(Workspace workspace)
                 var projectPath = answers.ProjectFile.Length > 0 ? Path.Combine(repo.Folder, answers.ProjectFile) : "";
                 if (answers.UsesProjectFile && projectPath.Length > 0 && File.Exists(projectPath))
                     projectText = await File.ReadAllTextAsync(projectPath, ct).ConfigureAwait(false);
-                values = ConventionContent.ValuesFor(answers, manifest.Board, projectText, facts.Files);
+                values = ConventionContent.ValuesFor(answers, manifest.Board, projectText, facts.Files, facts.FileHeads);
             }
             foreach (var file in ConventionContent.FilesFor(answers, facts.IsPublic))
             {

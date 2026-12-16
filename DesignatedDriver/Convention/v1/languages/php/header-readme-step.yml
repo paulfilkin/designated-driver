@@ -1,0 +1,36 @@
+      - name: Check that the plugin header and readme agree
+        shell: pwsh
+        run: |
+          $folder = '{{pluginFolder}}'
+          $slug = '{{slug}}'
+          function Get-Field([string]$text, [string]$name) {
+            $m = [regex]::Match($text, '(?im)^[ \t/*#@]*' + [regex]::Escape($name) + ':[ \t]*(.+?)[ \t]*\r?$')
+            if ($m.Success) { $m.Groups[1].Value } else { '' }
+          }
+          $main = Get-ChildItem -LiteralPath $folder -Filter '*.php' -File | Where-Object { (Get-Content -LiteralPath $_.FullName -Raw) -match '(?im)^[ \t/*#@]*Plugin Name:' } | Select-Object -First 1
+          if (-not $main) { Write-Host "::error::No .php file in $folder has a Plugin Name header."; exit 1 }
+          $readmePath = Join-Path $folder 'readme.txt'
+          if (-not (Test-Path -LiteralPath $readmePath)) { Write-Host "::error::$readmePath is missing; the plugin directory needs it."; exit 1 }
+          $header = Get-Content -LiteralPath $main.FullName -Raw
+          $readme = Get-Content -LiteralPath $readmePath -Raw
+          $problems = @()
+          $version = Get-Field $header 'Version'
+          $stable = Get-Field $readme 'Stable tag'
+          if ($version -ne $stable) { $problems += "Version $version in $($main.Name) is not the Stable tag $stable in readme.txt." }
+          foreach ($name in 'Requires at least', 'Requires PHP') {
+            $inHeader = Get-Field $header $name
+            $inReadme = Get-Field $readme $name
+            if ($inHeader -and $inReadme -and $inHeader -ne $inReadme) { $problems += "$name is $inHeader in $($main.Name) and $inReadme in readme.txt." }
+          }
+          if (-not (Get-Field $readme 'Tested up to')) { $problems += 'readme.txt has no Tested up to line.' }
+          $licences = [ordered]@{ $main.Name = $header; 'readme.txt' = $readme }
+          foreach ($file in $licences.Keys) {
+            if ((Get-Field $licences[$file] 'License') -notmatch 'GPL') { $problems += "$file names no GPL licence." }
+          }
+          $domain = Get-Field $header 'Text Domain'
+          if ($domain -and $domain -ne $slug) { $problems += "Text Domain $domain is not the slug $slug." }
+          if ($problems.Count -gt 0) {
+            $problems | ForEach-Object { Write-Host "::error::$_" }
+            exit 1
+          }
+          Write-Host "The plugin header and readme.txt agree."

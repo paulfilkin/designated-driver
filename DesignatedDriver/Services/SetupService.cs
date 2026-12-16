@@ -413,7 +413,8 @@ public sealed partial class SetupService(Workspace workspace)
         }
         if (_update)
         {
-            var values = ConventionContent.ValuesFor(_a, _board, await ProjectFileTextAsync(ct).ConfigureAwait(false), await Git.ListFilesInAsync(Folder, ct).ConfigureAwait(false));
+            var files = await Git.ListFilesInAsync(Folder, ct).ConfigureAwait(false);
+            var values = ConventionContent.ValuesFor(_a, _board, await ProjectFileTextAsync(ct).ConfigureAwait(false), files, HeadReader.Read(Folder, files));
             foreach (var file in ConventionContent.FilesFor(_a, !_a.IsPrivate).Where(f => _selectedFiles.Contains(f.Path)))
             {
                 var target = Path.Combine(Folder, file.Path.Replace('/', '\\'));
@@ -488,7 +489,7 @@ public sealed partial class SetupService(Workspace workspace)
         }
 
         var present = await Git.ListFilesInAsync(Folder, ct).ConfigureAwait(false);
-        var values = ConventionContent.ValuesFor(_a, _board, await ProjectFileTextAsync(ct).ConfigureAwait(false), present);
+        var values = ConventionContent.ValuesFor(_a, _board, await ProjectFileTextAsync(ct).ConfigureAwait(false), present, HeadReader.Read(Folder, present));
         var written = new List<string>();
         var kept = new List<string>();
         // A repository's own issue forms are kept, and the convention's are not added beside them.

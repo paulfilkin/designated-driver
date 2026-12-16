@@ -1,0 +1,10 @@
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '{{phpVersion}}'
+          tools: composer
+          coverage: none
+{{composerInstallSteps}}
+      - name: Build
+        run: {{buildCommand}}
+{{testStep}}{{selfTestStep}}

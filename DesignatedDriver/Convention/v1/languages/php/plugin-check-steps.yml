@@ -1,0 +1,49 @@
+{{headerReadmeStep}}      - name: Build the shipped copy
+        shell: bash
+        run: |
+          set -euo pipefail
+          folder='{{pluginFolder}}'
+          copy='Releases/{{slug}}'
+          root="$PWD"
+          cd "$folder"
+          if [ -f composer.json ]; then composer install --no-dev --optimize-autoloader --no-interaction --no-progress; fi
+          if [ -f package.json ]; then
+            if [ -f package-lock.json ]; then npm ci; else npm install; fi
+            npm run build --if-present
+          fi
+          cd "$root"
+          rm -rf "$copy"
+          mkdir -p "$copy"
+          if [ -f "$folder/.distignore" ]; then
+            rsync -a --exclude-from="$folder/.distignore" --exclude=/.git --exclude=/Releases/ "$folder/" "$copy/"
+          else
+            rsync -a --exclude=/.git --exclude=/Releases/ "$folder/" "$copy/"
+          fi
+          echo "The shipped copy in $copy has $(find "$copy" -type f | wc -l) files."
+
+      - name: Check that nothing from development ships
+        shell: bash
+        run: |
+          copy='Releases/{{slug}}'
+          found=0
+          for path in tests node_modules .wp-env.json phpunit.xml phpunit.xml.dist phpcs.xml phpcs.xml.dist .phpcs.xml.dist vendor/phpunit vendor/squizlabs vendor/wp-coding-standards vendor/phpcsstandards vendor/yoast/phpunit-polyfills vendor/dealerdirect; do
+            if [ -e "$copy/$path" ]; then
+              echo "::error::$path would ship in the plugin. Leave it out in .distignore, or install Composer's packages without --dev."
+              found=1
+            fi
+          done
+          if [ "$found" -ne 0 ]; then exit 1; fi
+          echo "Nothing from development ships."
+
+      - name: Set aside the repository's wp-env settings
+        shell: bash
+        run: |
+          rm -f .wp-env.override.json
+          printf '{\n  "phpVersion": "%s"\n}\n' '{{phpVersion}}' > .wp-env.json
+
+      - name: Plugin Check
+        uses: wordpress/plugin-check-action@v1
+        with:
+          build-dir: 'Releases/{{slug}}'
+          categories: |
+{{pluginCheckCategories}}

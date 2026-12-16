@@ -1,0 +1,44 @@
+# What CI leaves out of the plugin's shipped copy in Releases/, one entry per line, read by rsync.
+# An entry starting with / is in this folder; without it, the name is left out in every folder.
+
+# Version control and the repository's own files
+/.git
+/.github
+/.githooks
+/.gitignore
+/.gitattributes
+/.editorconfig
+/.distignore
+
+# Editors
+/.idea
+/.vscode
+
+# Local WordPress environment
+/.wp-env.json
+/.wp-env.override.json
+
+# Packages for development only; vendor ships, installed without Composer's development packages
+/node_modules
+
+# Tests and tools
+/tests
+/test-results
+/playwright-report
+/phpunit.xml
+/phpunit.xml.dist
+/phpcs.xml
+/phpcs.xml.dist
+/.phpcs.xml.dist
+/playwright.config.js
+/jest.config.js
+
+# Documents for the repository, not the plugin
+/Docs
+/docs
+/README.md
+/CONTRIBUTING.md
+/CLAUDE.md
+
+# Built copies and zips
+/Releases

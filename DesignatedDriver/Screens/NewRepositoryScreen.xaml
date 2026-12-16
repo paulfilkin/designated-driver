@@ -110,6 +110,12 @@
                     <TextBlock Text="{x:Static res:Strings.Setup_TestCommandHelp}" Style="{StaticResource HelperText}"/>
                 </StackPanel>
 
+                <StackPanel x:Name="PluginFolderPanel" Visibility="Collapsed">
+                    <TextBlock Text="{x:Static res:Strings.Setup_PluginFolder}" Style="{StaticResource LabelText}"/>
+                    <TextBox x:Name="PluginFolderBox" Style="{StaticResource ModernTextBox}" AutomationProperties.Name="{x:Static res:Strings.Setup_PluginFolder}" AutomationProperties.HelpText="{x:Static res:Strings.Setup_PluginFolderHelp}"/>
+                    <TextBlock Text="{x:Static res:Strings.Setup_PluginFolderHelp}" Style="{StaticResource HelperText}"/>
+                </StackPanel>
+
                 <TextBlock Text="{x:Static res:Strings.Setup_SelfTest}" Style="{StaticResource LabelText}"/>
                 <TextBox x:Name="SelfTestBox" Style="{StaticResource ModernTextBox}" AutomationProperties.Name="{x:Static res:Strings.Setup_SelfTest}" AutomationProperties.HelpText="{x:Static res:Strings.Setup_SelfTestHelp}"/>
                 <TextBlock Text="{x:Static res:Strings.Setup_SelfTestHelp}" Style="{StaticResource HelperText}"/>
@@ -136,6 +142,15 @@
                 <TextBlock x:Name="ReleaseNote" Style="{StaticResource HelperText}" TextWrapping="Wrap" Margin="24,-4,0,8" Visibility="Collapsed"/>
                 <CheckBox x:Name="CodeQlBox" Content="{x:Static res:Strings.Setup_CodeQl}" IsEnabled="False" Margin="0,2,0,2" AutomationProperties.Name="{x:Static res:Strings.Setup_CodeQl}"/>
                 <TextBlock Text="{x:Static res:Strings.Setup_CodeQlHelp}" Style="{StaticResource HelperText}" Margin="24,0,0,8"/>
+                <TextBlock x:Name="CodeQlNote" Text="{x:Static res:Strings.Setup_CodeQlNoPhp}" Style="{StaticResource HelperText}" TextWrapping="Wrap" Margin="24,-4,0,8" Visibility="Collapsed"/>
+                <!-- PHP / WordPress: Plugin Check on the shipped copy, and the plugin directory's rules under it (issue 235) -->
+                <StackPanel x:Name="PluginCheckSection" Visibility="Collapsed">
+                    <CheckBox x:Name="PluginCheckBox" Content="{x:Static res:Strings.Setup_PluginCheck}" Margin="0,2,0,2" Checked="PluginCheck_Changed" Unchecked="PluginCheck_Changed" AutomationProperties.Name="{x:Static res:Strings.Setup_PluginCheck}"/>
+                    <TextBlock Text="{x:Static res:Strings.Setup_PluginCheckHelp}" Style="{StaticResource HelperText}" TextWrapping="Wrap" Margin="24,0,0,8"/>
+                    <CheckBox x:Name="WordPressOrgBox" Content="{x:Static res:Strings.Setup_WordPressOrg}" IsEnabled="False" Margin="24,2,0,2" AutomationProperties.Name="{x:Static res:Strings.Setup_WordPressOrg}"/>
+                    <TextBlock Text="{x:Static res:Strings.Setup_WordPressOrgHelp}" Style="{StaticResource HelperText}" TextWrapping="Wrap" Margin="48,0,0,8"/>
+                    <TextBlock x:Name="ThemeNote" Text="{x:Static res:Strings.Setup_PluginCheckTheme}" Style="{StaticResource HelperText}" TextWrapping="Wrap" Margin="24,-4,0,8" Visibility="Collapsed"/>
+                </StackPanel>
                 <StackPanel x:Name="RemoveWorkflowsSection" Visibility="Collapsed">
                     <TextBlock Text="{x:Static res:Strings.Setup_RemoveWorkflowsTitle}" Style="{StaticResource LabelText}"/>
                     <TextBlock Text="{x:Static res:Strings.Setup_RemoveWorkflowsHelp}" Style="{StaticResource HelperText}" TextWrapping="Wrap" Margin="0,0,0,4"/>

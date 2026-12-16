@@ -1163,6 +1163,8 @@ The clone and the repository on GitHub are not touched.</value></data>
   <data name="Setup_BuildCommandHelp" xml:space="preserve"><value>Run by the CI job on Linux after the language's set-up step.</value></data>
   <data name="Setup_TestCommand" xml:space="preserve"><value>Test command</value></data>
   <data name="Setup_TestCommandHelp" xml:space="preserve"><value>Run after the build. Leave empty when there are no tests.</value></data>
+  <data name="Setup_PluginFolder" xml:space="preserve"><value>Plugin or theme folder</value></data>
+  <data name="Setup_PluginFolderHelp" xml:space="preserve"><value>Relative to the repository root, for example example-plugin, or . when the plugin is at the root. Leave empty when the repository holds no plugin or theme.</value></data>
   <data name="Setup_SelfTest" xml:space="preserve"><value>Self-test command</value></data>
   <data name="Setup_SelfTestHelp" xml:space="preserve"><value>Run from Save and share before pushing, and by the CI job after the build. Every line it prints should say PASS. Leave empty if the project has none.</value></data>
   <data name="Setup_ProjectFileMissing" xml:space="preserve"><value>Name the project to build, relative to the repository root.</value></data>
@@ -1183,6 +1185,13 @@ The clone and the repository on GitHub are not touched.</value></data>
   <data name="Setup_Release" xml:space="preserve"><value>Release workflow: on a version tag, publish the exe as a GitHub release</value></data>
   <data name="Setup_ReleaseHelp" xml:space="preserve"><value>.NET projects only. A push of a tag such as v1.2.0 builds a framework-dependent single-file exe on a Windows runner, zips it and creates the release with generated notes.</value></data>
   <data name="Setup_CodeQl" xml:space="preserve"><value>CodeQL code scanning (public repositories)</value></data>
+  <data name="Setup_PluginCheck" xml:space="preserve"><value>Plugin Check on release</value></data>
+  <data name="Setup_PluginCheckHelp" xml:space="preserve"><value>CI builds the copy that would ship in Releases, fails if anything from development would ship, and runs Plugin Check's general, security and performance checks on it.</value></data>
+  <data name="Setup_WordPressOrg" xml:space="preserve"><value>WordPress.org directory</value></data>
+  <data name="Setup_WordPressOrgHelp" xml:space="preserve"><value>Adds the plugin directory's rules to Plugin Check, checks that the plugin header and readme.txt agree, and adds the directory's items to the pull request checklist.</value></data>
+  <data name="Setup_PluginCheckTheme" xml:space="preserve"><value>Plugin Check runs on plugins only, and this folder holds a theme.</value></data>
+  <data name="Setup_PluginFolderMissing" xml:space="preserve"><value>Name the plugin folder on the first page: Plugin Check works from it.</value></data>
+  <data name="Setup_CodeQlNoPhp" xml:space="preserve"><value>CodeQL has no analyser for PHP, so it isn't offered for PHP / WordPress.</value></data>
   <data name="Setup_CodeQlHelp" xml:space="preserve"><value>Public repositories only: GitHub offers CodeQL free there. Written for the language&apos;s CodeQL analyser; recorded as not available on a private repository.</value></data>
   <data name="Setup_BehindLimit" xml:space="preserve"><value>Guard: fail a pull request more than this many commits behind the default branch</value></data>
   <data name="Setup_BehindLimitHelp" xml:space="preserve"><value>Keeps branches fresh. Update branch on the Review screen fixes it.</value></data>

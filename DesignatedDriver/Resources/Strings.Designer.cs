@@ -2314,6 +2314,9 @@ public static class Strings
     /// <summary>Public repositories only: GitHub offers CodeQL free there. Written for the language&apos;s C...</summary>
     public static string Setup_CodeQlHelp => Get("Setup_CodeQlHelp");
 
+    /// <summary>CodeQL has no analyser for PHP, so it isn&apos;t offered for PHP / WordPress.</summary>
+    public static string Setup_CodeQlNoPhp => Get("Setup_CodeQlNoPhp");
+
     /// <summary>Plan</summary>
     public static string Setup_CreateCard => Get("Setup_CreateCard");
 
@@ -2500,6 +2503,24 @@ public static class Strings
     /// <summary>{0} steps for {1}. Each is checked first and skipped when already done, so the plan can...</summary>
     public static string Setup_PlanIntro => Get("Setup_PlanIntro");
 
+    /// <summary>Plugin Check on release</summary>
+    public static string Setup_PluginCheck => Get("Setup_PluginCheck");
+
+    /// <summary>CI builds the copy that would ship in Releases, fails if anything from development woul...</summary>
+    public static string Setup_PluginCheckHelp => Get("Setup_PluginCheckHelp");
+
+    /// <summary>Plugin Check runs on plugins only, and this folder holds a theme.</summary>
+    public static string Setup_PluginCheckTheme => Get("Setup_PluginCheckTheme");
+
+    /// <summary>Plugin or theme folder</summary>
+    public static string Setup_PluginFolder => Get("Setup_PluginFolder");
+
+    /// <summary>Relative to the repository root, for example example-plugin, or . when the plugin is at...</summary>
+    public static string Setup_PluginFolderHelp => Get("Setup_PluginFolderHelp");
+
+    /// <summary>Name the plugin folder on the first page: Plugin Check works from it.</summary>
+    public static string Setup_PluginFolderMissing => Get("Setup_PluginFolderMissing");
+
     /// <summary>Project to build</summary>
     public static string Setup_ProjectFile => Get("Setup_ProjectFile");
 
@@ -2637,6 +2658,12 @@ public static class Strings
 
     /// <summary>Where</summary>
     public static string Setup_WhereCard => Get("Setup_WhereCard");
+
+    /// <summary>WordPress.org directory</summary>
+    public static string Setup_WordPressOrg => Get("Setup_WordPressOrg");
+
+    /// <summary>Adds the plugin directory&apos;s rules to Plugin Check, checks that the plugin header and re...</summary>
+    public static string Setup_WordPressOrgHelp => Get("Setup_WordPressOrgHelp");
 
     /// <summary>All open issues</summary>
     public static string StartWork_AllIssues => Get("StartWork_AllIssues");

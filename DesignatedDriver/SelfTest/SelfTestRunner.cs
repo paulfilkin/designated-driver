@@ -106,6 +106,9 @@ public static partial class SelfTestRunner
             NearbyCloneChecks(Check);
             StatusReadChecks(Check);
             WizardAnswersChecks(Check);
+            WordPressChecks(Check);
+            WordPressCiChecks(Check);
+            WordPressTickChecks(Check);
         }
         catch (Exception ex)
         {

@@ -259,6 +259,8 @@ public static class ProjectLanguage
     public const string Go = "go";
     public const string Rust = "rust";
     public const string Java = "java";
+    /// <summary>PHP / WordPress (issue 235): a WordPress plugin, theme or site.</summary>
+    public const string Php = "php";
     public const string Other = "other";
 
     private static readonly (string Language, Func<string, bool> IsProjectFile)[] Markers =
@@ -272,8 +274,11 @@ public static class ProjectLanguage
         (Java, f => f.Equals("pom.xml", StringComparison.OrdinalIgnoreCase) || f.Equals("build.gradle", StringComparison.OrdinalIgnoreCase) || f.Equals("build.gradle.kts", StringComparison.OrdinalIgnoreCase)),
     ];
 
-    /// <summary>Looks at paths up to two folders deep, shallowest first, and names the first project file found.</summary>
-    public static LanguageGuess? Detect(IEnumerable<string> repositoryPaths)
+    /// <summary>
+    /// Looks at paths up to two folders deep, shallowest first, and names the first project file found. Heads are the
+    /// start of the files the scan read, by path; without them a WordPress plugin or theme is found by file name only.
+    /// </summary>
+    public static LanguageGuess? Detect(IEnumerable<string> repositoryPaths, IReadOnlyDictionary<string, string>? heads = null)
     {
         var candidates = repositoryPaths
             .Select(p => p.Replace('\\', '/').TrimStart('/'))
@@ -285,6 +290,8 @@ public static class ProjectLanguage
         {
             var hit = candidates.FirstOrDefault(p => isProjectFile(p[(p.LastIndexOf('/') + 1)..]));
             if (hit is not null) return new LanguageGuess(language, hit);
+            // PHP / WordPress comes after .NET and before Node.js, since a plugin often has a package.json for its block code (issue 235).
+            if (language == DotNet && WordPressProject.Find(candidates, heads) is { } wordPress) return new LanguageGuess(Php, wordPress.Evidence);
         }
         return null;
     }
@@ -297,6 +304,7 @@ public static class ProjectLanguage
         Go => "Go",
         Rust => "Rust",
         Java => "Java",
+        Php => "PHP / WordPress",
         Other => "Other",
         _ => language,
     };

@@ -32,6 +32,8 @@ public sealed class SetupAnswers
     /// <summary>Other languages: the commands the CI job runs.</summary>
     public string BuildCommand { get; set; } = "";
     public string TestCommand { get; set; } = "";
+    /// <summary>PHP / WordPress: the plugin or theme folder, "." for the root (issue 235); empty when the repository holds neither.</summary>
+    public string PluginFolder { get; set; } = "";
     /// <summary>The self-test command, run locally from Save and share and on CI. Empty when the project has none.</summary>
     public string SelfTestCommand { get; set; } = "";
     public string RequiredCheck { get; set; } = RepositorySettings.DefaultRequiredCheck;
@@ -41,6 +43,10 @@ public sealed class SetupAnswers
     public bool Discussions { get; set; }
     public bool ReleaseWorkflow { get; set; }
     public bool CodeQl { get; set; }
+    /// <summary>PHP / WordPress: build the shipped copy in Releases/&lt;slug&gt; and run Plugin Check on it (issue 235).</summary>
+    public bool PluginCheck { get; set; }
+    /// <summary>PHP / WordPress, with PluginCheck: the plugin directory's rules, the header and readme check, and its checklist items (issue 235).</summary>
+    public bool WordPressOrg { get; set; }
     /// <summary>The guard workflow fails a pull request further behind the default branch than this.</summary>
     public int BehindLimit { get; set; } = 10;
     public List<string> Checklist { get; set; } = [.. ChecklistItems.DefaultIds];
@@ -70,14 +76,23 @@ public sealed class SetupAnswers
 
     public bool UsesProjectFile => Language == ProjectLanguage.DotNet;
 
+    public bool UsesPluginFolder => Language == ProjectLanguage.Php;
+
+    /// <summary>True when Plugin Check is chosen with no plugin folder to work from (issue 235): the wizard stops on it.</summary>
+    public bool PluginFolderMissing => UsesPluginFolder && PluginCheck && PluginFolder.Trim().Length == 0;
+
     /// <summary>
     /// Empties the answers the language doesn't use (issue 237): the project files unless it is .NET, the build and test
-    /// commands when it is. The wizard keeps both sets of boxes, and a manifest written before this may hold both.
+    /// commands when it is, and the plugin folder and Plugin Check options unless it is PHP / WordPress (issue 235). The wizard keeps every set
+    /// of boxes, and a manifest written before this may hold more than one.
     /// </summary>
     public SetupAnswers KeepLanguageAnswers()
     {
         if (UsesProjectFile) { BuildCommand = ""; TestCommand = ""; }
         else { ProjectFile = ""; TestProject = ""; }
+        if (!UsesPluginFolder) { PluginFolder = ""; PluginCheck = false; }
+        // The directory's rules are part of Plugin Check, so they go with it.
+        if (!PluginCheck) WordPressOrg = false;
         return this;
     }
 
@@ -108,11 +123,14 @@ public sealed class SetupAnswers
             Discussions = m.Options.Discussions,
             ReleaseWorkflow = m.Options.ReleaseWorkflow,
             CodeQl = m.Options.CodeQl,
+            PluginCheck = m.Options.PluginCheck,
+            WordPressOrg = m.Options.WordPressOrg,
             Description = a?.Description ?? "",
             ProjectFile = a?.ProjectFile ?? "",
             TestProject = a?.TestProject ?? "",
             BuildCommand = a?.BuildCommand ?? "",
             TestCommand = a?.TestCommand ?? "",
+            PluginFolder = a?.PluginFolder ?? "",
             Checklist = a?.Checklist is { Count: > 0 } c ? [.. c] : [.. ChecklistItems.DefaultIds],
             BehindLimit = a?.BehindLimit ?? 10,
             Topics = a?.Topics is { } t ? [.. t] : [],
@@ -139,13 +157,29 @@ public static class ChecklistItems
         new("style", "Text in the UI, comments and docs is British English, with no em-dashes."),
     ];
 
+    /// <summary>
+    /// The plugin directory's items (issue 235): what only a person can judge before a WordPress.org release. Added after
+    /// the chosen items with "WordPress.org directory", and never offered as ticks in the wizard.
+    /// </summary>
+    public static readonly IReadOnlyList<Item> WordPressOrg =
+    [
+        new("wporg-readme", "`readme.txt`'s changelog and upgrade notice are updated, and Tested up to is current."),
+        new("wporg-security", "New output is escaped, input is sanitised, and forms, AJAX and REST routes check a nonce and a capability."),
+        new("wporg-services", "Calls to external services are described in `readme.txt` with a link to their terms, nothing is tracked without opt-in, and no script or style comes from a CDN except fonts."),
+        new("wporg-i18n", "The `.pot` file is regenerated when strings change."),
+    ];
+
     public static IReadOnlyList<string> DefaultIds => All.Select(i => i.Id).ToList();
 
-    /// <summary>The chosen items as "- [ ] text" lines, in the catalogue's order; every item when none is chosen.</summary>
-    public static string Render(IEnumerable<string> ids)
+    /// <summary>
+    /// The chosen items as "- [ ] text" lines, in the catalogue's order; every item when none is chosen. With wordPressOrg,
+    /// the plugin directory's items follow (issue 235).
+    /// </summary>
+    public static string Render(IEnumerable<string> ids, bool wordPressOrg = false)
     {
         var chosen = new HashSet<string>(ids, StringComparer.OrdinalIgnoreCase);
         var items = All.Where(i => chosen.Count == 0 || chosen.Contains(i.Id)).ToList();
+        if (wordPressOrg) items.AddRange(WordPressOrg);
         return string.Join("\n", items.Select(i => "- [ ] " + i.Text));
     }
 }
@@ -160,6 +194,8 @@ public static class LanguageDefaults
         ProjectLanguage.Go => ("go build ./...", "go test ./..."),
         ProjectLanguage.Rust => ("cargo build --locked", "cargo test --locked"),
         ProjectLanguage.Java => ("mvn -B package -DskipTests", "mvn -B test"),
+        // The test command depends on the repository's composer.json, so the wizard takes it from PhpProject (issue 235).
+        ProjectLanguage.Php => (PhpProject.BuildCommand, ""),
         _ => ("", ""),
     };
 
@@ -178,6 +214,7 @@ public static class LanguageDefaults
             ProjectLanguage.Go => "gomod",
             ProjectLanguage.Rust => "cargo",
             ProjectLanguage.Java => "maven",
+            ProjectLanguage.Php => "composer",
             _ => "",
         };
         if (own.Length > 0) list.Add(own);

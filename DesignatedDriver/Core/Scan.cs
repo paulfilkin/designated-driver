@@ -64,6 +64,11 @@ public sealed class ScanFacts
 
     /// <summary>Repository paths with forward slashes: tracked and untracked files from the clone, or a listing from GitHub.</summary>
     public List<string> Files { get; set; } = [];
+    /// <summary>
+    /// The start of the files that can say a repository is a WordPress plugin or theme, by path (issue 235); read from a
+    /// folder on this machine only, so empty for a repository read from GitHub alone.
+    /// </summary>
+    public Dictionary<string, string> FileHeads { get; set; } = new(StringComparer.OrdinalIgnoreCase);
 
     // From GitHub
     /// <summary>True when the scan asked GitHub about the repository, whether or not it was found.</summary>
@@ -444,7 +449,7 @@ public static class ScanRules
         if (f.IsEmptyRepository) Add(ScanSeverity.Ok, ScanCode.EmptyRepository, SetupStep.Files, string.Format(Strings.Scan_EmptyRepository, f.DefaultBranch));
         else if ((f.HasClone && f.IsGitRepository) || f.RemoteFound) Add(ScanSeverity.Ok, ScanCode.HasHistory, SetupStep.Files, Strings.Scan_HasHistory);
 
-        var language = ProjectLanguage.Detect(f.Files);
+        var language = ProjectLanguage.Detect(f.Files, f.FileHeads);
         if (language is not null) Add(ScanSeverity.Ok, ScanCode.LanguageDetected, SetupStep.Files, string.Format(Strings.Scan_LanguageDetected, ProjectLanguage.DisplayName(language.Language), language.Evidence));
         else Add(ScanSeverity.Warning, ScanCode.NoLanguage, SetupStep.Files, Strings.Scan_NoLanguage);
     }
