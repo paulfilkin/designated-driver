@@ -29,7 +29,7 @@ public partial class NewRepositoryScreen : ScreenBase
     /// <summary>True once a set-up has succeeded: Back is off, so the next repository begins with Start over (issue 237).</summary>
     private bool _finished;
 
-    private static readonly string[] Languages = [ProjectLanguage.DotNet, ProjectLanguage.Node, ProjectLanguage.Python, ProjectLanguage.Go, ProjectLanguage.Rust, ProjectLanguage.Java, ProjectLanguage.Other];
+    private static readonly string[] Languages = [ProjectLanguage.DotNet, ProjectLanguage.Node, ProjectLanguage.Python, ProjectLanguage.Go, ProjectLanguage.Rust, ProjectLanguage.Java, ProjectLanguage.Php, ProjectLanguage.Other];
 
     public NewRepositoryScreen(IShell shell) : base(shell)
     {
@@ -148,9 +148,8 @@ public partial class NewRepositoryScreen : ScreenBase
     private void Visibility_Changed(object sender, RoutedEventArgs e)
     {
         if (VisibilityHelp is null) return;
-        // CodeQL is free on public repositories only, so the option follows the visibility.
+        ApplyCodeQl();
         bool isPublic = PublicOption.IsChecked == true;
-        if (CodeQlBox is not null && (CodeQlBox.IsEnabled != isPublic)) { CodeQlBox.IsEnabled = isPublic; CodeQlBox.IsChecked = isPublic; }
         if (!PublicOption.IsEnabled) return;
         VisibilityHelp.Text = isPublic ? Strings.Setup_VisibilityHelpPublic : Strings.Setup_VisibilityHelpPrivate;
     }
@@ -163,13 +162,51 @@ public partial class NewRepositoryScreen : ScreenBase
         if (ReleaseBox is not null && ReleaseBox.IsEnabled != dotnet) { ReleaseBox.IsEnabled = dotnet; ReleaseBox.IsChecked = dotnet; }
         DotNetPanel.Visibility = dotnet ? Visibility.Visible : Visibility.Collapsed;
         CommandsPanel.Visibility = dotnet ? Visibility.Collapsed : Visibility.Visible;
+        PluginFolderPanel.Visibility = ChosenLanguage == ProjectLanguage.Php ? Visibility.Visible : Visibility.Collapsed;
+        PluginCheckSection.Visibility = PluginFolderPanel.Visibility;
+        ApplyCodeQl();
+        ApplyPluginCheck();
         if (!dotnet)
         {
             var (build, test) = LanguageDefaults.CommandsFor(ChosenLanguage);
+            // PHP / WordPress: Composer's test script, when the scanned repository has one (issue 235).
+            if (ChosenLanguage == ProjectLanguage.Php && _facts is not null) test = PhpProject.TestCommand(_facts.Files, _facts.FileHeads);
             if (BuildBox.Text.Trim().Length == 0) BuildBox.Text = build;
             if (TestBox.Text.Trim().Length == 0) TestBox.Text = test;
         }
     }
+
+    /// <summary>
+    /// CodeQL is free on public repositories only, and has no analyser for PHP (issue 235), so the option follows both:
+    /// offered and ticked on a public repository in another language, greyed and unticked otherwise, with a note for PHP.
+    /// </summary>
+    private void ApplyCodeQl()
+    {
+        if (CodeQlBox is null || CodeQlNote is null || PublicOption is null) return;
+        bool php = ChosenLanguage == ProjectLanguage.Php;
+        bool offered = PublicOption.IsChecked == true && !php;
+        if (CodeQlBox.IsEnabled != offered) { CodeQlBox.IsEnabled = offered; CodeQlBox.IsChecked = offered; }
+        CodeQlNote.Visibility = php ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    /// <summary>True when the scan found a theme rather than a plugin, so Plugin Check doesn't apply (issue 235).</summary>
+    private bool _theme;
+
+    /// <summary>
+    /// Plugin Check is for plugins (decision 11 on issue 235): both ticks are greyed for a theme, with the note. The
+    /// directory's rules are part of Plugin Check, so that tick is on offer only while Plugin Check is ticked.
+    /// </summary>
+    private void ApplyPluginCheck()
+    {
+        if (PluginCheckBox is null || WordPressOrgBox is null || ThemeNote is null) return;
+        PluginCheckBox.IsEnabled = !_theme;
+        if (_theme) PluginCheckBox.IsChecked = false;
+        WordPressOrgBox.IsEnabled = !_theme && PluginCheckBox.IsChecked == true;
+        if (!WordPressOrgBox.IsEnabled) WordPressOrgBox.IsChecked = false;
+        ThemeNote.Visibility = _theme ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    private void PluginCheck_Changed(object sender, RoutedEventArgs e) => ApplyPluginCheck();
 
     private void FolderBox_TextChanged(object sender, TextChangedEventArgs e)
     {
@@ -244,6 +281,10 @@ public partial class NewRepositoryScreen : ScreenBase
         TestProjectBox.Text = "";
         BuildBox.Text = "";
         TestBox.Text = "";
+        PluginFolderBox.Text = "";
+        _theme = false;
+        PluginCheckBox.IsChecked = false;
+        WordPressOrgBox.IsChecked = false;
         SelfTestBox.Text = "";
         AllowedSecretsBox.Text = "";
         NoBuildBox.Text = ConventionNoBuildText;
@@ -383,7 +424,10 @@ public partial class NewRepositoryScreen : ScreenBase
     /// <summary>Language, project files and the self-test command, from what the scan saw, where the boxes are empty.</summary>
     private void TakeFromScan(ScanFacts facts)
     {
-        var guess = ProjectLanguage.Detect(facts.Files);
+        // A theme gets no Plugin Check (issue 235); set before the language, whose change applies it.
+        _theme = WordPressProject.Find(facts.Files, facts.FileHeads)?.Kind == WordPressKind.Theme;
+        ApplyPluginCheck();
+        var guess = ProjectLanguage.Detect(facts.Files, facts.FileHeads);
         if (guess is not null)
         {
             foreach (ComboBoxItem item in LanguageCombo.Items)
@@ -394,6 +438,12 @@ public partial class NewRepositoryScreen : ScreenBase
         var main = projects.FirstOrDefault(p => p != test);
         if (ProjectBox.Text.Trim().Length == 0 && main is not null) ProjectBox.Text = main.Replace('/', '\\');
         if (TestProjectBox.Text.Trim().Length == 0 && test is not null) TestProjectBox.Text = test.Replace('/', '\\');
+        // The plugin or theme folder (issue 235): the one a rerun's manifest records, else the one the scan found.
+        if (PluginFolderBox.Text.Trim().Length == 0)
+        {
+            var folder = facts.Manifest?.Answers?.PluginFolder is { Length: > 0 } recorded ? recorded : WordPressProject.Find(facts.Files, facts.FileHeads)?.Folder ?? "";
+            PluginFolderBox.Text = folder.Replace('/', '\\');
+        }
         if (SelfTestBox.Text.Trim().Length == 0 && facts.Manifest is { SelfTestCommand.Length: > 0 } m) SelfTestBox.Text = m.SelfTestCommand;
         // A rerun keeps the files the secrets check already allows, rather than dropping them (issue 94).
         if (AllowedSecretsBox.Text.Trim().Length == 0 && facts.Manifest?.Answers?.AllowedSecretFiles is { Count: > 0 } allowed)
@@ -474,6 +524,8 @@ public partial class NewRepositoryScreen : ScreenBase
     private void LeaveOptions()
     {
         if (!int.TryParse(BehindBox.Text.Trim(), out var behind) || behind < 1) { Shell.ShowError(Strings.Setup_BehindLimitInvalid); return; }
+        // Plugin Check works from the plugin folder, so it needs one (issue 235).
+        if (Answers(behind).PluginFolderMissing) { Shell.ShowError(Strings.Setup_PluginFolderMissing); return; }
         // Exact paths only, so an exemption can't quietly widen (issue 94).
         var (allowedSecrets, refused) = SecretsCheck.Parse(AllowedSecretsBox.Text);
         if (refused.Count > 0) { Shell.ShowError(string.Format(Strings.Setup_AllowedSecretsWildcard, string.Join(", ", refused))); return; }
@@ -528,6 +580,7 @@ public partial class NewRepositoryScreen : ScreenBase
         TestProject = TestProjectBox.Text.Trim(),
         BuildCommand = BuildBox.Text.Trim(),
         TestCommand = TestBox.Text.Trim(),
+        PluginFolder = PluginFolderBox.Text.Trim(),
         SelfTestCommand = SelfTestBox.Text.Trim(),
         DefaultBranch = _facts?.DefaultBranch ?? RepositorySettings.DefaultDefaultBranch,
         // The check the repository's own rules already require, since its workflows report that one; else the convention's.
@@ -536,6 +589,8 @@ public partial class NewRepositoryScreen : ScreenBase
         Discussions = DiscussionsBox.IsChecked == true,
         ReleaseWorkflow = ReleaseBox.IsChecked == true,
         CodeQl = CodeQlBox.IsChecked == true,
+        PluginCheck = PluginCheckBox.IsChecked == true,
+        WordPressOrg = WordPressOrgBox.IsChecked == true,
         BehindLimit = behindLimit,
         Checklist = ChecklistPanel.Children.OfType<CheckBox>().Where(c => c.IsChecked == true).Select(c => (string)c.Tag).ToList(),
         RemoveWorkflows = RemoveWorkflowsPanel.Children.OfType<CheckBox>().Where(c => c.IsChecked == true).Select(c => (string)c.Tag).ToList(),

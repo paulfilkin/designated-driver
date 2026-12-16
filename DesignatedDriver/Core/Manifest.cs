@@ -13,6 +13,10 @@ public sealed class ManifestOptions
     public bool CodeQl { get; set; }
     public bool Discussions { get; set; }
     public bool ReviewRequired { get; set; }
+    /// <summary>PHP / WordPress: CI builds the shipped copy and runs Plugin Check on it (issue 235).</summary>
+    public bool PluginCheck { get; set; }
+    /// <summary>PHP / WordPress: Plugin Check adds the plugin directory's rules, with the header and readme check (issue 235).</summary>
+    public bool WordPressOrg { get; set; }
 }
 
 /// <summary>The answers the convention files are rendered from, so the Check screen can render them again and compare.</summary>
@@ -23,6 +27,8 @@ public sealed class ManifestAnswers
     public string TestProject { get; set; } = "";
     public string BuildCommand { get; set; } = "";
     public string TestCommand { get; set; } = "";
+    /// <summary>PHP / WordPress: the plugin or theme folder (issue 235); empty for other languages and in a manifest written before.</summary>
+    public string PluginFolder { get; set; } = "";
     public List<string> Checklist { get; set; } = [];
     public int BehindLimit { get; set; } = 10;
     public List<string> Topics { get; set; } = [];

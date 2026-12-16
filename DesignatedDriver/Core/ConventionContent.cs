@@ -108,9 +108,10 @@ public static partial class ConventionContent
 
     /// <summary>
     /// Every placeholder value for a repository, from the wizard's answers. The board may be null before the
-    /// board step has run; the files are rendered after it, so by then it is known.
+    /// board step has run; the files are rendered after it, so by then it is known. Heads are the start of the files
+    /// HeadReader reads, for the PHP version (issue 235).
     /// </summary>
-    public static Dictionary<string, string> ValuesFor(SetupAnswers a, BoardReference? board, string projectFileText = "", IReadOnlyList<string>? files = null)
+    public static Dictionary<string, string> ValuesFor(SetupAnswers a, BoardReference? board, string projectFileText = "", IReadOnlyList<string>? files = null, IReadOnlyDictionary<string, string>? heads = null)
     {
         var values = new Dictionary<string, string>(StringComparer.Ordinal)
         {
@@ -132,12 +133,15 @@ public static partial class ConventionContent
             ["boardUrl"] = board is null ? $"https://github.com/{a.Owner}?tab=projects" : $"https://github.com/users/{board.Owner}/projects/{board.Number}",
             ["behindLimit"] = a.BehindLimit.ToString(CultureInfo.InvariantCulture),
             ["runner"] = LanguageDefaults.Runner(a.Language),
-            ["checklist"] = ChecklistItems.Render(a.Checklist),
+            ["checklist"] = ChecklistItems.Render(a.Checklist, a.WordPressOrg),
             // The files the secrets check allows (issue 94); nothing at all when there are none.
             ["secretsAllowed"] = SecretsCheck.AllowLines(a.AllowedSecretFiles),
             ["ecosystems"] = Ecosystems(a.Language, files),
             ["codeqlLanguage"] = CodeQlLanguage(a.Language),
             ["codeqlBuildMode"] = a.Language == ProjectLanguage.Go ? "autobuild" : "none",
+            // PHP / WordPress (issue 235): the version to set up, and a Composer install for each composer.json.
+            ["phpVersion"] = PhpProject.Version(files ?? [], heads, a.PluginFolder),
+            ["composerInstallSteps"] = PhpProject.InstallSteps(files ?? []),
         };
         values["testStep"] = TestStep(a);
         values["selfTestStep"] = a.SelfTestCommand.Length > 0 ? Step("Self-test", a.SelfTestCommand) : "";
@@ -149,10 +153,35 @@ public static partial class ConventionContent
         values["buildSkipLine"] = BuildSkip.ContributingLine(a.NoBuildPaths);
         // codeql.yml skips the analysis for pull requests of those changes (issue 234); nothing when none do.
         values["codeqlPathsIgnore"] = BuildSkip.CodeQlPathsIgnore(a.NoBuildPaths);
-        values["languageSteps"] = BuildSkip.GuardSteps(Fill(ConventionResources.Read($"languages/{LanguageFolder(a.Language)}/ci-steps.yml"), values).TrimEnd('\n'), a.NoBuildPaths);
+        // Plugin Check on release (issue 235): the shipped copy in Releases/<slug>, checked, and Plugin Check run on it.
+        values["pluginFolder"] = PluginFolderPath(a);
+        values["slug"] = PluginSlug(a);
+        values["pluginCheckCategories"] = string.Join("\n", PluginCheckCategories(a).Select(c => "            " + c));
+        values["headerReadmeStep"] = a.WordPressOrg ? Fill(ConventionResources.Read("languages/php/header-readme-step.yml"), values).TrimEnd('\n') + "\n\n" : "";
+        var languageSteps = Fill(ConventionResources.Read($"languages/{LanguageFolder(a.Language)}/ci-steps.yml"), values).TrimEnd('\n');
+        if (a.PluginCheck) languageSteps += "\n\n" + Fill(ConventionResources.Read("languages/php/plugin-check-steps.yml"), values).TrimEnd('\n');
+        values["languageSteps"] = BuildSkip.GuardSteps(languageSteps, a.NoBuildPaths);
         values["workflowSection"] = WorkflowSection.Text(values);
         return values;
     }
+
+    /// <summary>The plugin folder with forward slashes, "." for the root or when none is named (issue 235).</summary>
+    public static string PluginFolderPath(SetupAnswers a)
+        => a.PluginFolder.Replace('\\', '/').Trim().Trim('/') is { Length: > 0 } folder ? folder : ".";
+
+    /// <summary>The plugin's slug (decision 12 on issue 235): the plugin folder's name, or the repository's when the plugin is at the root.</summary>
+    public static string PluginSlug(SetupAnswers a)
+        => PluginFolderPath(a) is var folder && folder != "." ? folder[(folder.LastIndexOf('/') + 1)..] : a.Name;
+
+    /// <summary>Plugin Check's categories: general, security and performance, and the directory's rules with WordPress.org (decision 2 on issue 235).</summary>
+    public static IReadOnlyList<string> PluginCheckCategories(SetupAnswers a)
+        => a.WordPressOrg ? ["general", "security", "performance", "plugin_repo"] : ["general", "security", "performance"];
+
+    /// <summary>Where the plugin's .distignore goes: in the plugin folder.</summary>
+    public static string DistIgnorePath(SetupAnswers a)
+        => PluginFolderPath(a) is var folder && folder != "." ? folder + "/.distignore" : ".distignore";
+
+    private static bool IsDistIgnore(string path) => path == ".distignore" || path.EndsWith("/.distignore", StringComparison.Ordinal);
 
     /// <summary>The CI build for a .NET project: the project when one is named, else whatever the root holds.</summary>
     public static string DotNetBuildCommand(string projectFile)
@@ -177,17 +206,23 @@ public static partial class ConventionContent
     /// <summary>
     /// The Dependabot update blocks: github-actions always, and a package ecosystem only when its manifest is in
     /// the repository, so Dependabot is never pointed at a file that isn't there. Without a file list the
-    /// language's ecosystem is assumed.
+    /// language's ecosystem is assumed. An ecosystem with a manifest in a subfolder lists its folders (issue 235);
+    /// one with its manifests at the root only keeps directory: /.
     /// </summary>
     public static string Ecosystems(string language, IReadOnlyList<string>? files = null)
     {
         var sb = new StringBuilder();
-        foreach (var ecosystem in EcosystemsFor(language, files))
+        foreach (var (ecosystem, folders) in EcosystemFolders(language, files))
         {
             if (sb.Length > 0) sb.Append('\n');
-            sb.Append("  - package-ecosystem: ").Append(ecosystem).Append('\n')
-              .Append("    directory: /\n")
-              .Append("    schedule:\n")
+            sb.Append("  - package-ecosystem: ").Append(ecosystem).Append('\n');
+            if (folders.Count == 1 && folders[0] == "/") sb.Append("    directory: /\n");
+            else
+            {
+                sb.Append("    directories:\n");
+                foreach (var folder in folders) sb.Append("      - \"").Append(folder).Append("\"\n");
+            }
+            sb.Append("    schedule:\n")
               .Append("      interval: weekly");
         }
         return sb.ToString();
@@ -198,17 +233,54 @@ public static partial class ConventionContent
     {
         if (files is null) return LanguageDefaults.Ecosystems(language);
         var names = files.Select(f => f.Replace('\\', '/')).Select(f => f[(f.LastIndexOf('/') + 1)..]).ToList();
-        bool Any(Func<string, bool> test) => names.Any(test);
         var list = new List<string> { "github-actions" };
-        if (Any(n => n.EndsWith(".csproj", StringComparison.OrdinalIgnoreCase) || n.EndsWith(".fsproj", StringComparison.OrdinalIgnoreCase) || n.EndsWith(".vbproj", StringComparison.OrdinalIgnoreCase) || n.Equals("packages.config", StringComparison.OrdinalIgnoreCase) || n.Equals("Directory.Packages.props", StringComparison.OrdinalIgnoreCase))) list.Add("nuget");
-        if (Any(n => n.Equals("package.json", StringComparison.OrdinalIgnoreCase))) list.Add("npm");
-        if (Any(n => n.Equals("requirements.txt", StringComparison.OrdinalIgnoreCase) || n.Equals("pyproject.toml", StringComparison.OrdinalIgnoreCase) || n.Equals("Pipfile", StringComparison.OrdinalIgnoreCase))) list.Add("pip");
-        if (Any(n => n.Equals("go.mod", StringComparison.OrdinalIgnoreCase))) list.Add("gomod");
-        if (Any(n => n.Equals("Cargo.toml", StringComparison.OrdinalIgnoreCase))) list.Add("cargo");
-        if (Any(n => n.Equals("pom.xml", StringComparison.OrdinalIgnoreCase))) list.Add("maven");
-        if (Any(n => n.Equals("build.gradle", StringComparison.OrdinalIgnoreCase) || n.Equals("build.gradle.kts", StringComparison.OrdinalIgnoreCase))) list.Add("gradle");
+        list.AddRange(PackageEcosystems.Where(e => names.Any(n => IsManifestOf(e, n))));
         return list;
     }
+
+    /// <summary>
+    /// Each ecosystem with the folders its manifests are in, "/" first and then by name (issue 235), leaving out
+    /// vendor and node_modules. github-actions, and any ecosystem when no files are known, is "/" alone.
+    /// </summary>
+    public static IReadOnlyList<(string Ecosystem, IReadOnlyList<string> Folders)> EcosystemFolders(string language, IReadOnlyList<string>? files)
+    {
+        var list = new List<(string, IReadOnlyList<string>)>();
+        foreach (var ecosystem in EcosystemsFor(language, files))
+        {
+            List<string> folders = [];
+            if (files is not null && ecosystem != "github-actions")
+            {
+                folders = files.Select(f => f.Replace('\\', '/').TrimStart('/'))
+                    .Where(f => IsManifestOf(ecosystem, f[(f.LastIndexOf('/') + 1)..]) && !IsDependencyPath(f))
+                    .Select(f => f.Contains('/') ? "/" + f[..f.LastIndexOf('/')] : "/")
+                    .Distinct(StringComparer.OrdinalIgnoreCase)
+                    .OrderBy(f => f == "/" ? 0 : 1).ThenBy(f => f, StringComparer.OrdinalIgnoreCase)
+                    .ToList();
+            }
+            list.Add((ecosystem, folders.Count > 0 ? folders : ["/"]));
+        }
+        return list;
+    }
+
+    /// <summary>The package ecosystems in the order dependabot.yml lists them; composer last, so earlier files keep their order.</summary>
+    private static readonly string[] PackageEcosystems = ["nuget", "npm", "pip", "gomod", "cargo", "maven", "gradle", "composer"];
+
+    private static bool IsManifestOf(string ecosystem, string fileName) => ecosystem switch
+    {
+        "nuget" => fileName.EndsWith(".csproj", StringComparison.OrdinalIgnoreCase) || fileName.EndsWith(".fsproj", StringComparison.OrdinalIgnoreCase) || fileName.EndsWith(".vbproj", StringComparison.OrdinalIgnoreCase) || fileName.Equals("packages.config", StringComparison.OrdinalIgnoreCase) || fileName.Equals("Directory.Packages.props", StringComparison.OrdinalIgnoreCase),
+        "npm" => fileName.Equals("package.json", StringComparison.OrdinalIgnoreCase),
+        "pip" => fileName.Equals("requirements.txt", StringComparison.OrdinalIgnoreCase) || fileName.Equals("pyproject.toml", StringComparison.OrdinalIgnoreCase) || fileName.Equals("Pipfile", StringComparison.OrdinalIgnoreCase),
+        "gomod" => fileName.Equals("go.mod", StringComparison.OrdinalIgnoreCase),
+        "cargo" => fileName.Equals("Cargo.toml", StringComparison.OrdinalIgnoreCase),
+        "maven" => fileName.Equals("pom.xml", StringComparison.OrdinalIgnoreCase),
+        "gradle" => fileName.Equals("build.gradle", StringComparison.OrdinalIgnoreCase) || fileName.Equals("build.gradle.kts", StringComparison.OrdinalIgnoreCase),
+        "composer" => fileName.Equals("composer.json", StringComparison.OrdinalIgnoreCase),
+        _ => false,
+    };
+
+    /// <summary>True for a path inside vendor or node_modules: other people's manifests, which Dependabot doesn't update.</summary>
+    private static bool IsDependencyPath(string path)
+        => path.Split('/').SkipLast(1).Any(s => s.Equals("vendor", StringComparison.OrdinalIgnoreCase) || s.Equals("node_modules", StringComparison.OrdinalIgnoreCase));
 
     /// <summary>net10.0 in the project file gives 10.0.x; 10.0.x when the project file cannot be read or says nothing.</summary>
     public static string DotNetVersion(string projectFileText)
@@ -238,6 +310,12 @@ public static partial class ConventionContent
             if (!HasTemplate(file)) continue;
             list.Add(file);
         }
+        // Plugin Check on release: the plugin folder's .distignore, written only when it has none (issue 235).
+        if (a.PluginCheck && a.UsesPluginFolder)
+        {
+            int manifest = list.FindIndex(f => f.Path == ManifestPath);
+            list.Insert(manifest < 0 ? list.Count : manifest, new ConventionFile(DistIgnorePath(a), OnlyWhenMissing: true));
+        }
         return list;
     }
 
@@ -261,7 +339,7 @@ public static partial class ConventionContent
     };
 
     public static bool HasTemplate(ConventionFile file)
-        => file.Path == ManifestPath || file.Path == ".gitignore" || ConventionResources.Exists(file.Path);
+        => file.Path == ManifestPath || file.Path == ".gitignore" || IsDistIgnore(file.Path) || ConventionResources.Exists(file.Path);
 
     public static string ManifestPath => Manifest.RelativePath.Replace('\\', '/');
 
@@ -269,7 +347,9 @@ public static partial class ConventionContent
     public static string Render(ConventionFile file, SetupAnswers a, IReadOnlyDictionary<string, string> values)
     {
         if (file.Path == ManifestPath) throw new InvalidOperationException("The manifest is written from its model, not a template.");
-        var resource = file.Path == ".gitignore" ? $"languages/{GitIgnoreFolder(a.Language)}/_gitignore" : file.Path;
+        var resource = file.Path == ".gitignore" ? $"languages/{GitIgnoreFolder(a.Language)}/_gitignore"
+            : IsDistIgnore(file.Path) ? "languages/php/_distignore"
+            : file.Path;
         var text = Fill(ConventionResources.Read(resource), values);
         return text.EndsWith('\n') ? text : text + "\n";
     }
@@ -283,7 +363,9 @@ public static partial class ConventionContent
         if (m.Answers is not { } r) return false;
         return m.Language == a.Language && m.SelfTestCommand == a.SelfTestCommand && m.RequiredCheck == a.RequiredCheck
             && m.Options.ReleaseWorkflow == a.ReleaseWorkflow && m.Options.CodeQl == a.CodeQl && m.Options.Discussions == a.Discussions && m.Options.ReviewRequired == a.ReviewRequired
+            && m.Options.PluginCheck == a.PluginCheck && m.Options.WordPressOrg == a.WordPressOrg
             && r.Description == a.Description && r.ProjectFile == a.ProjectFile && r.TestProject == a.TestProject && r.BuildCommand == a.BuildCommand && r.TestCommand == a.TestCommand
+            && r.PluginFolder == a.PluginFolder
             && r.BehindLimit == a.BehindLimit && r.Checklist.SequenceEqual(a.Checklist) && r.Topics.SequenceEqual(a.Topics)
             && r.AllowedSecretFiles.SequenceEqual(a.AllowedSecretFiles)
             && (r.NoBuildPaths ?? BuildSkip.ConventionPaths).SequenceEqual(a.NoBuildPaths);
@@ -306,7 +388,7 @@ public static partial class ConventionContent
             // The set-up date is the first one; an update keeps it.
             SetUp = existing is { SetUp.Length: > 0 } ? existing.SetUp : now.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
             Language = a.Language,
-            Options = new ManifestOptions { ReleaseWorkflow = a.ReleaseWorkflow, CodeQl = a.CodeQl, Discussions = a.Discussions, ReviewRequired = a.ReviewRequired },
+            Options = new ManifestOptions { ReleaseWorkflow = a.ReleaseWorkflow, CodeQl = a.CodeQl, Discussions = a.Discussions, ReviewRequired = a.ReviewRequired, PluginCheck = a.PluginCheck, WordPressOrg = a.WordPressOrg },
             Board = board,
             SelfTestCommand = a.SelfTestCommand,
             RequiredCheck = a.RequiredCheck,
@@ -314,6 +396,7 @@ public static partial class ConventionContent
             Answers = new ManifestAnswers
             {
                 Description = a.Description, ProjectFile = a.ProjectFile, TestProject = a.TestProject, BuildCommand = a.BuildCommand, TestCommand = a.TestCommand,
+                PluginFolder = a.PluginFolder,
                 Checklist = [.. a.Checklist], BehindLimit = a.BehindLimit, Topics = [.. a.Topics],
                 AllowedSecretFiles = [.. a.AllowedSecretFiles],
                 NoBuildPaths = [.. a.NoBuildPaths],
