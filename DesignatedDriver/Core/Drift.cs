@@ -59,8 +59,11 @@ public static partial class DriftRules
     [System.Text.RegularExpressions.GeneratedRegex(@"(uses:\s*[\w./-]+)@[\w.-]+")]
     private static partial System.Text.RegularExpressions.Regex ActionPin();
 
-    /// <summary>Files a project may tailor; reported when they differ, but not ticked for overwriting by default.</summary>
-    public static readonly IReadOnlyList<string> TailoredFiles = ["CONTRIBUTING.md", "Docs/Working with Git.md", ".github/pull_request_template.md", ".github/workflows/ci.yml", .. IssueForms.ConventionForms];
+    /// <summary>
+    /// Files a project may tailor; reported when they differ, but not ticked for overwriting by default. release.yml is one
+    /// because it runs only on a version tag, so the pull request's checks can't show that an overwrite broke it (issue 246).
+    /// </summary>
+    public static readonly IReadOnlyList<string> TailoredFiles = ["CONTRIBUTING.md", "Docs/Working with Git.md", ".github/pull_request_template.md", ".github/workflows/ci.yml", ".github/workflows/release.yml", .. IssueForms.ConventionForms];
 
     public static bool IsTailored(string path) => TailoredFiles.Contains(path, StringComparer.OrdinalIgnoreCase);
 
