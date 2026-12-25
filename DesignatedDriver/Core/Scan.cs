@@ -65,8 +65,8 @@ public sealed class ScanFacts
     /// <summary>Repository paths with forward slashes: tracked and untracked files from the clone, or a listing from GitHub.</summary>
     public List<string> Files { get; set; } = [];
     /// <summary>
-    /// The start of the files that can say a repository is a WordPress plugin or theme, by path (issue 235); read from a
-    /// folder on this machine only, so empty for a repository read from GitHub alone.
+    /// The start of the files that can say a repository is a WordPress plugin or theme, by path (issue 235), and of the
+    /// root global.json (issue 242); read from a folder on this machine only, so empty for a repository read from GitHub alone.
     /// </summary>
     public Dictionary<string, string> FileHeads { get; set; } = new(StringComparer.OrdinalIgnoreCase);
 
