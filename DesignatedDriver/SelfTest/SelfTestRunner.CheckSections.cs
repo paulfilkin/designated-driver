@@ -102,5 +102,15 @@ public static partial class SelfTestRunner
         check(ReferenceEquals(screen.SummaryNotice.Style, Application.Current.FindResource("SuccessNoticeStyle")) && screen.SummaryTitle.Text == onlyChoice.Summary && screen.SummaryText.Text == Strings.Check_ChoiceText
             && screen.ApplyPanel.Visibility == Visibility.Visible && !screen.ApplyButton.IsEnabled,
             "Check sections: with only your choice left the notice is green and Apply waits for a tick (issue 249)");
+
+        // Tick all to put right shows only when there is something for it to tick
+        bool hiddenForChoices = screen.TickAllButton.Visibility == Visibility.Collapsed && screen.UntickAllButton.Visibility == Visibility.Visible;
+        screen.ShowReport(olderOnly);
+        bool hiddenForOlder = screen.TickAllButton.Visibility == Visibility.Collapsed && screen.ApplyPanel.Visibility == Visibility.Visible;
+        screen.ShowReport(onlyRight);
+        check(hiddenForChoices && hiddenForOlder && screen.TickAllButton.Visibility == Visibility.Visible,
+            "Check sections: Tick all to put right is hidden when nothing is to put right, and back when something is (issue 251)");
+        check(Strings.Check_Cli_Usage.Contains("--all ticks what is under " + Strings.Check_Section_YourChoice, StringComparison.Ordinal),
+            "Check sections: the usage text of --check names the section --all ticks (issue 251)");
     }
 }

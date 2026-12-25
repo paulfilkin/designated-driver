@@ -10,7 +10,7 @@ public partial class App
 {
     /// <summary>
     /// --check folder: the Check screen's report for a clone, printed, with every command echoed. With --apply the
-    /// ticked items are put right as the screen's Apply would; --all ticks the tailored files as well.
+    /// ticked items are put right as the screen's Apply would; --all ticks what is under Your choice as well.
     /// </summary>
     private static async Task<int> CheckFromCommandLine(string folder, bool apply, bool all)
     {

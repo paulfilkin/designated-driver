@@ -1343,7 +1343,7 @@ Fix the cause and press Retry. Steps already done are not repeated.</value></dat
   <data name="Drift_Summary_PutRight" xml:space="preserve"><value>{0} to put right</value></data>
   <data name="Drift_Summary_YourChoice" xml:space="preserve"><value>Nothing to put right, {0} your choice</value></data>
   <data name="Drift_Summary_Both" xml:space="preserve"><value>{0} to put right, {1} your choice</value></data>
-  <data name="Drift_Summary_Update" xml:space="preserve"><value>On convention v{0}; v{1} is available</value></data>  <data name="Check_Cli_Usage" xml:space="preserve"><value>Usage: DesignatedDriver --check &lt;folder&gt; [--apply [--all]]  (a clone the tool has set up; --apply puts the ticked items right, --all ticks the tailored files too)</value></data>  <data name="Check_Cli_Applying" xml:space="preserve"><value>Applying {0} ticked item(s) in {1} step(s).</value></data>
+  <data name="Drift_Summary_Update" xml:space="preserve"><value>On convention v{0}; v{1} is available</value></data>  <data name="Check_Cli_Usage" xml:space="preserve"><value>Usage: DesignatedDriver --check &lt;folder&gt; [--apply [--all]]  (a clone the tool has set up; --apply puts the ticked items right, --all ticks what is under Your choice too)</value></data>  <data name="Check_Cli_Applying" xml:space="preserve"><value>Applying {0} ticked item(s) in {1} step(s).</value></data>
   <data name="Check_Cli_NothingTicked" xml:space="preserve"><value>Nothing is ticked: what is left is your choice. Add --all to apply it too.</value></data>  <!-- Status automation card (phase 4) -->
   <data name="Status_Automation" xml:space="preserve"><value>Dependabot and Actions</value></data>
   <data name="Status_Dependabot" xml:space="preserve"><value>Dependabot alerts</value></data>

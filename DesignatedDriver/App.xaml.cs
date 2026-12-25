@@ -60,7 +60,7 @@ public partial class App : Application
         }
 
         // --check <folder> [--apply [--all]]: print what has drifted from the convention and, with --apply, put the
-        // ticked items right (--all ticks the tailored files too). Exit 0 in step or applied, 1 drift or a failed step, 2 not set up, 3 bad arguments.
+        // ticked items right (--all ticks what is under Your choice too). Exit 0 in step or applied, 1 drift or a failed step, 2 not set up, 3 bad arguments.
         int checkAt = Array.FindIndex(e.Args, a => a.Equals("--check", StringComparison.OrdinalIgnoreCase));
         if (checkAt >= 0)
         {
