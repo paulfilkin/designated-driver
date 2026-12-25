@@ -113,6 +113,8 @@ public partial class CheckScreen : ScreenBase
         bool anyActionable = report.Count > 0 || report.ManifestOlder;
         ApplyPanel.Visibility = anyActionable ? Visibility.Visible : Visibility.Collapsed;
         ApplyNote.Visibility = anyActionable ? Visibility.Visible : Visibility.Collapsed;
+        // It ticks only what is to put right, so with nothing there it would do nothing (issue 251).
+        TickAllButton.Visibility = report.PutRightCount > 0 ? Visibility.Visible : Visibility.Collapsed;
         UpdateApplyButton();
     }
 
