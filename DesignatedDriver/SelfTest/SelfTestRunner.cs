@@ -110,6 +110,7 @@ public static partial class SelfTestRunner
             WordPressCiChecks(Check);
             WordPressTickChecks(Check);
             TestCommandChecks(Check);
+            TailoredFilesChecks(Check);
         }
         catch (Exception ex)
         {
