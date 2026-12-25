@@ -272,7 +272,8 @@ public static partial class ConventionContent
 
     /// <summary>
     /// Each ecosystem with the folders its manifests are in, "/" first and then by name (issue 235), leaving out
-    /// vendor and node_modules. github-actions, and any ecosystem when no files are known, is "/" alone.
+    /// vendor and node_modules. github-actions, and any ecosystem when no files are known, is "/" alone. So is nuget with a
+    /// solution at the root: Dependabot looks only in the folder it is given, then follows a solution to its projects (issue 247).
     /// </summary>
     public static IReadOnlyList<(string Ecosystem, IReadOnlyList<string> Folders)> EcosystemFolders(string language, IReadOnlyList<string>? files)
     {
@@ -280,7 +281,7 @@ public static partial class ConventionContent
         foreach (var ecosystem in EcosystemsFor(language, files))
         {
             List<string> folders = [];
-            if (files is not null && ecosystem != "github-actions")
+            if (files is not null && ecosystem != "github-actions" && !(ecosystem == "nuget" && files.Any(IsRootSolution)))
             {
                 folders = files.Select(f => f.Replace('\\', '/').TrimStart('/'))
                     .Where(f => IsManifestOf(ecosystem, f[(f.LastIndexOf('/') + 1)..]) && !IsDependencyPath(f))
@@ -293,6 +294,10 @@ public static partial class ConventionContent
         }
         return list;
     }
+
+    private static bool IsRootSolution(string path)
+        => !path.Replace('\\', '/').TrimStart('/').Contains('/')
+            && (path.EndsWith(".sln", StringComparison.OrdinalIgnoreCase) || path.EndsWith(".slnx", StringComparison.OrdinalIgnoreCase));
 
     /// <summary>The package ecosystems in the order dependabot.yml lists them; composer last, so earlier files keep their order.</summary>
     private static readonly string[] PackageEcosystems = ["nuget", "npm", "pip", "gomod", "cargo", "maven", "gradle", "composer"];

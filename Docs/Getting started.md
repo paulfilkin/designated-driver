@@ -60,6 +60,8 @@ A repository with history gets its convention files through an issue and a pull 
 
 What the repository already has is kept.  Its own issue forms stay, and the convention's are not added beside them.  GitHub's `enhancement` and `documentation` labels are renamed `feature` and `docs`, so the issues they label keep them.  A CONTRIBUTING.md of its own stays, with the convention's section on how a change gets in added at the end if it hasn't one.  A name that now leads to a renamed or transferred repository stops the set-up before anything changes.
 
+Dependabot looks for weekly updates in the folders `dependabot.yml` names.  For .NET, that is the root when a solution file is there, and Dependabot follows the solution to its projects: a project the solution leaves out gets no updates, so add it to the solution if it uses packages.  With no solution at the root, each project's folder is named.
+
 ## 4. The screens
 
 | Screen | What it does |

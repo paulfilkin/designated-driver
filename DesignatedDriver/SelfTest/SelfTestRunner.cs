@@ -112,6 +112,7 @@ public static partial class SelfTestRunner
             TestCommandChecks(Check);
             TailoredFilesChecks(Check);
             CheckSectionsChecks(Check);
+            DependabotFoldersChecks(Check);
         }
         catch (Exception ex)
         {
