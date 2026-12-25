@@ -2,6 +2,7 @@ using System.Globalization;
 using System.IO;
 using System.Reflection;
 using System.Text;
+using System.Text.Json;
 using System.Text.RegularExpressions;
 
 namespace DesignatedDriver.Core;
@@ -109,10 +110,12 @@ public static partial class ConventionContent
     /// <summary>
     /// Every placeholder value for a repository, from the wizard's answers. The board may be null before the
     /// board step has run; the files are rendered after it, so by then it is known. Heads are the start of the files
-    /// HeadReader reads, for the PHP version (issue 235).
+    /// HeadReader reads, for the PHP version (issue 235) and the .NET test runner (issue 242).
     /// </summary>
     public static Dictionary<string, string> ValuesFor(SetupAnswers a, BoardReference? board, string projectFileText = "", IReadOnlyList<string>? files = null, IReadOnlyDictionary<string, string>? heads = null)
     {
+        // The test commands depend on the runner global.json selects (issue 242).
+        bool testingPlatform = UsesTestingPlatform(heads);
         var values = new Dictionary<string, string>(StringComparer.Ordinal)
         {
             ["name"] = a.Name,
@@ -122,7 +125,7 @@ public static partial class ConventionContent
             ["defaultBranch"] = a.DefaultBranch,
             ["requiredCheck"] = a.RequiredCheck,
             ["selfTestCommand"] = a.SelfTestCommand,
-            ["checkCommand"] = CheckCommand(a),
+            ["checkCommand"] = CheckCommand(a, testingPlatform),
             ["languageName"] = ProjectLanguage.DisplayName(a.Language),
             ["projectFile"] = a.ProjectFile.Replace('\\', '/'),
             ["dotnetVersion"] = DotNetVersion(projectFileText),
@@ -143,7 +146,7 @@ public static partial class ConventionContent
             ["phpVersion"] = PhpProject.Version(files ?? [], heads, a.PluginFolder),
             ["composerInstallSteps"] = PhpProject.InstallSteps(files ?? []),
         };
-        values["testStep"] = TestStep(a);
+        values["testStep"] = TestStep(a, testingPlatform);
         values["selfTestStep"] = a.SelfTestCommand.Length > 0 ? Step("Self-test", a.SelfTestCommand) : "";
         // Changes that don't need a build (issue 221): the step that decides, and the build's steps made to wait on it.
         // With no list, ci.yml is as it always was.
@@ -187,19 +190,48 @@ public static partial class ConventionContent
     public static string DotNetBuildCommand(string projectFile)
         => projectFile.Length > 0 ? $"dotnet build \"{projectFile.Replace('\\', '/')}\" -c Release -warnaserror" : "dotnet build -c Release -warnaserror";
 
-    /// <summary>The one command the documents tell a newcomer to run: the self-test, else the tests, else the build.</summary>
-    public static string CheckCommand(SetupAnswers a)
+    /// <summary>The file that selects the runner for dotnet test; the root's, since the commands run from the root (issue 242).</summary>
+    public const string GlobalJsonPath = "global.json";
+
+    /// <summary>
+    /// True when the root global.json selects the Microsoft Testing Platform for dotnet test (issue 242). Read as the
+    /// .NET SDK reads it: the runner's name in any capitals, comments allowed, trailing commas not. A file that is
+    /// missing, can't be read or names no runner doesn't select it.
+    /// </summary>
+    public static bool UsesTestingPlatform(IReadOnlyDictionary<string, string>? heads)
+    {
+        if (heads is null || !heads.TryGetValue(GlobalJsonPath, out var text)) return false;
+        try
+        {
+            using var json = JsonDocument.Parse(text, new JsonDocumentOptions { CommentHandling = JsonCommentHandling.Skip });
+            return json.RootElement.ValueKind == JsonValueKind.Object
+                && json.RootElement.TryGetProperty("test", out var test) && test.ValueKind == JsonValueKind.Object
+                && test.TryGetProperty("runner", out var runner) && runner.ValueKind == JsonValueKind.String
+                && string.Equals(runner.GetString(), "Microsoft.Testing.Platform", StringComparison.OrdinalIgnoreCase);
+        }
+        catch (JsonException) { return false; }
+    }
+
+    /// <summary>
+    /// The one command the documents tell a newcomer to run: the self-test, else the tests, else the build. With the
+    /// Microsoft Testing Platform, dotnet test takes the project only after --project (issue 242).
+    /// </summary>
+    public static string CheckCommand(SetupAnswers a, bool testingPlatform = false)
     {
         if (a.SelfTestCommand.Length > 0) return a.SelfTestCommand;
-        if (a.UsesProjectFile) return a.TestProject.Length > 0 ? $"dotnet test \"{a.TestProject}\"" : a.ProjectFile.Length > 0 ? $"dotnet build \"{a.ProjectFile}\" -warnaserror" : "dotnet build -warnaserror";
+        if (a.UsesProjectFile) return a.TestProject.Length > 0 ? DotNetTestCommand(a.TestProject, testingPlatform) : a.ProjectFile.Length > 0 ? $"dotnet build \"{a.ProjectFile}\" -warnaserror" : "dotnet build -warnaserror";
         return a.TestCommand.Length > 0 ? a.TestCommand : a.BuildCommand.Length > 0 ? a.BuildCommand : "the build";
     }
 
-    private static string TestStep(SetupAnswers a)
+    private static string TestStep(SetupAnswers a, bool testingPlatform)
     {
-        if (a.UsesProjectFile) return a.TestProject.Length > 0 ? Step("Unit tests", $"dotnet test \"{a.TestProject.Replace('\\', '/')}\" -c Release -warnaserror") : "";
+        // -warnaserror finds no tests with the Microsoft Testing Platform, so warnings are made errors by the property (issue 242).
+        if (a.UsesProjectFile) return a.TestProject.Length > 0 ? Step("Unit tests", DotNetTestCommand(a.TestProject.Replace('\\', '/'), testingPlatform) + " -c Release " + (testingPlatform ? "-p:TreatWarningsAsErrors=true" : "-warnaserror")) : "";
         return a.TestCommand.Length > 0 ? Step("Test", a.TestCommand) : "";
     }
+
+    private static string DotNetTestCommand(string testProject, bool testingPlatform)
+        => testingPlatform ? $"dotnet test --project \"{testProject}\"" : $"dotnet test \"{testProject}\"";
 
     private static string Step(string name, string run) => $"\n      - name: {name}\n        run: {run}\n";
 
