@@ -7,6 +7,30 @@ namespace DesignatedDriver.Core;
 public enum DriftKind { Missing, Different, Off, NotAvailable }
 
 /// <summary>
+/// Where Check lists an item, in the order shown (issue 249): what it ticks, what it leaves to the user because it may be
+/// different on purpose, and what it can't change.
+/// </summary>
+public enum DriftSection { PutRight, YourChoice, Information }
+
+/// <summary>One section of the report with its items by set-up step, for the Check screen and --check alike.</summary>
+public sealed record DriftSectionItems(DriftSection Section, IReadOnlyList<IGrouping<SetupStep, DriftItem>> Steps)
+{
+    public string Title => Section switch
+    {
+        DriftSection.PutRight => Strings.Check_Section_PutRight,
+        DriftSection.YourChoice => Strings.Check_Section_YourChoice,
+        _ => Strings.Check_Section_Information,
+    };
+
+    public string Explanation => Section switch
+    {
+        DriftSection.PutRight => Strings.Check_Section_PutRightText,
+        DriftSection.YourChoice => Strings.Check_Section_YourChoiceText,
+        _ => Strings.Check_Section_InformationText,
+    };
+}
+
+/// <summary>
 /// One difference between the repository and the convention. Key names it for the apply; TickedByDefault is
 /// false for files a project may legitimately tailor, so they are never overwritten without a deliberate tick.
 /// </summary>
@@ -14,6 +38,7 @@ public sealed record DriftItem(string Key, SetupStep Step, DriftKind Kind, strin
 {
     public bool IsActionable => Kind != DriftKind.NotAvailable;
     public bool IsFile => Path.Length > 0;
+    public DriftSection Section => !IsActionable ? DriftSection.Information : TickedByDefault ? DriftSection.PutRight : DriftSection.YourChoice;
 }
 
 public sealed class DriftReport(IReadOnlyList<DriftItem> items, Manifest manifest, bool manifestOlder)
@@ -27,11 +52,25 @@ public sealed class DriftReport(IReadOnlyList<DriftItem> items, Manifest manifes
     public int Count => Actionable.Count();
     public bool IsClean => Count == 0 && !ManifestOlder;
 
+    public int PutRightCount => Items.Count(i => i.Section == DriftSection.PutRight);
+    public int YourChoiceCount => Items.Count(i => i.Section == DriftSection.YourChoice);
+    /// <summary>True when everything left is the user's choice, or there is nothing left at all (issue 249).</summary>
+    public bool NothingToPutRight => PutRightCount == 0 && !ManifestOlder;
+
+    /// <summary>The sections that hold something, in order, each with its items by set-up step.</summary>
+    public IReadOnlyList<DriftSectionItems> Sections => Items.GroupBy(i => i.Section).OrderBy(g => g.Key)
+        .Select(g => new DriftSectionItems(g.Key, g.GroupBy(i => i.Step).OrderBy(s => s.Key).ToList())).ToList();
+
     /// <summary>One line for Status and Repositories.</summary>
     public string Summary => IsClean
         ? string.Format(Strings.Drift_Summary_Clean, Manifest.ConventionVersion)
-        : ManifestOlder ? string.Format(Strings.Drift_Summary_Update, Manifest.ConventionVersion, Manifest.CurrentConventionVersion, Count)
-        : string.Format(Strings.Drift_Summary, Count);
+        : !ManifestOlder ? Counts
+        : string.Format(Strings.Drift_Summary_Update, Manifest.ConventionVersion, Manifest.CurrentConventionVersion) + (Count > 0 ? ". " + Counts : "");
+
+    /// <summary>What there is to put right and what is the user's choice, counted apart (issue 249).</summary>
+    private string Counts => YourChoiceCount == 0 ? string.Format(Strings.Drift_Summary_PutRight, PutRightCount)
+        : PutRightCount == 0 ? string.Format(Strings.Drift_Summary_YourChoice, YourChoiceCount)
+        : string.Format(Strings.Drift_Summary_Both, PutRightCount, YourChoiceCount);
 }
 
 /// <summary>Everything drift is judged from: the scan's facts, the manifest, and the convention files as expected and as found.</summary>

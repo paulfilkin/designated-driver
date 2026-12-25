@@ -50,18 +50,24 @@ public partial class App
         var report = result.Report!;
         Console.Out.WriteLine(string.Format(Strings.Check_CheckedAt, repo.OwnerAndName, report.Manifest.ConventionVersion, report.Manifest.SetUp, DateTime.Now.ToString("g")));
         Console.Out.WriteLine(report.Summary);
-        foreach (var group in report.Items.GroupBy(i => i.Step).OrderBy(g => g.Key))
+        foreach (var section in report.Sections)
         {
             Console.Out.WriteLine();
-            Console.Out.WriteLine(ScanReportText.StepTitle(group.Key));
-            foreach (var item in group)
+            Console.Out.WriteLine(section.Title);
+            Console.Out.WriteLine(section.Explanation);
+            foreach (var group in section.Steps)
             {
-                var mark = !item.IsActionable ? "-" : item.TickedByDefault ? "[x]" : "[ ]";
-                Console.Out.WriteLine($"  {mark} {item.Text}  ({item.Key})");
-                if (item.Detail.Length > 0 && !item.IsFile)
-                    foreach (var line in item.Detail.Split('\n')) Console.Out.WriteLine("      " + line);
-                if (item.IsFile && item.Kind == DriftKind.Different)
-                    foreach (var line in item.Detail.Split('\n').Take(12)) Console.Out.WriteLine("      " + line);
+                Console.Out.WriteLine();
+                Console.Out.WriteLine("  " + ScanReportText.StepTitle(group.Key));
+                foreach (var item in group)
+                {
+                    var mark = !item.IsActionable ? "-" : item.TickedByDefault ? "[x]" : "[ ]";
+                    Console.Out.WriteLine($"    {mark} {item.Text}  ({item.Key})");
+                    if (item.Detail.Length > 0 && !item.IsFile)
+                        foreach (var line in item.Detail.Split('\n')) Console.Out.WriteLine("        " + line);
+                    if (item.IsFile && item.Kind == DriftKind.Different)
+                        foreach (var line in item.Detail.Split('\n').Take(12)) Console.Out.WriteLine("        " + line);
+                }
             }
         }
         if (!apply || report.IsClean) return report.IsClean ? 0 : 1;

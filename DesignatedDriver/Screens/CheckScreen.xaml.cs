@@ -10,15 +10,16 @@ using DesignatedDriver.Windows;
 namespace DesignatedDriver.Screens;
 
 /// <summary>
-/// Check (section 5 of the design): what has drifted from the convention in the current repository, grouped by
-/// set-up step, with a tick box per item and Apply. Files a project may tailor are shown unticked. The apply
-/// runs the same steps the set-up does, limited to what was ticked, through an issue and a pull request.
+/// Check (section 5 of the design): what has drifted from the convention in the current repository, in sections (what to
+/// put right, what is the user's choice, what is for information) and by set-up step in each, with a tick box per item
+/// and Apply. Files a project may tailor are shown unticked. The apply runs the same steps the set-up does, limited to
+/// what was ticked, through an issue and a pull request.
 /// </summary>
 public partial class CheckScreen : ScreenBase
 {
     private CheckResult? _result;
     private DateTime _when;
-    private readonly Dictionary<string, CheckBox> _ticks = [];
+    private readonly Dictionary<string, (CheckBox Box, DriftSection Section)> _ticks = [];
     private readonly SetupService _setup;
     private SetupPlan? _plan;
     private readonly Dictionary<PlanStep, (TextBlock Mark, TextBlock Message)> _rows = [];
@@ -80,24 +81,34 @@ public partial class CheckScreen : ScreenBase
         ProgressCard.Visibility = Visibility.Collapsed;
     }
 
-    private void ShowReport(DriftReport report)
+    /// <summary>Fills the card from a report; the self-test calls it with one of its own.</summary>
+    internal void ShowReport(DriftReport report)
     {
         ResultCard.Visibility = Visibility.Visible;
         CheckedText.Text = string.Format(Strings.Check_CheckedAt, Repo.OwnerAndName, report.Manifest.ConventionVersion, report.Manifest.SetUp, _when.ToString("g"));
 
-        SummaryNotice.Style = (Style)FindResource(report.IsClean ? "SuccessNoticeStyle" : "NoticeStyle");
+        SummaryNotice.Style = (Style)FindResource(report.NothingToPutRight ? "SuccessNoticeStyle" : "NoticeStyle");
         SummaryTitle.Text = report.Summary;
         SummaryText.Text = report.IsClean ? Strings.Check_CleanText
             : report.ManifestOlder ? string.Format(Strings.Check_UpdateAvailable, Manifest.CurrentConventionVersion, report.Manifest.ConventionVersion)
+            : report.NothingToPutRight ? Strings.Check_ChoiceText
             : Strings.Check_DriftText;
 
         ItemsPanel.Children.Clear();
         _ticks.Clear();
-        foreach (var group in report.Items.GroupBy(i => i.Step).OrderBy(g => g.Key))
+        foreach (var section in report.Sections)
         {
-            var heading = new TextBlock { Text = ScanReportText.StepTitle(group.Key), FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 14, 0, 4) };
-            ItemsPanel.Children.Add(heading);
-            foreach (var item in group) ItemsPanel.Children.Add(ItemRow(item));
+            var title = new TextBlock { Text = section.Title, Style = (Style)FindResource("CardTitle"), Margin = new Thickness(0, 20, 0, 0) };
+            AutomationProperties.SetHeadingLevel(title, AutomationHeadingLevel.Level2);
+            ItemsPanel.Children.Add(title);
+            ItemsPanel.Children.Add(new TextBlock { Text = section.Explanation, TextWrapping = TextWrapping.Wrap, Style = (Style)FindResource("HelperText") });
+            foreach (var group in section.Steps)
+            {
+                var heading = new TextBlock { Text = ScanReportText.StepTitle(group.Key), FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 10, 0, 4) };
+                AutomationProperties.SetHeadingLevel(heading, AutomationHeadingLevel.Level3);
+                ItemsPanel.Children.Add(heading);
+                foreach (var item in group) ItemsPanel.Children.Add(ItemRow(item));
+            }
         }
         bool anyActionable = report.Count > 0 || report.ManifestOlder;
         ApplyPanel.Visibility = anyActionable ? Visibility.Visible : Visibility.Collapsed;
@@ -118,7 +129,7 @@ public partial class CheckScreen : ScreenBase
             AutomationProperties.SetName(box, item.Text);
             box.Checked += (_, _) => UpdateApplyButton();
             box.Unchecked += (_, _) => UpdateApplyButton();
-            _ticks[item.Key] = box;
+            _ticks[item.Key] = (box, item.Section);
             row.Children.Add(box);
         }
         else
@@ -139,7 +150,6 @@ public partial class CheckScreen : ScreenBase
             show.HorizontalAlignment = HorizontalAlignment.Left;
             show.Margin = new Thickness(0, 2, 0, 0);
             text.Children.Add(show);
-            if (!item.TickedByDefault) text.Children.Add(new TextBlock { Text = Strings.Check_TailoredNote, Style = (Style)FindResource("HelperText") });
         }
         else if (item.Detail.Length > 0)
         {
@@ -151,7 +161,7 @@ public partial class CheckScreen : ScreenBase
         return row;
     }
 
-    private IEnumerable<string> SelectedKeys => _ticks.Where(t => t.Value.IsChecked == true).Select(t => t.Key);
+    internal IEnumerable<string> SelectedKeys => _ticks.Where(t => t.Value.Box.IsChecked == true).Select(t => t.Key);
 
     private void UpdateApplyButton()
     {
@@ -159,8 +169,9 @@ public partial class CheckScreen : ScreenBase
         ApplyButton.IsEnabled = !_running && (SelectedKeys.Any() || _result?.Report?.ManifestOlder == true);
     }
 
-    private void TickAll_Click(object sender, RoutedEventArgs e) { foreach (var t in _ticks.Values) t.IsChecked = true; }
-    private void UntickAll_Click(object sender, RoutedEventArgs e) { foreach (var t in _ticks.Values) t.IsChecked = false; }
+    // Leaves the user's choices as they are, so one click never selects a file the project has changed on purpose (issue 249).
+    private void TickAll_Click(object sender, RoutedEventArgs e) { foreach (var t in _ticks.Values.Where(t => t.Section == DriftSection.PutRight)) t.Box.IsChecked = true; }
+    private void UntickAll_Click(object sender, RoutedEventArgs e) { foreach (var t in _ticks.Values) t.Box.IsChecked = false; }
 
     // Apply
 

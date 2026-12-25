@@ -456,6 +456,8 @@ All four phases were built on 20 November 2026 and released as v0.1.0, with two 
 
 **A changed `release.yml` starts unticked on Check** (5).  Check ticked it, so applying the defaults overwrote a release workflow the project had changed, such as one that checks out a second repository the build needs.  The pull request's checks couldn't show the damage, since the workflow runs only on a version tag.  It is now in `DriftRules.TailoredFiles` with `ci.yml`: a changed one is reported unticked, and `--check --apply` leaves it alone without `--all`.  A missing one is still offered, ticked.
 
+**Check lists what to put right apart from what is the project's choice** (5).  One list held both, told apart by an empty box and a note, and Tick all ticked the project's own `ci.yml` and `release.yml` with the rest.  `DriftItem.Section` follows the default tick: a ticked item is **To put right**, an unticked one is **Your choice**, and one that can't be applied is **For information**.  `DriftReport.Sections` feeds the screen and `--check`, with the set-up steps as headings inside each section and no empty sections.  The button is now **Tick all to put right** and leaves the other section as it is; Untick all clears every box.  The summary counts the two apart on Check, Status, Repositories and `--check`.  With only choices left it is "Nothing to put right, 4 your choice" in the green notice, while `--check` still exits with 1.  What `--apply` and `--all` select hasn't changed.
+
 ### 12.3 Releases
 
 | Version | Date | What it added |
