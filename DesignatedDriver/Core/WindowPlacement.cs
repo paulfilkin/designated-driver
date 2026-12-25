@@ -1,6 +1,6 @@
 namespace DesignatedDriver.Core;
 
-/// <summary>A rectangle in WPF units: where a window is, or the part of a monitor that windows may use.</summary>
+/// <summary>A rectangle in WPF units, or in device pixels where a method asks for them: where a window is, or the part of a monitor that windows may use.</summary>
 public readonly record struct WindowRect(double Left, double Top, double Width, double Height)
 {
     public double Right => Left + Width;
@@ -25,5 +25,20 @@ public static class WindowPlacement
         double left = workArea.Left + (workArea.Width - fitWidth) / 2;
         double top = workArea.Top + (workArea.Height - fitHeight) / 2;
         return new WindowRect(Math.Floor(left), Math.Floor(top), fitWidth, fitHeight);
+    }
+
+    /// <summary>
+    /// A dialog of this size in WPF units, in device pixels: centred over the window it belongs to, moved to stay inside
+    /// the work area, and shrunk to it on a side that doesn't fit (issue 256). Both rectangles are in device pixels, and
+    /// the scale is that of the monitor the work area is on.
+    /// </summary>
+    public static WindowRect CentreOver(double width, double height, double scale, WindowRect over, WindowRect workArea)
+    {
+        double fitWidth = Math.Min(Math.Round(width * scale), workArea.Width);
+        double fitHeight = Math.Min(Math.Round(height * scale), workArea.Height);
+        double left = Math.Floor(over.Left + (over.Width - fitWidth) / 2);
+        double top = Math.Floor(over.Top + (over.Height - fitHeight) / 2);
+        return new WindowRect(
+            Math.Clamp(left, workArea.Left, workArea.Right - fitWidth), Math.Clamp(top, workArea.Top, workArea.Bottom - fitHeight), fitWidth, fitHeight);
     }
 }
