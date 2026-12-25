@@ -1301,19 +1301,25 @@ Fix the cause and press Retry. Steps already done are not repeated.</value></dat
   <data name="Check_NotSetUp" xml:space="preserve"><value>This repository has no convention manifest, so it was not set up by the tool. Scan it to see what setting it up would involve, or set it up from Set up a repository.</value></data>
   <data name="Check_CheckedAt" xml:space="preserve"><value>{0}, set up to convention v{1} on {2}, checked {3}</value></data>
   <data name="Check_CleanText" xml:space="preserve"><value>Every setting, label, file and switch the convention covers is as the tool would set it.</value></data>
-  <data name="Check_DriftText" xml:space="preserve"><value>Ticked items are put right by Apply. Files a project may tailor are listed unticked; open the difference before deciding.</value></data>
+  <data name="Check_DriftText" xml:space="preserve"><value>Apply puts the ticked items right.</value></data>
+  <data name="Check_ChoiceText" xml:space="preserve"><value>Nothing needs applying. Tick an item only if you want the convention's version of it.</value></data>
+  <data name="Check_Section_PutRight" xml:space="preserve"><value>To put right</value></data>
+  <data name="Check_Section_PutRightText" xml:space="preserve"><value>Apply brings these into line with the convention.</value></data>
+  <data name="Check_Section_YourChoice" xml:space="preserve"><value>Your choice</value></data>
+  <data name="Check_Section_YourChoiceText" xml:space="preserve"><value>These may be different on purpose. Open the difference before ticking one: ticking a file replaces it with the convention's text.</value></data>
+  <data name="Check_Section_Information" xml:space="preserve"><value>For information</value></data>
+  <data name="Check_Section_InformationText" xml:space="preserve"><value>Check can't change these. Some can be done by hand.</value></data>
   <data name="Check_UpdateAvailable" xml:space="preserve"><value>Convention v{0} is available and this repository is on v{1}. Apply brings the ticked items and the manifest up to date.</value></data>
   <data name="Check_Apply" xml:space="preserve"><value>Apply ticked</value></data>
   <data name="Check_ApplyHelp" xml:space="preserve"><value>Run the set-up steps for the ticked items. Files go through an issue and a pull request.</value></data>
   <data name="Check_ApplyNote" xml:space="preserve"><value>Settings, labels, board, hooks and switches are applied at once. Files are written on a chore branch with an issue and a pull request, the convention's own rule; merge it from Review.</value></data>
   <data name="Check_ApplyCard" xml:space="preserve"><value>Applying</value></data>
-  <data name="Check_TickAll" xml:space="preserve"><value>Tick all</value></data>
+  <data name="Check_TickAll" xml:space="preserve"><value>Tick all to put right</value></data>
   <data name="Check_UntickAll" xml:space="preserve"><value>Untick all</value></data>
   <data name="Check_ShowDiff" xml:space="preserve"><value>Show difference</value></data>
   <data name="Check_ShowDiffFor" xml:space="preserve"><value>Show how {0} differs from the convention</value></data>
   <data name="Check_DiffTitle" xml:space="preserve"><value>Difference from the convention</value></data>
   <data name="Check_DiffHeading" xml:space="preserve"><value>{0}: "-" is the convention's line, "+" is the file's</value></data>
-  <data name="Check_TailoredNote" xml:space="preserve"><value>A file projects often tailor, so it is not ticked. Ticking it replaces the file with the convention's text.</value></data>
   <data name="Check_Applying" xml:space="preserve"><value>Applying the ticked items</value></data>
   <data name="Check_AppliedTitle" xml:space="preserve"><value>Applied</value></data>
   <data name="Check_Applied" xml:space="preserve"><value>The ticked items are in place. The check below is fresh.</value></data>
@@ -1334,9 +1340,11 @@ Fix the cause and press Retry. Steps already done are not repeated.</value></dat
   <data name="Drift_FileMissing" xml:space="preserve"><value>{0} is missing.</value></data>
   <data name="Drift_FileDiffers" xml:space="preserve"><value>{0} differs from the convention's text ({1} line(s) of the convention's missing, {2} added).</value></data>
   <data name="Drift_Summary_Clean" xml:space="preserve"><value>In step with convention v{0}</value></data>
-  <data name="Drift_Summary" xml:space="preserve"><value>{0} difference(s) from the convention</value></data>
-  <data name="Drift_Summary_Update" xml:space="preserve"><value>On convention v{0}; v{1} is available, {2} difference(s)</value></data>  <data name="Check_Cli_Usage" xml:space="preserve"><value>Usage: DesignatedDriver --check &lt;folder&gt; [--apply [--all]]  (a clone the tool has set up; --apply puts the ticked items right, --all ticks the tailored files too)</value></data>  <data name="Check_Cli_Applying" xml:space="preserve"><value>Applying {0} ticked item(s) in {1} step(s).</value></data>
-  <data name="Check_Cli_NothingTicked" xml:space="preserve"><value>Nothing is ticked: the differences are all in tailored files. Add --all to apply those too.</value></data>  <!-- Status automation card (phase 4) -->
+  <data name="Drift_Summary_PutRight" xml:space="preserve"><value>{0} to put right</value></data>
+  <data name="Drift_Summary_YourChoice" xml:space="preserve"><value>Nothing to put right, {0} your choice</value></data>
+  <data name="Drift_Summary_Both" xml:space="preserve"><value>{0} to put right, {1} your choice</value></data>
+  <data name="Drift_Summary_Update" xml:space="preserve"><value>On convention v{0}; v{1} is available</value></data>  <data name="Check_Cli_Usage" xml:space="preserve"><value>Usage: DesignatedDriver --check &lt;folder&gt; [--apply [--all]]  (a clone the tool has set up; --apply puts the ticked items right, --all ticks the tailored files too)</value></data>  <data name="Check_Cli_Applying" xml:space="preserve"><value>Applying {0} ticked item(s) in {1} step(s).</value></data>
+  <data name="Check_Cli_NothingTicked" xml:space="preserve"><value>Nothing is ticked: what is left is your choice. Add --all to apply it too.</value></data>  <!-- Status automation card (phase 4) -->
   <data name="Status_Automation" xml:space="preserve"><value>Dependabot and Actions</value></data>
   <data name="Status_Dependabot" xml:space="preserve"><value>Dependabot alerts</value></data>
   <data name="Status_DependabotUnknown" xml:space="preserve"><value>Not readable: alerts are off, or the token cannot see them.</value></data>

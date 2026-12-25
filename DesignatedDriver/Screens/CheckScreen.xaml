@@ -34,8 +34,8 @@
                 <StackPanel x:Name="ApplyPanel" Orientation="Horizontal" Margin="0,14,0,0" Visibility="Collapsed">
                     <Button x:Name="ApplyButton" Content="{x:Static res:Strings.Check_Apply}" Style="{StaticResource ModernButton}" Click="Apply_Click"
                             AutomationProperties.Name="{x:Static res:Strings.Check_Apply}" AutomationProperties.HelpText="{x:Static res:Strings.Check_ApplyHelp}"/>
-                    <Button Content="{x:Static res:Strings.Check_TickAll}" Style="{StaticResource LinkButton}" Margin="16,0,0,0" Click="TickAll_Click" AutomationProperties.Name="{x:Static res:Strings.Check_TickAll}"/>
-                    <Button Content="{x:Static res:Strings.Check_UntickAll}" Style="{StaticResource LinkButton}" Margin="12,0,0,0" Click="UntickAll_Click" AutomationProperties.Name="{x:Static res:Strings.Check_UntickAll}"/>
+                    <Button x:Name="TickAllButton" Content="{x:Static res:Strings.Check_TickAll}" Style="{StaticResource LinkButton}" Margin="16,0,0,0" Click="TickAll_Click" AutomationProperties.Name="{x:Static res:Strings.Check_TickAll}"/>
+                    <Button x:Name="UntickAllButton" Content="{x:Static res:Strings.Check_UntickAll}" Style="{StaticResource LinkButton}" Margin="12,0,0,0" Click="UntickAll_Click" AutomationProperties.Name="{x:Static res:Strings.Check_UntickAll}"/>
                 </StackPanel>
                 <TextBlock Text="{x:Static res:Strings.Check_ApplyNote}" Style="{StaticResource HelperText}" x:Name="ApplyNote" Visibility="Collapsed"/>
             </StackPanel>

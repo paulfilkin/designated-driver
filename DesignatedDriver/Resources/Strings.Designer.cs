@@ -169,13 +169,16 @@ public static class Strings
     /// <summary>{0}, set up to convention v{1} on {2}, checked {3}</summary>
     public static string Check_CheckedAt => Get("Check_CheckedAt");
 
+    /// <summary>Nothing needs applying. Tick an item only if you want the convention&apos;s version of it.</summary>
+    public static string Check_ChoiceText => Get("Check_ChoiceText");
+
     /// <summary>Every setting, label, file and switch the convention covers is as the tool would set it.</summary>
     public static string Check_CleanText => Get("Check_CleanText");
 
     /// <summary>Applying {0} ticked item(s) in {1} step(s).</summary>
     public static string Check_Cli_Applying => Get("Check_Cli_Applying");
 
-    /// <summary>Nothing is ticked: the differences are all in tailored files. Add --all to apply those ...</summary>
+    /// <summary>Nothing is ticked: what is left is your choice. Add --all to apply it too.</summary>
     public static string Check_Cli_NothingTicked => Get("Check_Cli_NothingTicked");
 
     /// <summary>Usage: DesignatedDriver --check &lt;folder&gt; [--apply [--all]] (a clone the tool has set up...</summary>
@@ -187,7 +190,7 @@ public static class Strings
     /// <summary>Difference from the convention</summary>
     public static string Check_DiffTitle => Get("Check_DiffTitle");
 
-    /// <summary>Ticked items are put right by Apply. Files a project may tailor are listed unticked; op...</summary>
+    /// <summary>Apply puts the ticked items right.</summary>
     public static string Check_DriftText => Get("Check_DriftText");
 
     /// <summary>What has drifted from the convention in the current repository: settings, labels, board...</summary>
@@ -208,16 +211,31 @@ public static class Strings
     /// <summary>Read the repository again and compare it with the convention. Nothing is changed.</summary>
     public static string Check_RunHelp => Get("Check_RunHelp");
 
+    /// <summary>For information</summary>
+    public static string Check_Section_Information => Get("Check_Section_Information");
+
+    /// <summary>Check can&apos;t change these. Some can be done by hand.</summary>
+    public static string Check_Section_InformationText => Get("Check_Section_InformationText");
+
+    /// <summary>To put right</summary>
+    public static string Check_Section_PutRight => Get("Check_Section_PutRight");
+
+    /// <summary>Apply brings these into line with the convention.</summary>
+    public static string Check_Section_PutRightText => Get("Check_Section_PutRightText");
+
+    /// <summary>Your choice</summary>
+    public static string Check_Section_YourChoice => Get("Check_Section_YourChoice");
+
+    /// <summary>These may be different on purpose. Open the difference before ticking one: ticking a fi...</summary>
+    public static string Check_Section_YourChoiceText => Get("Check_Section_YourChoiceText");
+
     /// <summary>Show difference</summary>
     public static string Check_ShowDiff => Get("Check_ShowDiff");
 
     /// <summary>Show how {0} differs from the convention</summary>
     public static string Check_ShowDiffFor => Get("Check_ShowDiffFor");
 
-    /// <summary>A file projects often tailor, so it is not ticked. Ticking it replaces the file with th...</summary>
-    public static string Check_TailoredNote => Get("Check_TailoredNote");
-
-    /// <summary>Tick all</summary>
+    /// <summary>Tick all to put right</summary>
     public static string Check_TickAll => Get("Check_TickAll");
 
     /// <summary>Check</summary>
@@ -478,14 +496,20 @@ public static class Strings
     /// <summary>{0} repository setting(s) differ from the convention.</summary>
     public static string Drift_Settings => Get("Drift_Settings");
 
-    /// <summary>{0} difference(s) from the convention</summary>
-    public static string Drift_Summary => Get("Drift_Summary");
+    /// <summary>{0} to put right, {1} your choice</summary>
+    public static string Drift_Summary_Both => Get("Drift_Summary_Both");
 
     /// <summary>In step with convention v{0}</summary>
     public static string Drift_Summary_Clean => Get("Drift_Summary_Clean");
 
-    /// <summary>On convention v{0}; v{1} is available, {2} difference(s)</summary>
+    /// <summary>{0} to put right</summary>
+    public static string Drift_Summary_PutRight => Get("Drift_Summary_PutRight");
+
+    /// <summary>On convention v{0}; v{1} is available</summary>
     public static string Drift_Summary_Update => Get("Drift_Summary_Update");
+
+    /// <summary>Nothing to put right, {0} your choice</summary>
+    public static string Drift_Summary_YourChoice => Get("Drift_Summary_YourChoice");
 
     /// <summary>Dependabot security updates are off.</summary>
     public static string Drift_UpdatesOff => Get("Drift_UpdatesOff");
